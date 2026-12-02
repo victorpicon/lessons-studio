@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Busca binária em Python</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light;
+    --bg:#FFFFFF; --subtle:#F5F7F9;
+    --ink:#1B2632; --body:#263444; --muted:#4A5D72; --faint:#677A8E;
+    --line:#E3E8ED; --line2:#CBD3DB;
+    --sand-bg:#FCFAF7; --sand-bd:#E6D5C1; --sand-ink:#5B4630;
+    --terms:#5A4BD1; --terms-bg:#ECEAFB;
+    --ok:#2F8A5B; --ok-bg:#E3F3EA; --bad:#B83A31; --bad-bg:#FBE6E3;
+    --focus:#3767A8;
+    --blue:#3767A8; --amber:#B87A12; --purple:#5A4BD1; --green:#2F8A5B; --teal:#0E7C86; --sand:#8A6A3F;
+    --sans:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --head:"Oxanium","Onest",system-ui,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--body)}
+  body{font:16px/1.65 var(--sans)}
+  main{max-width:760px;margin:0 auto;padding:48px 16px 80px}
+  h1{font-size:clamp(24px,3.4vw,30px);font-weight:700;letter-spacing:-0.03em;color:var(--ink);margin:0 0 8px;text-wrap:balance;line-height:1.2}
+  .promise{color:var(--muted);font-size:17px;margin:0 0 20px}
+  h2{font-size:20px;font-weight:600;letter-spacing:-0.03em;color:var(--ink);margin:6px 0 10px;text-wrap:balance;line-height:1.3}
+  section{border-top:1px solid var(--line);padding:32px 0 8px}
+  .sh{display:flex;align-items:center;gap:10px;font:600 12px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--c)}
+  .sh .ic{width:26px;height:26px;border-radius:4px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent)}
+  .sh .ic svg{width:16px;height:16px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  p{margin:0 0 14px}
+  code{font-family:var(--mono);font-size:.9em;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink)}
+  pre{background:#0F161E;color:#D9DFE5;border-radius:4px;padding:14px 16px;overflow-x:auto;font:13.5px/1.6 var(--mono);margin:0 0 16px}
+  pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+  pre .c{color:#7F8EA0} pre .e{color:#F2A49C} pre .k{color:#9CC3F5} pre .o{color:#A9DDBF}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  figure{margin:8px 0 20px;border:1px solid var(--line);border-radius:4px;padding:14px;background:var(--bg)}
+  figure svg{display:block;width:100%;height:auto}
+  svg text{font-family:var(--sans)}
+  svg .m{font-family:var(--mono)}
+  .key{background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:16px 18px;margin:6px 0 20px}
+  .key h3{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--sand-ink)}
+  .key p{margin:0;color:var(--sand-ink)}
+  ul.fix{padding-left:20px;margin:0 0 16px} ul.fix li{margin-bottom:8px}
+  .tw{overflow-x:auto;margin:0 0 16px}
+  table{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:15px}
+  .tw table{margin:0}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  th{font-weight:500;color:var(--muted);font-size:13px}
+  td.r,th.r{text-align:right}
+  tr.hit td{background:var(--sand-bg);color:var(--sand-ink)}
+  dl.terms{margin:0}
+  dl.terms dt{color:var(--terms);font-weight:600;font-family:var(--mono);font-size:14.5px;margin-top:14px}
+  dl.terms dd{margin:2px 0 0}
+  dl.terms .avoid{color:var(--faint);font-size:14px}
+  .q{border:1px solid var(--line);border-radius:4px;padding:16px;margin:0 0 14px}
+  .q > p{font-weight:500;color:var(--ink)}
+  .q button{display:block;width:100%;text-align:left;font:inherit;color:var(--body);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:10px 12px;margin:0 0 8px;cursor:pointer}
+  .q button:hover{background:var(--subtle)}
+  .q button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  .q button.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+  .q button.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+  .q .why{display:none;margin:6px 0 0;color:var(--muted);font-size:15px}
+  .q.done .why{display:block}
+  ol.src{padding-left:20px} ol.src li{margin-bottom:10px}
+  .next{display:inline-block;font-size:12px;font-weight:500;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:0 6px;margin-left:6px}
+  a{color:var(--blue)}
+  .back{display:inline-block;font-size:14px;font-weight:500;color:var(--muted);text-decoration:none;margin:0 0 24px}
+  .back:hover{color:var(--blue)}
+  .prereq{background:#F5F7F9;border:1px solid #E3E8ED;border-radius:4px;padding:12px 14px;margin:0 0 24px;font-size:15px}
+  .prereq .lb{display:block;font:600 11px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px}
+  .prereq ul{margin:0;padding-left:18px} .prereq li{margin:2px 0}
+  .nextlesson{display:block;border:1px solid var(--line2);border-radius:4px;padding:14px 16px;text-decoration:none;color:var(--ink)}
+  .nextlesson:hover{background:var(--subtle)}
+  .nextlesson .lb{display:block;font:600 11px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 6px}
+  .nextlesson strong{font-weight:600}
+  @media print{
+    .q .why{display:block}
+    main{padding-top:0}
+    section{break-inside:avoid-page}
+  }
+</style>
+<link rel="stylesheet" href="../../assets/neo-pastel.css">
+</head>
+<body>
+<main>
+
+<a class="back" href="../../index.html">← Índice da série</a>
+
+<h1>Busca binária: achar um item em 1 milhão olhando só 20</h1>
+<p class="promise">Como uma lista ordenada permite descartar metade dos candidatos a cada comparação, onde a implementação costuma errar por um, e por que o módulo <code>bisect</code> já faz isso por você.</p>
+
+<div class="prereq">
+  <span class="lb">Pré-requisitos</span>
+  <ul>
+    <li><a href="../01-array/lesson.html">01 · Array</a>: acesso por índice em tempo constante e ordenar com <code>sorted()</code>.</li>
+    <li><a href="../08-two-pointers/lesson.html">08 · Two pointers</a>: dois índices <code>lo</code> e <code>hi</code> que se aproximam.</li>
+  </ul>
+</div>
+
+<!-- MAP -->
+<figure aria-label="Mapa: pedidos ordenados, uma consulta, a busca binária e o resultado">
+<svg viewBox="0 0 720 200" role="img">
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="as" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="10" y="20" width="140" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="80" y="50" text-anchor="middle" font-size="14" fill="#1B2632">Pedidos</text>
+  <rect x="190" y="20" width="150" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="265" y="50" text-anchor="middle" font-size="14" fill="#1B2632">Lista ordenada</text>
+  <line x1="150" y1="45" x2="187" y2="45" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+  <rect x="10" y="130" width="140" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="80" y="160" text-anchor="middle" font-size="14" fill="#1B2632">Consulta: x?</text>
+  <rect x="380" y="75" width="160" height="50" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/>
+  <text x="460" y="105" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600">Busca binária</text>
+  <path d="M340 45 L360 45 L360 92 L377 92" fill="none" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+  <path d="M150 155 L360 155 L360 108 L377 108" fill="none" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+  <rect x="580" y="75" width="130" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="645" y="98" text-anchor="middle" font-size="13" fill="#1B2632">índice ou</text>
+  <text x="645" y="115" text-anchor="middle" font-size="13" fill="#1B2632">ponto de inserção</text>
+  <line x1="540" y1="100" x2="577" y2="100" stroke="#C9A96E" stroke-width="1.5" marker-end="url(#as)"/>
+</svg>
+</figure>
+
+<!-- 1 SCENARIO -->
+<section>
+  <div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/><circle cx="12" cy="12" r="3"/></svg></span>Cenário</div>
+  <h2>O suporte de uma loja confere se um pedido existe</h2>
+  <p>Uma loja online guarda os números de <span class="num">1 000 000</span> pedidos numa lista, em ordem crescente (de <span class="num">100000</span> a <span class="num">2099998</span>, só números pares). O atendente digita um número e o sistema responde se o pedido existe e em que posição está.</p>
+<pre><code>pedidos = list(range(100_000, 2_100_000, 2))   <span class="c"># 1 000 000 números, ordenados</span>
+len(pedidos)    <span class="c"># 1000000</span></code></pre>
+  <p>A primeira versão faz o óbvio: olha um por um, do começo ao fim.</p>
+<pre><code><span class="k">def</span> busca_linear(a, alvo):
+    <span class="k">for</span> i, v <span class="k">in</span> enumerate(a):
+        <span class="k">if</span> v == alvo:
+            <span class="k">return</span> i
+    <span class="k">return</span> -1</code></pre>
+</section>
+
+<!-- 2 WHAT BREAKS -->
+<section>
+  <div class="sh" style="--c:var(--bad)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>O que quebra</div>
+  <h2>Um milhão de comparações por consulta, 38 segundos para mil consultas</h2>
+  <p>Procurando o último pedido (<code>2099998</code>) ou um que não existe (<code>2099999</code>), a busca linear compara com <em>todos</em> os itens:</p>
+  <div class="tw"><table>
+    <tr><th>Alvo</th><th>Resultado</th><th class="r">Comparações</th></tr>
+    <tr><td class="num">2099998</td><td class="num">índice 999999</td><td class="r num">1 000 000</td></tr>
+    <tr><td class="num">2099999</td><td class="num">-1 (não existe)</td><td class="r num">1 000 000</td></tr>
+  </table></div>
+  <p>Num pico de mil consultas aleatórias, medido no CPython 3.11.9:</p>
+<pre><code>1000 consultas com busca_linear:      38.69 s
+1000 consultas com  alvo in pedidos:   2.97 s   <span class="c"># mesmo algoritmo, laço em C</span></code></pre>
+  <p>O operador <code>in</code> é mais rápido só porque o laço roda em C. O número de comparações é o mesmo. Se a loja dobrar de tamanho, o tempo dobra junto.</p>
+</section>
+
+<!-- 3 WHY -->
+<section>
+  <div class="sh" style="--c:var(--amber)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</div>
+  <h2>A busca linear joga fora a informação mais valiosa: a ordem</h2>
+  <p>Cada comparação da busca linear responde só “é este?”. Quando a resposta é não, ela descarta <strong>um</strong> candidato. Mas a lista está ordenada, e isso permite uma pergunta melhor: “o alvo está antes ou depois deste?”.</p>
+  <p>Olhe o item do meio, <code>pedidos[499999] = 1099998</code>. Se o alvo é <code>2099998</code>, ele é maior, então <em>nenhum</em> dos 500 000 itens à esquerda pode ser a resposta. Uma comparação eliminou meio milhão de candidatos. Repetindo no meio que sobrou: 250 000, 125 000, … até sobrar um.</p>
+  <p>Quantas vezes dá para cortar 1 000 000 pela metade até chegar a 1? Cerca de <span class="num">log₂(1 000 000) ≈ 19,9</span> vezes.</p>
+</section>
+
+<!-- 4 NAME -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg></span>O nome</div>
+  <h2>Isso é <em>busca binária</em></h2>
+  <div class="key">
+    <h3>Ideia central</h3>
+    <p>Busca binária procura um valor numa sequência <strong>ordenada</strong> comparando-o com o item do meio do intervalo que ainda pode conter a resposta. Conforme o resultado, metade do intervalo é descartada. No pior caso ela faz <span class="num">⌊log₂ n⌋ + 1</span> comparações.</p>
+  </div>
+  <p>A ideia é antiga (John Mauchly a menciona em 1946), mas acertar os detalhes é difícil: a primeira versão publicada que funcionava para listas de qualquer tamanho é de Derrick Lehmer, em 1960. Jon Bentley pediu a programadores profissionais que a implementassem e cerca de 90% não chegaram a uma versão correta depois de horas de trabalho. A maioria errou as condições de saída do laço. Mais abaixo você vê esses erros acontecendo.</p>
+</section>
+
+<!-- 5 HOW IT SOLVES -->
+<section>
+  <div class="sh" style="--c:var(--green)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>Como resolve</div>
+  <h2>Dois índices, <code>lo</code> e <code>hi</code>, cercando a resposta</h2>
+  <p>O intervalo <code>a[lo..hi]</code> (inclusivo dos dois lados) é onde o alvo ainda pode estar. A cada volta compara-se o meio <code>mid</code>:</p>
+  <ul class="fix">
+    <li><code>a[mid] == alvo</code>: achou, devolve <code>mid</code>.</li>
+    <li><code>a[mid] &lt; alvo</code>: o alvo só pode estar à direita. <code>lo = mid + 1</code> remove o meio e toda a metade esquerda.</li>
+    <li><code>a[mid] &gt; alvo</code>: só pode estar à esquerda. <code>hi = mid - 1</code> remove o meio e toda a metade direita.</li>
+    <li>Se <code>lo &gt; hi</code>, o intervalo ficou vazio: o alvo não existe.</li>
+  </ul>
+  <p>Passo a passo numa lista pequena, <code>a = [3, 8, 15, 21, 34, 42, 57, 63, 78, 91]</code>, procurando <code>57</code>. Em cinza, o que já foi descartado; o meio em areia:</p>
+<figure aria-label="Quatro passos da busca binária por 57, o intervalo encolhe até o índice 6">
+<svg viewBox="0 0 720 230" role="img">
+<g font-size="11" class="m" fill="#677A8E" text-anchor="middle"><text x="101.0" y="22">0</text><text x="143.0" y="22">1</text><text x="185.0" y="22">2</text><text x="227.0" y="22">3</text><text x="269.0" y="22">4</text><text x="311.0" y="22">5</text><text x="353.0" y="22">6</text><text x="395.0" y="22">7</text><text x="437.0" y="22">8</text><text x="479.0" y="22">9</text></g>
+<text x="10" y="56" font-size="12" fill="#4A5D72">passo 1</text>
+<rect x="80" y="34" width="42" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="101.0" y="56" text-anchor="middle" font-size="13" class="m" fill="#1B2632">3</text>
+<rect x="122" y="34" width="42" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="143.0" y="56" text-anchor="middle" font-size="13" class="m" fill="#1B2632">8</text>
+<rect x="164" y="34" width="42" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="185.0" y="56" text-anchor="middle" font-size="13" class="m" fill="#1B2632">15</text>
+<rect x="206" y="34" width="42" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="227.0" y="56" text-anchor="middle" font-size="13" class="m" fill="#1B2632">21</text>
+<rect x="248" y="34" width="42" height="34" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><text x="269.0" y="56" text-anchor="middle" font-size="13" class="m" fill="#1B2632">34</text>
+<rect x="290" y="34" width="42" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="311.0" y="56" text-anchor="middle" font-size="13" class="m" fill="#1B2632">42</text>
+<rect x="332" y="34" width="42" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="353.0" y="56" text-anchor="middle" font-size="13" class="m" fill="#1B2632">57</text>
+<rect x="374" y="34" width="42" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="395.0" y="56" text-anchor="middle" font-size="13" class="m" fill="#1B2632">63</text>
+<rect x="416" y="34" width="42" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="437.0" y="56" text-anchor="middle" font-size="13" class="m" fill="#1B2632">78</text>
+<rect x="458" y="34" width="42" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="479.0" y="56" text-anchor="middle" font-size="13" class="m" fill="#1B2632">91</text>
+<text x="516" y="56" font-size="12" class="m" fill="#263444">34 < 57 → lo = 5</text>
+<text x="10" y="104" font-size="12" fill="#4A5D72">passo 2</text>
+<rect x="80" y="82" width="42" height="34" rx="4" fill="#FFFFFF" stroke="#E3E8ED" stroke-width="1"/><text x="101.0" y="104" text-anchor="middle" font-size="13" class="m" fill="#B8C3CE">3</text>
+<rect x="122" y="82" width="42" height="34" rx="4" fill="#FFFFFF" stroke="#E3E8ED" stroke-width="1"/><text x="143.0" y="104" text-anchor="middle" font-size="13" class="m" fill="#B8C3CE">8</text>
+<rect x="164" y="82" width="42" height="34" rx="4" fill="#FFFFFF" stroke="#E3E8ED" stroke-width="1"/><text x="185.0" y="104" text-anchor="middle" font-size="13" class="m" fill="#B8C3CE">15</text>
+<rect x="206" y="82" width="42" height="34" rx="4" fill="#FFFFFF" stroke="#E3E8ED" stroke-width="1"/><text x="227.0" y="104" text-anchor="middle" font-size="13" class="m" fill="#B8C3CE">21</text>
+<rect x="248" y="82" width="42" height="34" rx="4" fill="#FFFFFF" stroke="#E3E8ED" stroke-width="1"/><text x="269.0" y="104" text-anchor="middle" font-size="13" class="m" fill="#B8C3CE">34</text>
+<rect x="290" y="82" width="42" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="311.0" y="104" text-anchor="middle" font-size="13" class="m" fill="#1B2632">42</text>
+<rect x="332" y="82" width="42" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="353.0" y="104" text-anchor="middle" font-size="13" class="m" fill="#1B2632">57</text>
+<rect x="374" y="82" width="42" height="34" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><text x="395.0" y="104" text-anchor="middle" font-size="13" class="m" fill="#1B2632">63</text>
+<rect x="416" y="82" width="42" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="437.0" y="104" text-anchor="middle" font-size="13" class="m" fill="#1B2632">78</text>
+<rect x="458" y="82" width="42" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="479.0" y="104" text-anchor="middle" font-size="13" class="m" fill="#1B2632">91</text>
+<text x="516" y="104" font-size="12" class="m" fill="#263444">63 > 57 → hi = 6</text>
+<text x="10" y="152" font-size="12" fill="#4A5D72">passo 3</text>
+<rect x="80" y="130" width="42" height="34" rx="4" fill="#FFFFFF" stroke="#E3E8ED" stroke-width="1"/><text x="101.0" y="152" text-anchor="middle" font-size="13" class="m" fill="#B8C3CE">3</text>
+<rect x="122" y="130" width="42" height="34" rx="4" fill="#FFFFFF" stroke="#E3E8ED" stroke-width="1"/><text x="143.0" y="152" text-anchor="middle" font-size="13" class="m" fill="#B8C3CE">8</text>
+<rect x="164" y="130" width="42" height="34" rx="4" fill="#FFFFFF" stroke="#E3E8ED" stroke-width="1"/><text x="185.0" y="152" text-anchor="middle" font-size="13" class="m" fill="#B8C3CE">15</text>
+<rect x="206" y="130" width="42" height="34" rx="4" fill="#FFFFFF" stroke="#E3E8ED" stroke-width="1"/><text x="227.0" y="152" text-anchor="middle" font-size="13" class="m" fill="#B8C3CE">21</text>
+<rect x="248" y="130" width="42" height="34" rx="4" fill="#FFFFFF" stroke="#E3E8ED" stroke-width="1"/><text x="269.0" y="152" text-anchor="middle" font-size="13" class="m" fill="#B8C3CE">34</text>
+<rect x="290" y="130" width="42" height="34" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><text x="311.0" y="152" text-anchor="middle" font-size="13" class="m" fill="#1B2632">42</text>
+<rect x="332" y="130" width="42" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="353.0" y="152" text-anchor="middle" font-size="13" class="m" fill="#1B2632">57</text>
+<rect x="374" y="130" width="42" height="34" rx="4" fill="#FFFFFF" stroke="#E3E8ED" stroke-width="1"/><text x="395.0" y="152" text-anchor="middle" font-size="13" class="m" fill="#B8C3CE">63</text>
+<rect x="416" y="130" width="42" height="34" rx="4" fill="#FFFFFF" stroke="#E3E8ED" stroke-width="1"/><text x="437.0" y="152" text-anchor="middle" font-size="13" class="m" fill="#B8C3CE">78</text>
+<rect x="458" y="130" width="42" height="34" rx="4" fill="#FFFFFF" stroke="#E3E8ED" stroke-width="1"/><text x="479.0" y="152" text-anchor="middle" font-size="13" class="m" fill="#B8C3CE">91</text>
+<text x="516" y="152" font-size="12" class="m" fill="#263444">42 < 57 → lo = 6</text>
+<text x="10" y="200" font-size="12" fill="#4A5D72">passo 4</text>
+<rect x="80" y="178" width="42" height="34" rx="4" fill="#FFFFFF" stroke="#E3E8ED" stroke-width="1"/><text x="101.0" y="200" text-anchor="middle" font-size="13" class="m" fill="#B8C3CE">3</text>
+<rect x="122" y="178" width="42" height="34" rx="4" fill="#FFFFFF" stroke="#E3E8ED" stroke-width="1"/><text x="143.0" y="200" text-anchor="middle" font-size="13" class="m" fill="#B8C3CE">8</text>
+<rect x="164" y="178" width="42" height="34" rx="4" fill="#FFFFFF" stroke="#E3E8ED" stroke-width="1"/><text x="185.0" y="200" text-anchor="middle" font-size="13" class="m" fill="#B8C3CE">15</text>
+<rect x="206" y="178" width="42" height="34" rx="4" fill="#FFFFFF" stroke="#E3E8ED" stroke-width="1"/><text x="227.0" y="200" text-anchor="middle" font-size="13" class="m" fill="#B8C3CE">21</text>
+<rect x="248" y="178" width="42" height="34" rx="4" fill="#FFFFFF" stroke="#E3E8ED" stroke-width="1"/><text x="269.0" y="200" text-anchor="middle" font-size="13" class="m" fill="#B8C3CE">34</text>
+<rect x="290" y="178" width="42" height="34" rx="4" fill="#FFFFFF" stroke="#E3E8ED" stroke-width="1"/><text x="311.0" y="200" text-anchor="middle" font-size="13" class="m" fill="#B8C3CE">42</text>
+<rect x="332" y="178" width="42" height="34" rx="4" fill="#E3F3EA" stroke="#2F8A5B" stroke-width="2"/><text x="353.0" y="200" text-anchor="middle" font-size="13" class="m" fill="#1B2632">57</text>
+<rect x="374" y="178" width="42" height="34" rx="4" fill="#FFFFFF" stroke="#E3E8ED" stroke-width="1"/><text x="395.0" y="200" text-anchor="middle" font-size="13" class="m" fill="#B8C3CE">63</text>
+<rect x="416" y="178" width="42" height="34" rx="4" fill="#FFFFFF" stroke="#E3E8ED" stroke-width="1"/><text x="437.0" y="200" text-anchor="middle" font-size="13" class="m" fill="#B8C3CE">78</text>
+<rect x="458" y="178" width="42" height="34" rx="4" fill="#FFFFFF" stroke="#E3E8ED" stroke-width="1"/><text x="479.0" y="200" text-anchor="middle" font-size="13" class="m" fill="#B8C3CE">91</text>
+<text x="516" y="200" font-size="12" class="m" fill="#263444">57 == 57 → índice 6</text>
+</svg>
+</figure>
+  <div class="tw"><table>
+    <tr><th>Passo</th><th>lo</th><th>hi</th><th>mid</th><th>a[mid]</th><th>Decisão</th></tr>
+    <tr><td class="num">1</td><td class="num">0</td><td class="num">9</td><td class="num">4</td><td class="num">34</td><td>34 &lt; 57 → <code>lo = 5</code></td></tr>
+    <tr><td class="num">2</td><td class="num">5</td><td class="num">9</td><td class="num">7</td><td class="num">63</td><td>63 &gt; 57 → <code>hi = 6</code></td></tr>
+    <tr><td class="num">3</td><td class="num">5</td><td class="num">6</td><td class="num">5</td><td class="num">42</td><td>42 &lt; 57 → <code>lo = 6</code></td></tr>
+    <tr class="hit"><td class="num">4</td><td class="num">6</td><td class="num">6</td><td class="num">6</td><td class="num">57</td><td>achou, índice 6</td></tr>
+  </table></div>
+  <p>Procurando <code>40</code>, que não existe, os passos 1 e 2 são iguais; no 3, <code>42 &gt; 40</code> faz <code>hi = 4</code>. Agora <code>lo = 5 &gt; hi = 4</code> e o laço termina com <code>-1</code>. Repare que <code>lo = 5</code> é exatamente onde o 40 entraria para manter a ordem.</p>
+  <p>O código final:</p>
+<pre><code><span class="k">def</span> busca_binaria(a, alvo):
+    lo, hi = 0, len(a) - 1          <span class="c"># intervalo fechado [lo, hi]</span>
+    <span class="k">while</span> lo &lt;= hi:                 <span class="c"># ainda há candidatos</span>
+        mid = (lo + hi) // 2
+        <span class="k">if</span> a[mid] == alvo:
+            <span class="k">return</span> mid
+        <span class="k">elif</span> a[mid] &lt; alvo:
+            lo = mid + 1             <span class="c"># descarta a[lo..mid]</span>
+        <span class="k">else</span>:
+            hi = mid - 1             <span class="c"># descarta a[mid..hi]</span>
+    <span class="k">return</span> -1</code></pre>
+  <p>De volta aos pedidos:</p>
+  <div class="tw"><table>
+    <tr><th>Alvo</th><th class="r">Linear</th><th class="r">Binária</th></tr>
+    <tr><td class="num">2099998</td><td class="r num">1 000 000 comparações</td><td class="r num">20 comparações</td></tr>
+    <tr><td class="num">2099999</td><td class="r num">1 000 000 comparações</td><td class="r num">20 comparações</td></tr>
+    <tr><td>1000 consultas</td><td class="r num">38.69 s</td><td class="r num">5.24 ms</td></tr>
+  </table></div>
+  <p>As 20 comparações batem com a fórmula: <span class="num">⌊log₂ 1 000 000⌋ + 1 = 19 + 1 = 20</span>. Dobrar a loja para 2 milhões de pedidos custa <em>uma</em> comparação a mais.</p>
+</section>
+
+<!-- OFF BY ONE -->
+<section>
+  <div class="sh" style="--c:var(--bad)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M8 2l1.9 1.9M16 2l-1.9 1.9"/><path d="M9 7.1V6a3 3 0 1 1 6 0v1.1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6z"/><path d="M12 20v-9M6 13H2M22 13h-4M6.5 17.5 3 20M17.5 17.5 21 20"/></svg></span>Erros clássicos</div>
+  <h2>Três jeitos de errar por um</h2>
+  <p>Os três erros abaixo trocam um único detalhe da versão correta. Todos foram rodados na lista <code>a</code> de 10 itens:</p>
+  <p><strong>1. <code>hi = len(a)</code> com <code>while lo &lt;= hi</code>.</strong> O intervalo passa a incluir a posição 10, que não existe.</p>
+<pre><code>bug1(a, 57)    <span class="c"># 6, parece funcionar</span>
+bug1(a, 100)   <span class="c"># </span><span class="e">IndexError</span><span class="c">: list index out of range</span></code></pre>
+  <p><strong>2. <code>lo = mid</code> em vez de <code>lo = mid + 1</code>.</strong> Quando sobram dois itens, <code>mid</code> cai em <code>lo</code> e o intervalo nunca encolhe.</p>
+<pre><code>bug2(a, 57)    <span class="c"># 6</span>
+bug2(a, 91)    <span class="c"># </span><span class="e">travou em lo=8 hi=9</span><span class="c"> (laço infinito, cortado após 50 voltas)</span></code></pre>
+  <p><strong>3. <code>while lo &lt; hi</code> com <code>hi</code> inclusivo.</strong> O laço para quando <code>lo == hi</code>, justo quando sobra o último candidato, sem olhá-lo.</p>
+<pre><code>bug3(a, 57)    <span class="c"># </span><span class="e">-1</span><span class="c">, mas 57 está no índice 6</span>
+bug3(a, 3)     <span class="c"># </span><span class="e">-1</span>
+bug3(a, 91)    <span class="c"># </span><span class="e">-1</span></code></pre>
+  <p>A defesa é escolher <em>uma</em> convenção e manter tudo coerente com ela. Intervalo fechado <code>[lo, hi]</code>: <code>hi = len(a) - 1</code>, <code>while lo &lt;= hi</code>, <code>mid ± 1</code>. Intervalo semiaberto <code>[lo, hi)</code>: <code>hi = len(a)</code>, <code>while lo &lt; hi</code>, <code>hi = mid</code>. Misturar as duas é o erro.</p>
+  <p><strong>E o famoso estouro?</strong> Em Java e C, <code>(lo + hi) / 2</code> pode passar do maior <code>int</code> e virar negativo. Esse bug ficou mais de nove anos na biblioteca do Java até Joshua Bloch descrevê-lo em 2006, e a correção é <code>lo + (hi - lo) / 2</code>. Em Python os inteiros têm precisão ilimitada, então <code>(lo + hi) // 2</code> não estoura. Vale conhecer para quando você escrever em outra linguagem.</p>
+</section>
+
+<!-- BISECT -->
+<section>
+  <div class="sh" style="--c:var(--teal)"><span class="ic"><svg viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg></span>Na biblioteca padrão</div>
+  <h2>O módulo <code>bisect</code>: busca binária pronta, em C</h2>
+  <p>O <code>bisect</code> não pergunta “o valor está aqui?”. Ele devolve o <strong>ponto de inserção</strong>: o índice onde <code>x</code> entraria para manter a lista ordenada. Por isso só usa <code>&lt;</code>, nunca <code>==</code>.</p>
+<pre><code><span class="k">from</span> bisect <span class="k">import</span> bisect_left, bisect_right, insort
+
+notas = [10, 20, 20, 20, 30]
+bisect_left(notas, 20)     <span class="c"># 1 → antes de todos os 20</span>
+bisect_right(notas, 20)    <span class="c"># 4 → depois de todos os 20</span>
+bisect_left(notas, 25)     <span class="c"># 4 → 25 não existe: os dois dão 4</span>
+bisect_left(notas, 99)     <span class="c"># 5 → depois do fim</span>
+bisect_right(notas, 20) - bisect_left(notas, 20)   <span class="c"># 3 → quantos 20 existem</span></code></pre>
+  <p>Para responder “existe?”, a própria documentação dá a receita: pegue o ponto de inserção e confira se ali está o valor.</p>
+<pre><code><span class="k">def</span> index(a, x):
+    i = bisect_left(a, x)
+    <span class="k">if</span> i != len(a) <span class="k">and</span> a[i] == x:
+        <span class="k">return</span> i
+    <span class="k">return</span> -1
+
+a = [3, 8, 15, 21, 34, 42, 57, 63, 78, 91]
+index(a, 57), index(a, 40), index(a, 91), index(a, 100)   <span class="c"># (6, -1, 9, -1)</span></code></pre>
+  <p>Note os dois testes: <code>i != len(a)</code> evita o <code>IndexError</code> do bug 1, e <code>a[i] == x</code> separa “achou” de “entraria aqui”. Nos pedidos, mil consultas com <code>bisect_left</code> levaram <span class="num">1.64 ms</span>, contra 5.24 ms da versão em Python puro.</p>
+  <p>Mais duas coisas da documentação:</p>
+  <ul class="fix">
+    <li><code>insort(a, x)</code> insere mantendo a ordem: <code>insort(a, 40)</code> deixa <code>[3, 8, 15, 21, 34, 40, 42, 57, …]</code>. A busca é O(log n), mas o <code>insert</code> desloca os itens seguintes e custa O(n), então <code>insort</code> é O(n).</li>
+    <li>Desde o Python 3.10 há o parâmetro <code>key</code>. Ele é aplicado aos itens da lista, não ao <code>x</code>:
+<pre><code>pedidos = [(103, <span class="o">"Ana"</span>), (117, <span class="o">"Bruno"</span>), (142, <span class="o">"Carla"</span>), (158, <span class="o">"Davi"</span>)]
+i = bisect_left(pedidos, 142, key=<span class="k">lambda</span> p: p[0])
+i, pedidos[i]    <span class="c"># (2, (142, 'Carla'))</span></code></pre></li>
+  </ul>
+</section>
+
+<!-- COMPLEXITY / WHEN -->
+<section>
+  <div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Custo e quando usar</div>
+  <h2>O(log n) por busca, desde que a lista já esteja ordenada</h2>
+  <div class="tw"><table>
+    <tr><th>Operação</th><th>Tempo</th><th>Memória extra</th></tr>
+    <tr><td>Busca linear</td><td class="num">O(n)</td><td class="num">O(1)</td></tr>
+    <tr><td>Busca binária / <code>bisect_left</code></td><td class="num">O(log n)</td><td class="num">O(1)</td></tr>
+    <tr><td>Ordenar antes (<code>sorted</code>)</td><td class="num">O(n log n)</td><td class="num">O(n)</td></tr>
+    <tr><td><code>insort</code> (manter ordenada)</td><td class="num">O(n)</td><td class="num">O(1)</td></tr>
+  </table></div>
+  <ul class="fix">
+    <li><strong>Use</strong> quando os dados já estão ordenados (ou você ordena uma vez e consulta muitas).</li>
+    <li><strong>Use</strong> para perguntas de faixa: “primeiro valor ≥ x”, “quantos estão entre a e b”, “onde inserir”. A documentação lembra que bisect é bom para faixas.</li>
+    <li><strong>Prefira um <code>dict</code> ou <code>set</code></strong> se a única pergunta é “x existe?”: a documentação do <code>bisect</code> diz que, para valores exatos, dicionários são mais rápidos.</li>
+    <li><strong>Não use</strong> em dados fora de ordem: a resposta sai errada sem nenhum aviso.</li>
+  </ul>
+</section>
+
+<!-- TERMS -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</div>
+  <dl class="terms">
+    <dt>busca binária</dt><dd>Algoritmo que acha um valor numa sequência ordenada comparando com o meio do intervalo e descartando a metade que não pode conter o valor. <span class="avoid">Evite: “busca rápida”, que não diz o que ela exige.</span></dd>
+    <dt>busca linear</dt><dd>Comparar item por item, do início ao fim, até achar ou acabar. <span class="avoid">Evite: “busca sequencial burra”.</span></dd>
+    <dt>lo / hi</dt><dd>Os limites do intervalo onde a resposta ainda pode estar.</dd>
+    <dt>intervalo fechado / semiaberto</dt><dd>Convenção que diz se <code>hi</code> faz parte do intervalo (<code>[lo, hi]</code>) ou não (<code>[lo, hi)</code>). Determina a condição do laço e as atualizações.</dd>
+    <dt>off-by-one</dt><dd>Erro em que um limite fica uma posição para mais ou para menos. <span class="avoid">Evite: “bug de índice” genérico.</span></dd>
+    <dt>ponto de inserção</dt><dd>Índice onde <code>x</code> entraria para manter a lista ordenada. É o que <code>bisect_left</code> e <code>bisect_right</code> devolvem.</dd>
+    <dt>bisect_left / bisect_right</dt><dd>Ponto de inserção antes / depois de todos os itens iguais a <code>x</code>.</dd>
+    <dt>O(log n)</dt><dd>Custo que cresce com o número de vezes que dá para dividir n por 2. Dobrar n soma um passo.</dd>
+  </dl>
+</section>
+
+<!-- CHECK -->
+<section>
+  <div class="sh" style="--c:var(--teal)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg></span>Verifique</div>
+
+  <div class="q">
+    <p>1. Uma lista ordenada tem 1 bilhão de itens. No pior caso, quantas comparações a busca binária faz?</p>
+    <button data-ok="0">Cerca de 500 milhões</button>
+    <button data-ok="1">30</button>
+    <button data-ok="0">1 000</button>
+    <p class="why"><span class="num">⌊log₂ 1 000 000 000⌋ + 1 = 29 + 1 = 30</span>. São só 10 a mais do que para 1 milhão, porque 1 bilhão ≈ 1 milhão × 2¹⁰.</p>
+  </div>
+
+  <div class="q">
+    <p>2. Você roda <code>busca_binaria([5, 1, 9, 3], 3)</code>. O que acontece?</p>
+    <button data-ok="0">Devolve 3, o índice certo</button>
+    <button data-ok="1">Devolve -1, mesmo com o 3 na lista</button>
+    <button data-ok="0">Levanta ValueError porque a lista não está ordenada</button>
+    <p class="why">Testado: devolve <code>-1</code>. No meio (índice 1) está o 1, que é menor que 3, então descarta a esquerda; depois vê 9 &gt; 3 e o intervalo esvazia. Nada avisa que a lista está fora de ordem.</p>
+  </div>
+
+  <div class="q">
+    <p>3. <code>notas = [10, 20, 20, 20, 30]</code>. Qual expressão conta quantas notas valem 20?</p>
+    <button data-ok="0"><code>bisect_left(notas, 20)</code></button>
+    <button data-ok="1"><code>bisect_right(notas, 20) - bisect_left(notas, 20)</code></button>
+    <button data-ok="0"><code>bisect_right(notas, 20)</code></button>
+    <p class="why"><code>bisect_left</code> dá 1 (antes do primeiro 20) e <code>bisect_right</code> dá 4 (depois do último). A diferença, 3, é o tamanho do bloco de 20.</p>
+  </div>
+
+  <div class="q">
+    <p>4. Você precisa montar uma lista ordenada com 1 milhão de números que chegam fora de ordem. Qual é melhor?</p>
+    <button data-ok="0"><code>insort</code> um por um, porque a busca é O(log n)</button>
+    <button data-ok="1">Acrescentar todos com <code>append</code> e chamar <code>sort()</code> uma vez</button>
+    <button data-ok="0">Tanto faz, os dois são O(n log n)</button>
+    <p class="why">Cada <code>insort</code> é O(n) por causa do deslocamento no <code>insert</code>, então um milhão deles é O(n²). Ordenar uma vez é O(n log n).</p>
+  </div>
+</section>
+
+<!-- SOURCES -->
+<section>
+  <div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</div>
+  <ol class="src">
+    <li><a href="https://docs.python.org/3/library/bisect.html">bisect — Array bisection algorithm</a>, documentação oficial do Python. <span class="next">leia a seguir</span><br>Ponto de inserção, <code>bisect_left</code>/<code>bisect_right</code>, <code>insort</code> O(n), parâmetro <code>key</code> (3.10), receitas <code>index</code>/<code>find_lt</code>/<code>find_ge</code>, nota sobre dicionários.</li>
+    <li><a href="https://en.wikipedia.org/wiki/Binary_search">Binary search</a>, Wikipedia.<br>Procedimento com L e R, pior caso ⌊log₂ n⌋+1, Mauchly 1946, Lehmer 1960, estudo de Bentley (90%), laço infinito por condição de saída errada.</li>
+    <li><a href="https://research.google/blog/extra-extra-read-all-about-it-nearly-all-binary-searches-and-mergesorts-are-broken/">Extra, Extra – Read All About It: Nearly All Binary Searches and Mergesorts are Broken</a>, Joshua Bloch, Google Research Blog, 2006.<br>O estouro em <code>(low + high) / 2</code> e a correção. Para Python, ver <a href="https://docs.python.org/3/library/stdtypes.html#numeric-types-int-float-complex">“Integers have unlimited precision”</a>.</li>
+  </ol>
+  <p>Tempos e saídas medidos nesta aula com CPython 3.11.9 (Windows, 64 bits).</p>
+</section>
+
+<section>
+  <a class="nextlesson" href="../12-fast-slow-pointers/lesson.html"><span class="lb">Próxima aula</span><strong>12 · Fast &amp; slow pointers</strong>: detectar um ciclo numa lista encadeada com dois ponteiros →</a>
+</section>
+
+</main>
+<script>
+document.querySelectorAll('.q').forEach(function(q){
+  q.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click',function(){
+      q.querySelectorAll('button').forEach(function(x){x.classList.remove('right','wrong')});
+      b.classList.add(b.dataset.ok==='1'?'right':'wrong');
+      if(b.dataset.ok!=='1'){var r=q.querySelector('button[data-ok="1"]');r.classList.add('right');}
+      q.classList.add('done');
+    });
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Top-K com heap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light;
+    --bg:#FFFFFF; --subtle:#F5F7F9;
+    --ink:#1B2632; --body:#263444; --muted:#4A5D72; --faint:#677A8E;
+    --line:#E3E8ED; --line2:#CBD3DB;
+    --sand-bg:#FCFAF7; --sand-bd:#E6D5C1; --sand-ink:#5B4630;
+    --terms:#5A4BD1; --terms-bg:#ECEAFB;
+    --ok:#2F8A5B; --ok-bg:#E3F3EA; --bad:#B83A31; --bad-bg:#FBE6E3;
+    --focus:#3767A8;
+    --blue:#3767A8; --amber:#B87A12; --purple:#5A4BD1; --green:#2F8A5B; --teal:#0E7C86; --sand:#8A6A3F;
+    --sans:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --head:"Oxanium","Onest",system-ui,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--body)}
+  body{font:16px/1.65 var(--sans)}
+  main{max-width:760px;margin:0 auto;padding:48px 16px 80px}
+  h1{font-size:clamp(24px,3.4vw,30px);font-weight:700;letter-spacing:-0.03em;color:var(--ink);margin:0 0 8px;text-wrap:balance;line-height:1.2}
+  .promise{color:var(--muted);font-size:17px;margin:0 0 20px}
+  h2{font-size:20px;font-weight:600;letter-spacing:-0.03em;color:var(--ink);margin:6px 0 10px;text-wrap:balance;line-height:1.3}
+  h3{font-size:17px;font-weight:600;letter-spacing:-0.02em;color:var(--ink);margin:28px 0 8px;line-height:1.3}
+  section{border-top:1px solid var(--line);padding:32px 0 8px}
+  .sh{display:flex;align-items:center;gap:10px;font:600 12px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--c)}
+  .sh .ic{width:26px;height:26px;border-radius:4px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent)}
+  .sh .ic svg{width:16px;height:16px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  p{margin:0 0 14px}
+  code{font-family:var(--mono);font-size:.9em;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink)}
+  pre{background:#0F161E;color:#D9DFE5;border-radius:4px;padding:14px 16px;overflow-x:auto;font:13.5px/1.6 var(--mono);margin:0 0 16px}
+  pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+  pre .c{color:#7F8EA0} pre .e{color:#F2A49C} pre .k{color:#9CC3F5} pre .o{color:#A9DDBF}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  figure{margin:8px 0 20px;border:1px solid var(--line);border-radius:4px;padding:14px;background:var(--bg)}
+  figure svg{display:block;width:100%;height:auto}
+  svg text{font-family:var(--sans)}
+  svg .m{font-family:var(--mono)}
+  .key{background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:16px 18px;margin:6px 0 20px}
+  .key h3{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--sand-ink)}
+  .key p{margin:0;color:var(--sand-ink)}
+  ul.fix{padding-left:20px;margin:0 0 16px} ul.fix li{margin-bottom:8px}
+  table{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:15px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  th{font-weight:500;color:var(--muted);font-size:13px}
+  td.r{text-align:right}
+  .tw{overflow-x:auto}
+  table.trace td{font-family:var(--mono);font-size:13.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  table.trace tr.in td{background:var(--sand-bg)}
+  dl.terms{margin:0}
+  dl.terms dt{color:var(--terms);font-weight:600;font-family:var(--mono);font-size:14.5px;margin-top:14px}
+  dl.terms dd{margin:2px 0 0}
+  dl.terms .avoid{color:var(--faint);font-size:14px}
+  .q{border:1px solid var(--line);border-radius:4px;padding:16px;margin:0 0 14px}
+  .q > p{font-weight:500;color:var(--ink)}
+  .q button{display:block;width:100%;text-align:left;font:inherit;color:var(--body);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:10px 12px;margin:0 0 8px;cursor:pointer}
+  .q button:hover{background:var(--subtle)}
+  .q button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  .q button.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+  .q button.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+  .q .why{display:none;margin:6px 0 0;color:var(--muted);font-size:15px}
+  .q.done .why{display:block}
+  ol.src{padding-left:20px} ol.src li{margin-bottom:10px}
+  .next{display:inline-block;font-size:12px;font-weight:500;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:0 6px;margin-left:6px}
+  a{color:var(--blue)}
+  .crumb{display:inline-block;font-size:14px;margin:0 0 20px;text-decoration:none}
+  .crumb:hover{text-decoration:underline}
+  .prereq{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;background:#F5F7F9;border:1px solid #E3E8ED;border-radius:4px;padding:10px 14px;margin:0 0 22px;font-size:15px}
+  .prereq .lbl,.nextl .lbl{font:600 12px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .bigo{display:inline-block;font:500 13px/1.5 var(--mono);color:var(--ink);background:var(--subtle);border:1px solid var(--line2);border-radius:4px;padding:2px 8px;margin:0 0 14px}
+  ul.when{padding-left:20px;margin:0 0 16px} ul.when li{margin-bottom:6px}
+  .nextl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;border:1px solid var(--line2);border-radius:4px;padding:14px 16px;margin:28px 0 0}
+  .nextl a{font-weight:500;font-size:16px}
+  @media print{
+    .q .why{display:block}
+    main{padding-top:0}
+    section{break-inside:avoid-page}
+  }
+</style>
+<link rel="stylesheet" href="../../assets/neo-pastel.css">
+</head>
+<body>
+<main>
+
+<a class="crumb" href="../../index.html">← Índice da série</a>
+
+<h1>Top-K com heap: os 3 maiores sem ordenar 2 milhões</h1>
+<p class="promise">Como achar as músicas mais tocadas guardando só k candidatas e jogando fora o resto numa passada só.</p>
+
+<div class="prereq"><span class="lbl">Pré-requisitos</span><a href="../07-heap/lesson.html">07 · Heap</a><a href="../01-array/lesson.html">01 · Array</a></div>
+
+<!-- MAP -->
+<figure aria-label="Mapa: contagens de plays passam por um heap de tamanho 3 e viram o top 3">
+<svg viewBox="0 0 720 170" role="img">
+  <defs>
+    <marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ms" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+    <marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#CBD3DB"/></marker>
+  </defs>
+  <rect x="10" y="55" width="130" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="75" y="77" text-anchor="middle" font-size="14" fill="#1B2632">Plays</text>
+  <text x="75" y="95" text-anchor="middle" font-size="12" fill="#677A8E">por música</text>
+  <rect x="190" y="55" width="150" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="265" y="77" text-anchor="middle" font-size="14" fill="#1B2632">Uma passada</text>
+  <text x="265" y="95" text-anchor="middle" font-size="12" fill="#677A8E">n itens</text>
+  <rect x="390" y="45" width="170" height="70" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/>
+  <text x="475" y="75" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600">Min-heap</text>
+  <text x="475" y="95" text-anchor="middle" font-size="13" fill="#5B4630" class="m">tamanho k = 3</text>
+  <rect x="600" y="55" width="110" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="655" y="85" text-anchor="middle" font-size="14" fill="#1B2632">Top 3</text>
+  <rect x="390" y="135" width="170" height="30" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+  <text x="475" y="155" text-anchor="middle" font-size="12" fill="#677A8E">descartados</text>
+  <line x1="140" y1="80" x2="187" y2="80" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mb)"/>
+  <line x1="340" y1="80" x2="387" y2="80" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mb)"/>
+  <line x1="560" y1="80" x2="597" y2="80" stroke="#C9A96E" stroke-width="1.5" marker-end="url(#ms)"/>
+  <path d="M365 80 L365 150 L387 150" fill="none" stroke="#CBD3DB" stroke-width="1.5" marker-end="url(#mg)"/>
+</svg>
+</figure>
+
+<!-- 1 SCENARIO -->
+<section>
+  <div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/><circle cx="12" cy="12" r="3"/></svg></span>Cenário</div>
+  <h2>Um app de música quer as 3 mais tocadas da semana</h2>
+  <p>O app já contou quantas vezes cada música tocou. Para a vitrine “Em alta”, precisa só das 3 com mais plays. No exemplo pequeno, oito músicas:</p>
+<pre><code>musicas = [(<span class="o">"Aurora"</span>, 120), (<span class="o">"Brisa"</span>, 870), (<span class="o">"Cometa"</span>, 45), (<span class="o">"Duna"</span>, 610),
+           (<span class="o">"Eclipse"</span>, 990), (<span class="o">"Farol"</span>, 300), (<span class="o">"Garoa"</span>, 720), (<span class="o">"Horizonte"</span>, 15)]
+K = 3</code></pre>
+  <p>No catálogo real são milhões de músicas. O k fica pequeno (3, 10, 100); o n é que cresce.</p>
+</section>
+
+<!-- 2 WHAT BREAKS -->
+<section>
+  <div class="sh" style="--c:var(--bad)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>O que quebra</div>
+  <h2>Ordenar tudo para usar 3 itens</h2>
+  <p>A solução ingênua é ordenar do maior para o menor e pegar o começo:</p>
+<pre><code>sorted(musicas, key=<span class="k">lambda</span> m: m[1], reverse=<span class="k">True</span>)[:K]
+<span class="c"># [('Eclipse', 990), ('Brisa', 870), ('Garoa', 720)]</span></code></pre>
+  <p>Está certa, mas ordenar custa O(n log n) (tabela de complexidade do CPython). Com 2 milhões de contagens aleatórias, medido aqui:</p>
+<pre><code>sorted()[:3]     0.633 s
+heapq.nlargest   0.031 s   <span class="c"># a técnica desta aula, ~20× mais rápido</span></code></pre>
+  <p>Contando comparações com uma classe que incrementa um contador em <code>__lt__</code>, para n = 200 000:</p>
+<pre><code>comparacoes sorted, n=200000: 3,257,872
+comparacoes nlargest k=3, n=200000: 200,083</code></pre>
+</section>
+
+<!-- 3 WHY -->
+<section>
+  <div class="sh" style="--c:var(--amber)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</div>
+  <h2>A ordem do 4º ao último é trabalho jogado fora</h2>
+  <p>O <code>sorted</code> descobre que Farol (300) vem antes de Aurora (120), que Aurora vem antes de Cometa (45), e assim por diante, para todos os 2 milhões. Depois o <code>[:3]</code> descarta tudo isso. Das cerca de 3,26 milhões de comparações, quase todas decidem a ordem entre músicas que nunca vão aparecer na vitrine.</p>
+  <p>Para saber se uma música entra no top 3, basta uma pergunta: <em>ela é maior que a pior das 3 que tenho até agora?</em> Se não for, pode ir embora. Só que, para responder isso rápido, a “pior das 3 melhores” precisa estar sempre à mão, mesmo quando o grupo muda.</p>
+</section>
+
+<!-- 4 NAME -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg></span>O nome</div>
+  <h2>Isso é o padrão <em>Top-K com heap</em></h2>
+  <div class="key">
+    <h3>Ideia central</h3>
+    <p>Para os k <strong>maiores</strong>, mantenha um <strong>min</strong>-heap de tamanho k. A raiz é o menor dos k melhores: a barra de entrada. Cada item novo é comparado só com a raiz. Se for maior, substitui a raiz; se não, é descartado.</p>
+  </div>
+  <p>Parece invertido (min-heap para achar máximos), mas é isso que coloca a pior candidata em <code>heap[0]</code>, onde o heap da aula anterior deixa o menor item. O código-fonte do <code>heapq</code> descreve <code>nlargest</code>/<code>nsmallest</code> assim: “uma única passada sobre os dados, guardando os k valores mais extremos num heap. O consumo de memória fica limitado a guardar k valores numa lista.”</p>
+<figure aria-label="Heap de tamanho 3 com Garoa 720 na raiz; Horizonte 15 é descartado">
+<svg viewBox="0 0 720 200" role="img">
+  <defs><marker id="ta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker></defs>
+  <rect x="10" y="40" width="130" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="75" y="62" text-anchor="middle" font-size="13" fill="#1B2632" class="m">15·Horizonte</text>
+  <line x1="140" y1="57" x2="207" y2="57" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ta)"/>
+  <text x="175" y="98" text-anchor="middle" font-size="12" fill="#3767A8" class="m">15 ≤ 720</text>
+  <text x="175" y="115" text-anchor="middle" font-size="12" fill="#3767A8">descarta</text>
+  <rect x="210" y="40" width="130" height="34" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/>
+  <text x="275" y="62" text-anchor="middle" font-size="13" fill="#5B4630" class="m">720·Garoa</text>
+  <text x="275" y="28" text-anchor="middle" font-size="12" fill="#8A6A3F">heap[0] = barra de entrada</text>
+  <line x1="250" y1="74" x2="215" y2="140" stroke="#CBD3DB" stroke-width="1.5"/>
+  <line x1="300" y1="74" x2="335" y2="140" stroke="#CBD3DB" stroke-width="1.5"/>
+  <rect x="150" y="140" width="120" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="210" y="162" text-anchor="middle" font-size="13" fill="#1B2632" class="m">870·Brisa</text>
+  <rect x="285" y="140" width="120" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="345" y="162" text-anchor="middle" font-size="13" fill="#1B2632" class="m">990·Eclipse</text>
+  <text x="450" y="28" font-size="12" fill="#4A5D72">lista</text>
+  <g font-size="12" class="m" text-anchor="middle">
+    <text x="490" y="52" fill="#677A8E">[0]</text><text x="565" y="52" fill="#677A8E">[1]</text><text x="640" y="52" fill="#677A8E">[2]</text>
+    <rect x="455" y="60" width="72" height="44" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/>
+    <text x="491" y="79" font-size="14" fill="#5B4630">720</text><text x="491" y="96" font-size="11" fill="#5B4630" style="font-family:var(--sans)">Garoa</text>
+    <rect x="530" y="60" width="72" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+    <text x="566" y="79" font-size="14" fill="#1B2632">870</text><text x="566" y="96" font-size="11" fill="#1B2632" style="font-family:var(--sans)">Brisa</text>
+    <rect x="605" y="60" width="72" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+    <text x="641" y="79" font-size="14" fill="#1B2632">990</text><text x="641" y="96" font-size="11" fill="#1B2632" style="font-family:var(--sans)">Eclipse</text>
+  </g>
+</svg>
+</figure>
+</section>
+
+<!-- 5 HOW IT SOLVES -->
+<section>
+  <div class="sh" style="--c:var(--green)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>Como resolve</div>
+  <h2>Uma comparação para a maioria, O(log k) para poucos</h2>
+  <ul class="fix">
+    <li><strong>Tira a ordenação dos que não importam.</strong> Quem não passa da barra custa uma comparação com <code>heap[0]</code> (leitura O(1)) e some. Ninguém descobre a ordem entre Farol e Horizonte.</li>
+    <li><strong>Mantém a barra sempre à mão.</strong> Quando alguém passa, <code>heapreplace</code> tira a raiz e põe o novo item num passo só, num heap de tamanho k: O(log k), não O(log n). A nova barra volta para <code>heap[0]</code>.</li>
+    <li><strong>Tira a memória de n itens.</strong> O heap nunca passa de k itens, então os dados podem até vir de um arquivo ou de um gerador, sem caber todos na memória.</li>
+  </ul>
+
+  <h3>Passo a passo no exemplo (k = 3)</h3>
+  <p>O heap guarda <code>(plays, titulo)</code>, com plays primeiro para a tupla ser comparada por ele. Saída real do script:</p>
+  <div class="tw"><table class="trace">
+    <tr><th>Música</th><th>Plays</th><th>Ação</th><th>heap depois</th></tr>
+    <tr class="in"><td>Aurora</td><td class="r">120</td><td>push (heap &lt; k)</td><td>[120 Aurora]</td></tr>
+    <tr class="in"><td>Brisa</td><td class="r">870</td><td>push (heap &lt; k)</td><td>[120 Aurora, 870 Brisa]</td></tr>
+    <tr class="in"><td>Cometa</td><td class="r">45</td><td>push (heap &lt; k)</td><td>[45 Cometa, 870 Brisa, 120 Aurora]</td></tr>
+    <tr class="in"><td>Duna</td><td class="r">610</td><td>610 &gt; 45: replace, sai Cometa</td><td>[120 Aurora, 870 Brisa, 610 Duna]</td></tr>
+    <tr class="in"><td>Eclipse</td><td class="r">990</td><td>990 &gt; 120: replace, sai Aurora</td><td>[610 Duna, 870 Brisa, 990 Eclipse]</td></tr>
+    <tr><td>Farol</td><td class="r">300</td><td>300 ≤ 610: descarta</td><td>[610 Duna, 870 Brisa, 990 Eclipse]</td></tr>
+    <tr class="in"><td>Garoa</td><td class="r">720</td><td>720 &gt; 610: replace, sai Duna</td><td>[720 Garoa, 870 Brisa, 990 Eclipse]</td></tr>
+    <tr><td>Horizonte</td><td class="r">15</td><td>15 ≤ 720: descarta</td><td>[720 Garoa, 870 Brisa, 990 Eclipse]</td></tr>
+  </table></div>
+  <p>No fim, o heap tem exatamente as 3 maiores, mas em ordem de heap. Uma última ordenação, de só k itens, deixa pronto para mostrar: <code>[(990, 'Eclipse'), (870, 'Brisa'), (720, 'Garoa')]</code>.</p>
+
+  <h3>Código final, à mão</h3>
+<pre><code><span class="k">import</span> heapq
+
+<span class="k">def</span> top_k(musicas, k):
+    heap = []                                  <span class="c"># min-heap de (plays, titulo)</span>
+    <span class="k">for</span> titulo, plays <span class="k">in</span> musicas:
+        <span class="k">if</span> len(heap) &lt; k:
+            heapq.heappush(heap, (plays, titulo))
+        <span class="k">elif</span> plays &gt; heap[0][0]:                  <span class="c"># passou da barra?</span>
+            heapq.heapreplace(heap, (plays, titulo))
+    <span class="k">return</span> sorted(heap, reverse=<span class="k">True</span>)
+
+top_k(musicas, 3)
+<span class="c"># [(990, 'Eclipse'), (870, 'Brisa'), (720, 'Garoa')]</span></code></pre>
+  <p>Por que <code>heapreplace</code> e não <code>heappop</code> + <code>heappush</code>? A documentação diz que o passo único é mais eficiente e “mais apropriado quando se usa um heap de tamanho fixo”: tira o menor e põe o novo sem o tamanho mudar.</p>
+  <p>Para os k <em>menores</em>, tudo se espelha: um max-heap de tamanho k (no <code>heapq</code> clássico, guarde <code>-plays</code>), com a maior das k menores como barra.</p>
+
+  <h3>Código final, com a biblioteca</h3>
+<pre><code>heapq.nlargest(3, musicas, key=<span class="k">lambda</span> m: m[1])
+<span class="c"># [('Eclipse', 990), ('Brisa', 870), ('Garoa', 720)]</span>
+heapq.nsmallest(3, musicas, key=<span class="k">lambda</span> m: m[1])
+<span class="c"># [('Horizonte', 15), ('Cometa', 45), ('Aurora', 120)]</span>
+
+plays = {<span class="o">"Aurora"</span>: 120, <span class="o">"Brisa"</span>: 870, <span class="o">"Cometa"</span>: 45, <span class="o">"Duna"</span>: 610}
+heapq.nlargest(2, plays, key=plays.get)   <span class="c"># ['Brisa', 'Duna']</span></code></pre>
+  <p>A documentação define <code>nlargest(n, iterable, key)</code> como equivalente a <code>sorted(iterable, key=key, reverse=True)[:n]</code>, e <code>nsmallest</code> como <code>sorted(iterable, key=key)[:n]</code>: mesmo resultado, outro custo. O <code>key</code> funciona como no <code>sorted</code>, então nem precisa reorganizar a tupla.</p>
+
+  <h3>Complexidade</h3>
+  <div class="tw"><table>
+    <tr><th>Abordagem</th><th>Tempo</th><th>Memória extra</th></tr>
+    <tr><td><code>sorted(...)[:k]</code></td><td class="num">O(n log n)</td><td class="num">O(n)</td></tr>
+    <tr><td>Min-heap de tamanho k / <code>nlargest</code></td><td class="num">O(n log k)</td><td class="num">O(k)</td></tr>
+    <tr><td><code>max</code> (k = 1)</td><td class="num">O(n)</td><td class="num">O(1)</td></tr>
+  </table></div>
+  <p>O O(n log k) vem da análise no código-fonte do <code>heapq</code>: no pior caso (dados em ordem crescente, todo item novo passa da barra), o número de comparações é <code>1.66 * k + log(k, 2) * (n - k)</code>. Com dados aleatórios é bem menos, porque quase todo item é descartado com uma comparação, como mostram as 200 083 comparações para n = 200 000.</p>
+
+  <h3>Quando <code>nlargest</code> não é a melhor escolha</h3>
+  <p>A própria documentação avisa: <code>nlargest</code> e <code>nsmallest</code> “funcionam melhor para valores menores de n” (o n deles é o nosso k). Para k grande, <code>sorted()</code> é mais eficiente; para k = 1, use <code>min()</code> e <code>max()</code>; e se você vai pedir os menores várias vezes, transforme os dados num heap de verdade. Medido aqui, com 2 milhões de itens:</p>
+<pre><code>k=n/2: nlargest 5.391 s, sorted 0.829 s     <span class="c"># sorted ganha com folga</span>
+k=1:   max 0.016 s, nlargest(1) 0.016 s     <span class="c"># empate: o fonte desvia n==1 para min/max</span></code></pre>
+</section>
+
+<!-- WHEN -->
+<section>
+  <div class="sh" style="--c:var(--teal)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>Quando usar</div>
+  <h2>Sinais de que o problema é Top-K</h2>
+  <ul class="when">
+    <li>O enunciado pede “os k maiores / menores / mais frequentes / mais próximos”, e k é bem menor que n.</li>
+    <li>Você só precisa dos k primeiros, não da lista inteira ordenada.</li>
+    <li>Os dados chegam em fluxo (arquivo, gerador, stream) e não cabem todos na memória.</li>
+    <li>Pede-se “o k-ésimo maior”: é a raiz do min-heap de tamanho k no fim.</li>
+    <li>Não use quando k ≈ n (ordene) ou quando k = 1 (<code>min</code>/<code>max</code>).</li>
+  </ul>
+</section>
+
+<!-- TERMS -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</div>
+  <dl class="terms">
+    <dt>Top-K</dt><dd>Problema de encontrar os k itens mais extremos (maiores ou menores) de uma coleção de n itens. <span class="avoid">Evite: “ordenar e cortar”, que é uma solução, não o problema.</span></dd>
+    <dt>min-heap de tamanho k</dt><dd>Heap limitado a k itens cuja raiz é o menor deles; no Top-K dos maiores, é a barra de entrada.</dd>
+    <dt>barra de entrada</dt><dd>Nome desta aula para <code>heap[0]</code>: o pior dos k melhores até agora, com quem cada item novo é comparado.</dd>
+    <dt>heapq.nlargest / nsmallest</dt><dd>Funções que devolvem uma lista com os n maiores/menores itens, equivalentes a <code>sorted(...)[:n]</code> mas implementadas com um heap de n itens.</dd>
+    <dt>heapreplace</dt><dd>Tira e devolve o menor item do heap e insere um novo, num passo só, sem mudar o tamanho. <span class="avoid">Evite: confundir com <code>heappushpop</code>, que insere antes de tirar.</span></dd>
+    <dt>O(n log k)</dt><dd>Custo de n itens que, no pior caso, fazem cada um uma operação O(log k) num heap de k itens.</dd>
+  </dl>
+</section>
+
+<!-- CHECK -->
+<section>
+  <div class="sh" style="--c:var(--teal)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg></span>Verifique</div>
+
+  <div class="q">
+    <p>1. Você quer os 10 produtos <em>mais baratos</em> entre 5 milhões, implementando à mão. Que heap manter?</p>
+    <button data-ok="0">Min-heap de tamanho 10</button>
+    <button data-ok="1">Max-heap de tamanho 10 (no heapq clássico, com preços negados)</button>
+    <button data-ok="0">Min-heap com os 5 milhões</button>
+    <p class="why">Para os k menores, a barra é o <em>mais caro</em> dos 10 mais baratos, então ele precisa estar na raiz: max-heap. É o espelho do Top-K dos maiores.</p>
+  </div>
+
+  <div class="q">
+    <p>2. No meio da passada, o heap de tamanho 3 é <code>[(610, 'Duna'), (870, 'Brisa'), (990, 'Eclipse')]</code> e chega Farol com 300. Quantas comparações isso custa?</p>
+    <button data-ok="1">Uma: 300 contra heap[0] = 610, e Farol é descartado</button>
+    <button data-ok="0">Três: uma com cada item do heap</button>
+    <button data-ok="0">log₂(n) comparações, porque o heap é reorganizado</button>
+    <p class="why">É a linha “descarta” do passo a passo. Só quem passa da barra paga o O(log k) do <code>heapreplace</code>.</p>
+  </div>
+
+  <div class="q">
+    <p>3. Você precisa dos 900 000 maiores entre 1 000 000 de números. O que usar?</p>
+    <button data-ok="0"><code>heapq.nlargest(900_000, dados)</code></button>
+    <button data-ok="1"><code>sorted(dados, reverse=True)[:900_000]</code></button>
+    <button data-ok="0">Um <code>max()</code> repetido 900 000 vezes</button>
+    <p class="why">Com k próximo de n, a documentação recomenda <code>sorted()</code>. Aqui, com k = n/2, <code>nlargest</code> levou 5,4 s e <code>sorted</code> 0,8 s.</p>
+  </div>
+
+  <div class="q">
+    <p>4. Um servidor recebe um fluxo infinito de tempos de resposta e precisa mostrar, a qualquer momento, os 5 mais lentos já vistos. Por que o heap de tamanho k serve e <code>sorted</code> não?</p>
+    <button data-ok="1">O heap guarda só 5 itens e se atualiza a cada chegada; <code>sorted</code> precisaria de todos os dados de novo</button>
+    <button data-ok="0"><code>sorted</code> não aceita números decimais</button>
+    <button data-ok="0">O heap ordena o fluxo inteiro mais rápido</button>
+    <p class="why">Memória O(k) e uma atualização barata por item: o top 5 atual está sempre no heap, sem reprocessar o passado.</p>
+  </div>
+</section>
+
+<!-- SOURCES -->
+<section>
+  <div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</div>
+  <ol class="src">
+    <li><a href="https://docs.python.org/3/library/heapq.html">heapq — Heap queue algorithm</a>, documentação oficial do Python. <span class="next">leia a seguir</span><br><code>nlargest</code>/<code>nsmallest</code> e suas equivalências com <code>sorted</code>, a nota sobre k pequeno vs. <code>sorted</code>/<code>min</code>/<code>max</code>, e <code>heapreplace</code> para heaps de tamanho fixo.</li>
+    <li><a href="https://github.com/python/cpython/blob/main/Lib/heapq.py">Lib/heapq.py</a>, código-fonte do CPython.<br>“Algorithm notes for nlargest() and nsmallest()”: passada única, memória de k valores, contagem de comparações no pior caso, atalho para n == 1.</li>
+    <li><a href="https://docs.python.org/3/builtins/time-complexity.html">Time complexity of built-in types</a>, documentação oficial.<br><code>list.sort</code> O(n log n), <code>min</code>/<code>max</code> O(n). Tempos e contagens desta aula medidos no CPython 3.11.9 (Windows, 64 bits).</li>
+  </ol>
+  <div class="nextl"><span class="lbl">Próxima aula</span><a href="../20-merge-quick-sort/lesson.html">20 · Merge sort e quick sort →</a></div>
+</section>
+
+</main>
+<script>
+document.querySelectorAll('.q').forEach(function(q){
+  q.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click',function(){
+      q.querySelectorAll('button').forEach(function(x){x.classList.remove('right','wrong')});
+      b.classList.add(b.dataset.ok==='1'?'right':'wrong');
+      if(b.dataset.ok!=='1'){var r=q.querySelector('button[data-ok="1"]');r.classList.add('right');}
+      q.classList.add('done');
+    });
+  });
+});
+</script>
+</body>
+</html>

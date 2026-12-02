@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ordenação Topológica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light;
+    --bg:#FFFFFF; --subtle:#F5F7F9;
+    --ink:#1B2632; --body:#263444; --muted:#4A5D72; --faint:#677A8E;
+    --line:#E3E8ED; --line2:#CBD3DB;
+    --sand-bg:#FCFAF7; --sand-bd:#E6D5C1; --sand-ink:#5B4630;
+    --terms:#5A4BD1; --terms-bg:#ECEAFB;
+    --ok:#2F8A5B; --ok-bg:#E3F3EA; --bad:#B83A31; --bad-bg:#FBE6E3;
+    --focus:#3767A8;
+    --blue:#3767A8; --amber:#B87A12; --purple:#5A4BD1; --green:#2F8A5B; --teal:#0E7C86; --sand:#8A6A3F;
+    --sans:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --head:"Oxanium","Onest",system-ui,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--body)}
+  body{font:16px/1.65 var(--sans)}
+  main{max-width:760px;margin:0 auto;padding:48px 16px 80px}
+  h1{font-size:clamp(24px,3.4vw,30px);font-weight:700;letter-spacing:-0.03em;color:var(--ink);margin:0 0 8px;text-wrap:balance;line-height:1.2}
+  .promise{color:var(--muted);font-size:17px;margin:0 0 20px}
+  h2{font-size:20px;font-weight:600;letter-spacing:-0.03em;color:var(--ink);margin:6px 0 10px;text-wrap:balance;line-height:1.3}
+  h3.sub{font-size:16px;font-weight:600;color:var(--ink);margin:22px 0 8px}
+  section{border-top:1px solid var(--line);padding:32px 0 8px}
+  .sh{display:flex;align-items:center;gap:10px;font:600 12px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--c)}
+  .sh .ic{width:26px;height:26px;border-radius:4px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent)}
+  .sh .ic svg{width:16px;height:16px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  p{margin:0 0 14px}
+  code{font-family:var(--mono);font-size:.9em;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink)}
+  pre{background:#0F161E;color:#D9DFE5;border-radius:4px;padding:14px 16px;overflow-x:auto;font:13.5px/1.6 var(--mono);margin:0 0 16px}
+  pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+  pre .c{color:#7F8EA0} pre .e{color:#F2A49C} pre .k{color:#9CC3F5} pre .o{color:#A9DDBF}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  figure{margin:8px 0 20px;border:1px solid var(--line);border-radius:4px;padding:14px;background:var(--bg)}
+  figure svg{display:block;width:100%;height:auto}
+  svg text{font-family:var(--sans)}
+  svg .m{font-family:var(--mono)}
+  .key{background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:16px 18px;margin:6px 0 20px}
+  .key h3{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--sand-ink)}
+  .key p{margin:0;color:var(--sand-ink)}
+  ul.fix{padding-left:20px;margin:0 0 16px} ul.fix li{margin-bottom:8px}
+  .tw{overflow-x:auto;margin:0 0 16px}
+  .tw table{margin:0}
+  table{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:15px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  th{font-weight:500;color:var(--muted);font-size:13px}
+  td.r{text-align:right}
+  td.hl{background:var(--sand-bg);color:var(--sand-ink)}
+  dl.terms{margin:0}
+  dl.terms dt{color:var(--terms);font-weight:600;font-family:var(--mono);font-size:14.5px;margin-top:14px}
+  dl.terms dd{margin:2px 0 0}
+  dl.terms .avoid{color:var(--faint);font-size:14px}
+  .q{border:1px solid var(--line);border-radius:4px;padding:16px;margin:0 0 14px}
+  .q > p{font-weight:500;color:var(--ink)}
+  .q button{display:block;width:100%;text-align:left;font:inherit;color:var(--body);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:10px 12px;margin:0 0 8px;cursor:pointer}
+  .q button:hover{background:var(--subtle)}
+  .q button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  .q button.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+  .q button.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+  .q .why{display:none;margin:6px 0 0;color:var(--muted);font-size:15px}
+  .q.done .why{display:block}
+  ol.src{padding-left:20px} ol.src li{margin-bottom:10px}
+  .next{display:inline-block;font-size:12px;font-weight:500;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:0 6px;margin-left:6px}
+  a{color:var(--blue)}
+  .back{display:inline-block;font-size:14px;margin:0 0 20px;text-decoration:none}
+  .back:hover{text-decoration:underline}
+  .prereq{background:#F5F7F9;border:1px solid #E3E8ED;border-radius:4px;padding:12px 14px;margin:0 0 24px}
+  .prereq .lbl{font:600 12px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px}
+  .prereq ul{list-style:none;margin:0;padding:0;font-size:15px}
+  .prereq li{margin:3px 0}
+  .prereq li span{color:var(--muted)}
+  .nextlesson{display:block;border:1px solid var(--line2);border-radius:4px;padding:14px 16px;text-decoration:none;color:var(--ink)}
+  .nextlesson:hover{background:var(--subtle)}
+  .nextlesson small{display:block;font:600 12px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:6px}
+  .nextlesson b{font-weight:500;color:var(--blue)}
+  @media print{
+    .q .why{display:block}
+    main{padding-top:0}
+    section{break-inside:avoid-page}
+  }
+</style>
+<link rel="stylesheet" href="../../assets/neo-pastel.css">
+</head>
+<body>
+<main>
+
+<a class="back" href="../../index.html">← Índice da série</a>
+
+<h1>Ordenação topológica: em que ordem fazer as coisas que dependem umas das outras</h1>
+<p class="promise">Como transformar uma lista de pré-requisitos numa ordem de matrícula válida em tempo linear, e descobrir na hora quando a grade tem um ciclo impossível.</p>
+
+<div class="prereq">
+  <p class="lbl">Pré-requisitos</p>
+  <ul>
+    <li><a href="../05-graph/lesson.html">05 · Grafos</a> <span>— o que é um grafo direcionado e uma lista de adjacência.</span></li>
+    <li><a href="../04-hash-table/lesson.html">04 · Hash table</a> <span>— o dict que guarda o grau de entrada de cada nó.</span></li>
+    <li><a href="../15-bfs/lesson.html">15 · BFS</a> <span>— o laço com <code>deque</code> que o algoritmo de Kahn reaproveita.</span></li>
+    <li><a href="../16-dfs/lesson.html">16 · DFS</a> <span>— a busca em profundidade da segunda versão do algoritmo.</span></li>
+  </ul>
+</div>
+
+<!-- MAP -->
+<figure aria-label="Mapa: da grade curricular à ordem de matrícula, passando pela ordenação topológica">
+<svg viewBox="0 0 720 200" role="img">
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#B83A31"/></marker>
+  </defs>
+  <rect x="10" y="50" width="130" height="54" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="75" y="74" text-anchor="middle" font-size="14" fill="#1B2632">Grade com</text>
+  <text x="75" y="92" text-anchor="middle" font-size="14" fill="#1B2632">pré-requisitos</text>
+  <rect x="180" y="50" width="130" height="54" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="245" y="74" text-anchor="middle" font-size="14" fill="#1B2632">Grafo</text>
+  <text x="245" y="92" text-anchor="middle" font-size="14" fill="#1B2632">direcionado</text>
+  <rect x="350" y="50" width="160" height="54" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/>
+  <text x="430" y="74" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600">Ordenação</text>
+  <text x="430" y="92" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600">topológica</text>
+  <rect x="550" y="50" width="160" height="54" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="630" y="74" text-anchor="middle" font-size="14" fill="#1B2632">Ordem de</text>
+  <text x="630" y="92" text-anchor="middle" font-size="14" fill="#1B2632">matrícula</text>
+  <rect x="550" y="140" width="160" height="44" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="630" y="167" text-anchor="middle" font-size="14" fill="#B83A31">Ciclo detectado</text>
+  <line x1="140" y1="77" x2="177" y2="77" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+  <line x1="310" y1="77" x2="347" y2="77" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+  <line x1="510" y1="77" x2="547" y2="77" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+  <path d="M430 104 L430 162 L547 162" fill="none" stroke="#B83A31" stroke-width="1.5" marker-end="url(#ar)"/>
+</svg>
+</figure>
+
+<!-- 1 SCENARIO -->
+<section>
+  <div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></span>Cenário</div>
+  <h2>Cinco disciplinas, cada uma com seus pré-requisitos</h2>
+  <p>Uma aluna quer montar a ordem em que vai cursar cinco disciplinas. A secretaria publicou quais exigem quais:</p>
+<pre><code><span class="c"># disciplina -> o que precisa ter feito antes</span>
+pre = {
+    <span class="o">"Algoritmos"</span>: {<span class="o">"Estruturas"</span>, <span class="o">"Discreta"</span>},
+    <span class="o">"Estruturas"</span>: {<span class="o">"Python"</span>, <span class="o">"Discreta"</span>},
+    <span class="o">"Python"</span>:     {<span class="o">"Lógica"</span>},
+    <span class="o">"Discreta"</span>:   set(),
+    <span class="o">"Lógica"</span>:     set(),
+}</code></pre>
+  <p>Desenhando cada exigência como uma seta “precisa vir antes de”:</p>
+<figure aria-label="Grafo das cinco disciplinas com setas de pré-requisito">
+<svg viewBox="0 0 720 210" role="img">
+  <defs><marker id="ab2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker></defs>
+  <g font-size="14" text-anchor="middle" fill="#1B2632">
+    <rect x="20" y="30" width="120" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="80" y="55">Lógica</text>
+    <rect x="220" y="30" width="120" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="280" y="55">Python</text>
+    <rect x="20" y="150" width="120" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="80" y="175">Discreta</text>
+    <rect x="420" y="90" width="120" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="480" y="115">Estruturas</text>
+    <rect x="590" y="150" width="120" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="650" y="175">Algoritmos</text>
+  </g>
+  <g fill="none" stroke="#3767A8" stroke-width="1.5">
+    <path d="M140 50 L217 50" marker-end="url(#ab2)"/>
+    <path d="M340 50 L380 50 L380 102 L417 102" marker-end="url(#ab2)"/>
+    <path d="M140 160 L395 160 L395 120 L417 120" marker-end="url(#ab2)"/>
+    <path d="M140 180 L587 180" marker-end="url(#ab2)"/>
+    <path d="M540 110 L650 110 L650 147" marker-end="url(#ab2)"/>
+  </g>
+</svg>
+</figure>
+  <p>Ela precisa de uma lista das cinco disciplinas em que toda seta aponte “para a frente”: nada aparece antes de algo que exige.</p>
+</section>
+
+<!-- 2 WHAT BREAKS -->
+<section>
+  <div class="sh" style="--c:var(--bad)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>O que quebra</div>
+  <h2>Ordenar por nome falha, e varrer de novo e de novo fica quadrático</h2>
+  <p>Primeira tentativa: <code>sorted(pre)</code>. Resultado: <code>['Algoritmos', 'Discreta', 'Estruturas', 'Lógica', 'Python']</code>. Algoritmos em primeiro lugar, antes de tudo o que ele exige. O nome não diz nada sobre dependência.</p>
+  <p>Segunda tentativa, mais esperta: varrer a lista e pegar toda disciplina cujos pré-requisitos já foram feitos; repetir até acabar.</p>
+<pre><code><span class="k">def</span> ingenuo(pre):
+    feitos, ordem, varreduras, testes = set(), [], 0, 0
+    <span class="k">while</span> len(ordem) &lt; len(pre):
+        varreduras += 1
+        andou = <span class="k">False</span>
+        <span class="k">for</span> c <span class="k">in</span> pre:
+            <span class="k">if</span> c <span class="k">in</span> feitos:
+                <span class="k">continue</span>
+            testes += 1
+            <span class="k">if</span> pre[c] &lt;= feitos:          <span class="c"># todos os pré-requisitos feitos?</span>
+                feitos.add(c); ordem.append(c); andou = <span class="k">True</span>
+        <span class="k">if not</span> andou:
+            <span class="k">return</span> ordem, varreduras, testes, <span class="o">"travou"</span>
+    <span class="k">return</span> ordem, varreduras, testes, <span class="o">"ok"</span>
+
+ingenuo(pre)
+<span class="c"># (['Discreta', 'Lógica', 'Python', 'Estruturas', 'Algoritmos'], 4, 11, 'ok')</span></code></pre>
+  <p>Funciona, mas precisou de 4 varreduras e 11 testes para 5 disciplinas. O pior caso é uma corrente listada de trás para frente, em que cada varredura libera só uma disciplina:</p>
+  <table>
+    <tr><th>Disciplinas em corrente</th><th class="r">Varreduras</th><th class="r">Testes</th></tr>
+    <tr><td class="num">100</td><td class="r num">100</td><td class="r num">5 050</td></tr>
+    <tr><td class="num">1 000</td><td class="r num">1 000</td><td class="r num">500 500</td></tr>
+    <tr><td class="num">2 000</td><td class="r num">2 000</td><td class="r num">2 001 000</td></tr>
+  </table>
+  <p>Dobrar as disciplinas quadruplica o trabalho. E tem um segundo problema: se a secretaria errar e cadastrar “Lógica exige Algoritmos”, a grade vira um círculo. O ingênuo trava depois de pegar só <code>['Discreta']</code>. Sem o teste <code>if not andou</code>, ele ficaria rodando para sempre.</p>
+</section>
+
+<!-- 3 WHY -->
+<section>
+  <div class="sh" style="--c:var(--amber)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</div>
+  <h2>A cada volta ele esquece o que já sabia</h2>
+  <p>Toda varredura pergunta de novo, para cada disciplina pendente, “todos os seus pré-requisitos já foram feitos?”. Só que entre uma varredura e outra quase nada mudou: só as poucas disciplinas que acabaram de ser concluídas. A resposta para a maioria é a mesma da volta anterior.</p>
+  <p>O que falta é um <em>contador</em> por disciplina: “quantos pré-requisitos ainda faltam?”. Quando Lógica termina, só quem depende de Lógica (Python) tem o contador diminuído. Quem chega a zero está liberado. Ninguém mais precisa ser olhado.</p>
+  <p>E o ciclo? Num círculo Lógica → Python → Estruturas → Algoritmos → Lógica, nenhum desses quatro jamais chega a zero, porque cada um espera o anterior. Se o contador mostrar que sobrou gente que nunca foi liberada, é ciclo.</p>
+</section>
+
+<!-- 4 NAME -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg></span>O nome</div>
+  <h2>Isso é uma ordenação topológica, e o contador é o grau de entrada</h2>
+  <div class="key">
+    <h3>Ideia central</h3>
+    <p>Uma <strong>ordenação topológica</strong> de um grafo direcionado é uma lista dos nós em que toda aresta <code>u → v</code> tem <code>u</code> antes de <code>v</code>. Ela existe se, e somente se, o grafo não tem ciclo dirigido (é um <strong>DAG</strong>). O <strong>algoritmo de Kahn</strong> (1962) a constrói mantendo o <strong>grau de entrada</strong> de cada nó e uma fila dos nós com grau zero.</p>
+  </div>
+  <p>Grau de entrada é o número de setas que chegam num nó. No desenho: Lógica e Discreta têm 0, Python tem 1, Estruturas e Algoritmos têm 2. A ordem não é única: Lógica e Discreta podem vir em qualquer ordem entre si, e as duas listas são válidas.</p>
+</section>
+
+<!-- 5 HOW IT SOLVES -->
+<section>
+  <div class="sh" style="--c:var(--green)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>Como resolve</div>
+  <h2>Kahn: fila de liberados, contador que só desce</h2>
+  <p>Para o algoritmo é mais cômodo guardar o grafo no sentido das setas: para cada disciplina, quem ela <em>libera</em>.</p>
+<pre><code><span class="k">from</span> collections <span class="k">import</span> deque
+
+grade = {   <span class="c"># disciplina -> disciplinas que ela libera</span>
+    <span class="o">"Lógica"</span>:     [<span class="o">"Python"</span>],
+    <span class="o">"Discreta"</span>:   [<span class="o">"Estruturas"</span>, <span class="o">"Algoritmos"</span>],
+    <span class="o">"Python"</span>:     [<span class="o">"Estruturas"</span>],
+    <span class="o">"Estruturas"</span>: [<span class="o">"Algoritmos"</span>],
+    <span class="o">"Algoritmos"</span>: [],
+}
+
+<span class="k">def</span> kahn(grade):
+    grau = {c: 0 <span class="k">for</span> c <span class="k">in</span> grade}             <span class="c"># 1. conta setas que chegam</span>
+    <span class="k">for</span> libera <span class="k">in</span> grade.values():
+        <span class="k">for</span> b <span class="k">in</span> libera:
+            grau[b] += 1
+    fila = deque(c <span class="k">for</span> c <span class="k">in</span> grade <span class="k">if</span> grau[c] == 0)   <span class="c"># 2. liberados</span>
+    ordem = []
+    <span class="k">while</span> fila:
+        c = fila.popleft()
+        ordem.append(c)
+        <span class="k">for</span> b <span class="k">in</span> grade[c]:                   <span class="c"># 3. só os vizinhos de c</span>
+            grau[b] -= 1
+            <span class="k">if</span> grau[b] == 0:
+                fila.append(b)
+    <span class="k">if</span> len(ordem) &lt; len(grade):                <span class="c"># 4. sobrou alguém?</span>
+        <span class="k">raise</span> ValueError(f<span class="o">"ciclo! sobraram {sorted(set(grade) - set(ordem))}"</span>)
+    <span class="k">return</span> ordem
+
+kahn(grade)
+<span class="c"># ['Lógica', 'Discreta', 'Python', 'Estruturas', 'Algoritmos']</span></code></pre>
+
+  <h3 class="sub">Passo a passo</h3>
+  <p>Grau inicial: Lógica 0, Discreta 0, Python 1, Estruturas 2, Algoritmos 2. Fila: <code>[Lógica, Discreta]</code>. Em destaque, o contador que mudou em cada passo.</p>
+  <div class="tw"><table>
+    <tr><th>Passo</th><th>Sai da fila</th><th class="r">Lóg</th><th class="r">Disc</th><th class="r">Py</th><th class="r">Estr</th><th class="r">Alg</th><th>Fila depois</th></tr>
+    <tr><td class="num">0</td><td>—</td><td class="r num">0</td><td class="r num">0</td><td class="r num">1</td><td class="r num">2</td><td class="r num">2</td><td>Lógica, Discreta</td></tr>
+    <tr><td class="num">1</td><td>Lógica</td><td class="r num">0</td><td class="r num">0</td><td class="r num hl">0</td><td class="r num">2</td><td class="r num">2</td><td>Discreta, Python</td></tr>
+    <tr><td class="num">2</td><td>Discreta</td><td class="r num">0</td><td class="r num">0</td><td class="r num">0</td><td class="r num hl">1</td><td class="r num hl">1</td><td>Python</td></tr>
+    <tr><td class="num">3</td><td>Python</td><td class="r num">0</td><td class="r num">0</td><td class="r num">0</td><td class="r num hl">0</td><td class="r num">1</td><td>Estruturas</td></tr>
+    <tr><td class="num">4</td><td>Estruturas</td><td class="r num">0</td><td class="r num">0</td><td class="r num">0</td><td class="r num">0</td><td class="r num hl">0</td><td>Algoritmos</td></tr>
+    <tr><td class="num">5</td><td>Algoritmos</td><td class="r num">0</td><td class="r num">0</td><td class="r num">0</td><td class="r num">0</td><td class="r num">0</td><td>vazia</td></tr>
+  </table></div>
+  <ul class="fix">
+    <li><strong>Tira as varreduras repetidas.</strong> Cada disciplina entra na fila uma vez e cada seta é olhada uma vez (no passo 3 do código). Custo total <span class="num">O(V + E)</span>: nós mais arestas. Para a corrente de 2 000 disciplinas, são uns 4 000 passos no lugar de 2 milhões de testes.</li>
+    <li><strong>Tira o laço infinito no ciclo.</strong> Cadastrando “Lógica exige Algoritmos”, a fila esvazia cedo e o passo 4 avisa:
+<pre><code>grade[<span class="o">"Algoritmos"</span>] = [<span class="o">"Lógica"</span>]
+kahn(grade)
+<span class="e">ValueError</span>: ciclo! sobraram ['Algoritmos', 'Estruturas', 'Lógica', 'Python']</code></pre></li>
+  </ul>
+
+  <h3 class="sub">A outra versão: DFS</h3>
+  <p>Também dá para usar busca em profundidade: um nó só entra na saída depois de todos os que ele libera; no fim, inverte-se a lista. Um nó “cinza” (ainda em visita) encontrado de novo significa ciclo.</p>
+<pre><code><span class="k">def</span> dfs_topo(grade):
+    BRANCO, CINZA, PRETO = 0, 1, 2
+    cor = {c: BRANCO <span class="k">for</span> c <span class="k">in</span> grade}
+    saida = []
+    <span class="k">def</span> visita(c):
+        cor[c] = CINZA
+        <span class="k">for</span> b <span class="k">in</span> grade[c]:
+            <span class="k">if</span> cor[b] == CINZA:
+                <span class="k">raise</span> ValueError(f<span class="o">"ciclo passando por {b}"</span>)
+            <span class="k">if</span> cor[b] == BRANCO:
+                visita(b)
+        cor[c] = PRETO
+        saida.append(c)          <span class="c"># depois de todos os descendentes</span>
+    <span class="k">for</span> c <span class="k">in</span> grade:
+        <span class="k">if</span> cor[c] == BRANCO:
+            visita(c)
+    <span class="k">return</span> saida[::-1]
+
+dfs_topo(grade)
+<span class="c"># ['Discreta', 'Lógica', 'Python', 'Estruturas', 'Algoritmos']</span></code></pre>
+  <p>Ordem diferente da de Kahn, e igualmente válida.</p>
+
+  <h3 class="sub">Na biblioteca padrão: <code>graphlib</code></h3>
+  <p>O Python já traz <code>graphlib.TopologicalSorter</code>. Atenção ao sentido: o dict mapeia cada nó para os seus <em>predecessores</em>, como o <code>pre</code> do cenário.</p>
+<pre><code><span class="k">from</span> graphlib <span class="k">import</span> TopologicalSorter, CycleError
+
+pre = {<span class="o">"Python"</span>: {<span class="o">"Lógica"</span>}, <span class="o">"Estruturas"</span>: {<span class="o">"Python"</span>, <span class="o">"Discreta"</span>},
+       <span class="o">"Algoritmos"</span>: {<span class="o">"Estruturas"</span>, <span class="o">"Discreta"</span>}}
+list(TopologicalSorter(pre).static_order())
+<span class="c"># ['Lógica', 'Discreta', 'Python', 'Estruturas', 'Algoritmos']</span>
+
+<span class="c"># o que pode ser cursado junto, semestre a semestre</span>
+ts = TopologicalSorter(pre); ts.prepare()
+<span class="k">while</span> ts.is_active():
+    prontos = ts.get_ready()
+    print(prontos)
+    ts.done(*prontos)
+<span class="c"># ('Lógica', 'Discreta')</span>
+<span class="c"># ('Python',)</span>
+<span class="c"># ('Estruturas',)</span>
+<span class="c"># ('Algoritmos',)</span>
+
+pre[<span class="o">"Lógica"</span>] = {<span class="o">"Algoritmos"</span>}
+<span class="k">try</span>:
+    list(TopologicalSorter(pre).static_order())
+<span class="k">except</span> CycleError <span class="k">as</span> e:
+    print(e.args[1])
+<span class="c"># ['Python', 'Estruturas', 'Algoritmos', 'Lógica', 'Python']</span></code></pre>
+  <p>O <code>CycleError</code> entrega o ciclo encontrado em <code>args[1]</code>, com o primeiro e o último nó iguais para deixar claro que fecha. O par <code>get_ready()</code> / <code>done()</code> serve para processar em paralelo tudo o que já está liberado.</p>
+
+  <h3 class="sub">Quando usar</h3>
+  <ul class="fix">
+    <li>Ordem de execução com dependências: build de pacotes, migrações de banco, tarefas de um pipeline.</li>
+    <li>Detectar dependência circular (imports, planilhas com fórmulas que se referenciam).</li>
+    <li>Agrupar em “ondas” o que pode rodar em paralelo (<code>get_ready()</code>).</li>
+    <li>Só em grafos <em>direcionados</em>. Num grafo não direcionado a pergunta “quem vem antes” não faz sentido.</li>
+  </ul>
+</section>
+
+<!-- TERMS -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</div>
+  <dl class="terms">
+    <dt>grafo direcionado</dt><dd>Grafo em que cada aresta tem sentido: <code>u → v</code> não implica <code>v → u</code>. <span class="avoid">Evite: “grafo com setas”, que é informal.</span></dd>
+    <dt>DAG</dt><dd>Grafo direcionado acíclico: direcionado e sem nenhum ciclo dirigido. Exatamente os grafos que têm ordenação topológica.</dd>
+    <dt>ordenação topológica</dt><dd>Lista dos nós em que, para toda aresta <code>u → v</code>, <code>u</code> aparece antes de <code>v</code>. Em geral não é única. <span class="avoid">Evite: “ordenação”, sozinho, que sugere comparar valores.</span></dd>
+    <dt>grau de entrada</dt><dd>Número de arestas que chegam a um nó. No Kahn, é quantos pré-requisitos ainda faltam. <span class="avoid">Evite: “grau”, sem dizer de entrada ou de saída.</span></dd>
+    <dt>predecessor</dt><dd>Nó de onde sai uma aresta que chega a este. É o que o dict do <code>graphlib</code> lista como valor.</dd>
+    <dt>ciclo dirigido</dt><dd>Caminho que segue o sentido das arestas e volta ao nó de partida. Torna a ordenação impossível.</dd>
+    <dt>algoritmo de Kahn</dt><dd>Ordenação topológica que remove repetidamente nós de grau de entrada zero, usando uma fila. <span class="num">O(V + E)</span>.</dd>
+    <dt>CycleError</dt><dd>Subclasse de <code>ValueError</code> lançada pelo <code>graphlib</code> quando o grafo tem ciclo; o ciclo fica em <code>args[1]</code>.</dd>
+  </dl>
+</section>
+
+<!-- CHECK -->
+<section>
+  <div class="sh" style="--c:var(--teal)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg></span>Verifique</div>
+
+  <div class="q">
+    <p>1. Num build de 10 pacotes, o Kahn termina com a fila vazia e só 7 pacotes na ordem. O que isso diz?</p>
+    <button data-ok="0">O algoritmo tem um bug: deveria sempre sair com 10</button>
+    <button data-ok="1">Existe pelo menos um ciclo: os 3 que sobraram estão num ciclo ou dependem de algo que está</button>
+    <button data-ok="0">Os 3 que sobraram não têm dependências e podem ir em qualquer lugar</button>
+    <p class="why">Quem não tem dependência começa com grau 0 e entra na fila logo de cara. Sobrar gente com grau maior que zero só acontece quando há ciclo; foi assim que o Kahn acusou o ciclo Lógica → … → Lógica.</p>
+  </div>
+
+  <div class="q">
+    <p>2. Kahn devolveu <code>Lógica, Discreta, …</code> e a DFS devolveu <code>Discreta, Lógica, …</code>. Qual está errada?</p>
+    <button data-ok="0">A DFS, porque inverteu a lista no fim</button>
+    <button data-ok="0">A de Kahn, porque Discreta libera mais disciplinas</button>
+    <button data-ok="1">Nenhuma: não há seta entre Lógica e Discreta, então qualquer ordem entre as duas é válida</button>
+    <p class="why">A ordenação topológica só exige que cada seta aponte para a frente. Nós sem caminho entre si podem trocar de lugar, por isso a ordem em geral não é única.</p>
+  </div>
+
+  <div class="q">
+    <p>3. Você escreve <code>TopologicalSorter({"deploy": {"testes"}})</code>. O que isso declara?</p>
+    <button data-ok="1">Que <code>testes</code> precisa vir antes de <code>deploy</code></button>
+    <button data-ok="0">Que <code>deploy</code> precisa vir antes de <code>testes</code></button>
+    <button data-ok="0">Que os dois podem rodar em paralelo</button>
+    <p class="why">No <code>graphlib</code>, os valores são os <em>predecessores</em> da chave. É o sentido contrário do dict <code>grade</code> que o nosso <code>kahn</code> usa.</p>
+  </div>
+
+  <div class="q">
+    <p>4. A aluna pode cursar até 3 disciplinas por semestre e quer saber o que cabe em cada semestre. Que ferramenta usar?</p>
+    <button data-ok="0"><code>static_order()</code>, cortando a lista de 3 em 3</button>
+    <button data-ok="1"><code>get_ready()</code> / <code>done()</code>, que devolvem juntas as disciplinas liberadas ao mesmo tempo</button>
+    <button data-ok="0"><code>sorted()</code> pelo número de pré-requisitos</button>
+    <p class="why">Cortar a lista estática de 3 em 3 poderia pôr Python e Estruturas no mesmo semestre. <code>get_ready()</code> devolveu <code>('Lógica', 'Discreta')</code> e depois <code>('Python',)</code>: cada grupo só tem quem já está liberado.</p>
+  </div>
+</section>
+
+<!-- SOURCES -->
+<section>
+  <div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</div>
+  <ol class="src">
+    <li><a href="https://docs.python.org/3/library/graphlib.html">graphlib — Functionality to operate with graph-like structures</a>, documentação oficial do Python. <span class="next">leia a seguir</span><br>Formato do dict (nó → predecessores), <code>static_order</code>, <code>get_ready</code>/<code>done</code>, <code>CycleError</code> e o ciclo em <code>args[1]</code>, ordem não garantida.</li>
+    <li><a href="https://en.wikipedia.org/wiki/Topological_sorting">Topological sorting</a>, Wikipedia.<br>Existência se e somente se o grafo é um DAG, algoritmo de Kahn (A. B. Kahn, “Topological sorting of large networks”, <em>Communications of the ACM</em> 5(11), 1962), versão por DFS (Tarjan, 1976), tempo linear <span class="num">O(V + E)</span>.</li>
+  </ol>
+  <p>Todos os códigos foram executados no CPython 3.11.9 e as saídas mostradas são as reais.</p>
+</section>
+
+<section>
+  <a class="nextlesson" href="../18-dijkstra/lesson.html"><small>Próxima aula</small><b>18 · Dijkstra →</b> caminho mais barato num grafo com pesos</a>
+</section>
+
+</main>
+<script>
+document.querySelectorAll('.q').forEach(function(q){
+  q.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click',function(){
+      q.querySelectorAll('button').forEach(function(x){x.classList.remove('right','wrong')});
+      b.classList.add(b.dataset.ok==='1'?'right':'wrong');
+      if(b.dataset.ok!=='1'){var r=q.querySelector('button[data-ok="1"]');r.classList.add('right');}
+      q.classList.add('done');
+    });
+  });
+});
+</script>
+</body>
+</html>

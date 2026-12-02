@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BFS em Python</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light;
+    --bg:#FFFFFF; --subtle:#F5F7F9;
+    --ink:#1B2632; --body:#263444; --muted:#4A5D72; --faint:#677A8E;
+    --line:#E3E8ED; --line2:#CBD3DB;
+    --sand-bg:#FCFAF7; --sand-bd:#E6D5C1; --sand-ink:#5B4630;
+    --terms:#5A4BD1; --terms-bg:#ECEAFB;
+    --ok:#2F8A5B; --ok-bg:#E3F3EA; --bad:#B83A31; --bad-bg:#FBE6E3;
+    --focus:#3767A8;
+    --blue:#3767A8; --amber:#B87A12; --purple:#5A4BD1; --green:#2F8A5B; --teal:#0E7C86; --sand:#8A6A3F;
+    --sans:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --head:"Oxanium","Onest",system-ui,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--body)}
+  body{font:16px/1.65 var(--sans)}
+  main{max-width:760px;margin:0 auto;padding:48px 16px 80px}
+  h1{font-size:clamp(24px,3.4vw,30px);font-weight:700;letter-spacing:-0.03em;color:var(--ink);margin:0 0 8px;text-wrap:balance;line-height:1.2}
+  .promise{color:var(--muted);font-size:17px;margin:0 0 20px}
+  h2{font-size:20px;font-weight:600;letter-spacing:-0.03em;color:var(--ink);margin:6px 0 10px;text-wrap:balance;line-height:1.3}
+  h3.sub{font-size:16px;font-weight:600;color:var(--ink);margin:22px 0 8px}
+  section{border-top:1px solid var(--line);padding:32px 0 8px}
+  .sh{display:flex;align-items:center;gap:10px;font:600 12px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--c)}
+  .sh .ic{width:26px;height:26px;border-radius:4px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent)}
+  .sh .ic svg{width:16px;height:16px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  p{margin:0 0 14px}
+  code{font-family:var(--mono);font-size:.9em;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink)}
+  pre{background:#0F161E;color:#D9DFE5;border-radius:4px;padding:14px 16px;overflow-x:auto;font:13.5px/1.6 var(--mono);margin:0 0 16px}
+  pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+  pre .c{color:#7F8EA0} pre .e{color:#F2A49C} pre .k{color:#9CC3F5} pre .o{color:#A9DDBF}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  figure{margin:8px 0 20px;border:1px solid var(--line);border-radius:4px;padding:14px;background:var(--bg)}
+  figure svg{display:block;width:100%;height:auto}
+  svg text{font-family:var(--sans)}
+  svg .m{font-family:var(--mono)}
+  .key{background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:16px 18px;margin:6px 0 20px}
+  .key h3{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--sand-ink)}
+  .key p{margin:0;color:var(--sand-ink)}
+  ul.fix{padding-left:20px;margin:0 0 16px} ul.fix li{margin-bottom:8px}
+  .tw{overflow-x:auto;margin:0 0 16px}
+  table{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:15px}
+  .tw table{margin:0}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  th{font-weight:500;color:var(--muted);font-size:13px}
+  td.r{text-align:right}
+  td.m{font-family:var(--mono);font-size:13.5px;font-variant-numeric:tabular-nums}
+  tr.hit td{background:var(--sand-bg);color:var(--sand-ink)}
+  dl.terms{margin:0}
+  dl.terms dt{color:var(--terms);font-weight:600;font-family:var(--mono);font-size:14.5px;margin-top:14px}
+  dl.terms dd{margin:2px 0 0}
+  dl.terms .avoid{color:var(--faint);font-size:14px}
+  .q{border:1px solid var(--line);border-radius:4px;padding:16px;margin:0 0 14px}
+  .q > p{font-weight:500;color:var(--ink)}
+  .q button{display:block;width:100%;text-align:left;font:inherit;color:var(--body);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:10px 12px;margin:0 0 8px;cursor:pointer}
+  .q button:hover{background:var(--subtle)}
+  .q button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  .q button.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+  .q button.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+  .q .why{display:none;margin:6px 0 0;color:var(--muted);font-size:15px}
+  .q.done .why{display:block}
+  ol.src{padding-left:20px} ol.src li{margin-bottom:10px}
+  .next{display:inline-block;font-size:12px;font-weight:500;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:0 6px;margin-left:6px}
+  a{color:var(--blue)}
+  .back{display:inline-block;font-size:14px;color:var(--muted);text-decoration:none;margin:0 0 22px}
+  .back:hover{color:var(--blue)}
+  .pre{background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:12px 14px;margin:0 0 24px;font-size:15px}
+  .pre .lbl{display:block;font:600 11px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px}
+  .pre ul{margin:0;padding-left:18px} .pre li{margin:2px 0}
+  .pre li span{color:var(--muted)}
+  .nextlesson{display:block;text-decoration:none;border:1px solid var(--sand-bd);background:var(--sand-bg);border-radius:4px;padding:14px 16px;color:var(--sand-ink)}
+  .nextlesson .lbl{display:block;font:600 11px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;margin:0 0 6px}
+  .nextlesson strong{font-weight:600;color:var(--ink)}
+  .nextlesson:hover{border-color:#C9A96E}
+  @media print{
+    .q .why{display:block}
+    main{padding-top:0}
+    section{break-inside:avoid-page}
+  }
+</style>
+<link rel="stylesheet" href="../../assets/neo-pastel.css">
+</head>
+<body>
+<main>
+
+<a class="back" href="../../index.html">← Índice da série</a>
+
+<h1>BFS: explorar o grafo em ondas, da mais perto para a mais longe</h1>
+<p class="promise">Como achar o menor número de apresentações entre duas pessoas sem testar todos os caminhos possíveis.</p>
+
+<div class="pre">
+  <span class="lbl">Pré-requisitos</span>
+  <ul>
+    <li><a href="../05-graph/lesson.html">Grafos</a> <span>: lista de adjacência e o que são vizinhos.</span></li>
+    <li><a href="../03-stack-queue/lesson.html">Pilha e fila</a> <span>: fila FIFO com <code>collections.deque</code>.</span></li>
+    <li><a href="../04-hash-table/lesson.html">Tabela hash</a> <span>: <code>in</code> num dict/set em tempo constante, para marcar visitados.</span></li>
+    <li><a href="../06-tree-bst/lesson.html">Árvore e BST</a> <span>: percurso por nível (level-order), que é BFS numa árvore.</span></li>
+  </ul>
+</div>
+
+<!-- MAP -->
+<figure aria-label="Mapa: grafo de amigos entra na BFS, que usa fila e dicionário de pais, e sai o menor caminho">
+<svg viewBox="0 0 720 200" role="img">
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="as" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="10" y="75" width="140" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="80" y="105" text-anchor="middle" font-size="14" fill="#1B2632">Rede de amigos</text>
+  <rect x="200" y="15" width="300" height="170" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/>
+  <text x="350" y="42" text-anchor="middle" font-size="15" fill="#5B4630" font-weight="600">BFS</text>
+  <rect x="220" y="70" width="120" height="50" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+  <text x="280" y="92" text-anchor="middle" font-size="13" fill="#1B2632">Fila</text>
+  <text x="280" y="110" text-anchor="middle" font-size="12" fill="#677A8E" class="m">deque</text>
+  <rect x="360" y="70" width="120" height="50" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+  <text x="420" y="92" text-anchor="middle" font-size="13" fill="#1B2632">Pais / visitados</text>
+  <text x="420" y="110" text-anchor="middle" font-size="12" fill="#677A8E" class="m">dict</text>
+  <text x="350" y="155" text-anchor="middle" font-size="12" fill="#5B4630">distância 0, depois 1, depois 2…</text>
+  <line x1="150" y1="100" x2="197" y2="100" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+  <rect x="560" y="75" width="150" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="635" y="105" text-anchor="middle" font-size="14" fill="#1B2632">Menor caminho</text>
+  <line x1="500" y1="100" x2="557" y2="100" stroke="#C9A96E" stroke-width="1.5" marker-end="url(#as)"/>
+</svg>
+</figure>
+
+<!-- 1 SCENARIO -->
+<section>
+  <div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.1a4 4 0 0 1 0 7.8M21 21v-2a4 4 0 0 0-3-3.9"/></svg></span>Cenário</div>
+  <h2>Ana quer conhecer Gabi pelo caminho mais curto</h2>
+  <p>Numa rede profissional, Ana quer ser apresentada a Gabi. Cada apresentação é um favor, então ela quer a corrente com <em>menos</em> pessoas no meio. A rede é um grafo não dirigido, guardado como lista de adjacência:</p>
+<pre><code>amigos = {
+    <span class="o">"Ana"</span>:   [<span class="o">"Bruno"</span>, <span class="o">"Carla"</span>],
+    <span class="o">"Bruno"</span>: [<span class="o">"Ana"</span>, <span class="o">"Davi"</span>],
+    <span class="o">"Carla"</span>: [<span class="o">"Ana"</span>, <span class="o">"Davi"</span>, <span class="o">"Eva"</span>],
+    <span class="o">"Davi"</span>:  [<span class="o">"Bruno"</span>, <span class="o">"Carla"</span>, <span class="o">"Fabio"</span>],
+    <span class="o">"Eva"</span>:   [<span class="o">"Carla"</span>, <span class="o">"Gabi"</span>],
+    <span class="o">"Fabio"</span>: [<span class="o">"Davi"</span>, <span class="o">"Gabi"</span>],
+    <span class="o">"Gabi"</span>:  [<span class="o">"Eva"</span>, <span class="o">"Fabio"</span>],
+}</code></pre>
+<figure aria-label="Grafo de sete pessoas">
+<svg viewBox="0 0 720 240" role="img">
+  <g stroke="#CBD3DB" stroke-width="2">
+    <line x1="70" y1="120" x2="230" y2="55"/><line x1="70" y1="120" x2="230" y2="185"/>
+    <line x1="230" y1="55" x2="400" y2="55"/><line x1="230" y1="185" x2="400" y2="55"/>
+    <line x1="230" y1="185" x2="400" y2="185"/><line x1="400" y1="55" x2="570" y2="55"/>
+    <line x1="400" y1="185" x2="570" y2="185"/><line x1="570" y1="55" x2="570" y2="185"/>
+  </g>
+  <g font-size="13" text-anchor="middle" fill="#1B2632">
+    <circle cx="70" cy="120" r="30" fill="#F5F7F9" stroke="#3767A8" stroke-width="2"/><text x="70" y="125">Ana</text>
+    <circle cx="230" cy="55" r="30" fill="#F5F7F9" stroke="#CBD3DB"/><text x="230" y="60">Bruno</text>
+    <circle cx="230" cy="185" r="30" fill="#F5F7F9" stroke="#CBD3DB"/><text x="230" y="190">Carla</text>
+    <circle cx="400" cy="55" r="30" fill="#F5F7F9" stroke="#CBD3DB"/><text x="400" y="60">Davi</text>
+    <circle cx="400" cy="185" r="30" fill="#F5F7F9" stroke="#CBD3DB"/><text x="400" y="190">Eva</text>
+    <circle cx="570" cy="55" r="30" fill="#F5F7F9" stroke="#CBD3DB"/><text x="570" y="60">Fabio</text>
+    <circle cx="570" cy="185" r="30" fill="#F5F7F9" stroke="#3767A8" stroke-width="2"/><text x="570" y="190">Gabi</text>
+  </g>
+  <text x="70" y="172" text-anchor="middle" font-size="12" fill="#3767A8">origem</text>
+  <text x="640" y="190" font-size="12" fill="#3767A8">destino</text>
+</svg>
+</figure>
+</section>
+
+<!-- 2 WHAT BREAKS -->
+<section>
+  <div class="sh" style="--c:var(--bad)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>O que quebra</div>
+  <h2>Seguir o primeiro amigo dá uma corrente de 5; testar todas explode</h2>
+  <p><strong>Tentativa 1:</strong> a partir de Ana, vá sempre para o primeiro amigo da lista que ainda não está na corrente.</p>
+<pre><code><span class="k">def</span> caminho_ingenuo(origem, destino):
+    caminho, atual = [origem], origem
+    <span class="k">while</span> atual != destino:
+        prox = next(v <span class="k">for</span> v <span class="k">in</span> amigos[atual] <span class="k">if</span> v <span class="k">not in</span> caminho)
+        caminho.append(prox); atual = prox
+    <span class="k">return</span> caminho
+
+caminho_ingenuo(<span class="o">"Ana"</span>, <span class="o">"Gabi"</span>)
+<span class="c"># ['Ana', 'Bruno', 'Davi', 'Carla', 'Eva', 'Gabi']  → 5 apresentações</span></code></pre>
+<figure aria-label="Rota ingênua de cinco arestas em vermelho">
+<svg viewBox="0 0 720 240" role="img">
+  <g stroke="#E3E8ED" stroke-width="2">
+    <line x1="70" y1="120" x2="230" y2="185"/><line x1="400" y1="55" x2="570" y2="55"/><line x1="570" y1="55" x2="570" y2="185"/>
+  </g>
+  <g stroke="#B83A31" stroke-width="3">
+    <line x1="70" y1="120" x2="230" y2="55"/><line x1="230" y1="55" x2="400" y2="55"/><line x1="400" y1="55" x2="230" y2="185"/>
+    <line x1="230" y1="185" x2="400" y2="185"/><line x1="400" y1="185" x2="570" y2="185"/>
+  </g>
+  <g font-size="13" text-anchor="middle" fill="#1B2632">
+    <circle cx="70" cy="120" r="30" fill="#F5F7F9" stroke="#CBD3DB"/><text x="70" y="125">Ana</text>
+    <circle cx="230" cy="55" r="30" fill="#F5F7F9" stroke="#CBD3DB"/><text x="230" y="60">Bruno</text>
+    <circle cx="230" cy="185" r="30" fill="#F5F7F9" stroke="#CBD3DB"/><text x="230" y="190">Carla</text>
+    <circle cx="400" cy="55" r="30" fill="#F5F7F9" stroke="#CBD3DB"/><text x="400" y="60">Davi</text>
+    <circle cx="400" cy="185" r="30" fill="#F5F7F9" stroke="#CBD3DB"/><text x="400" y="190">Eva</text>
+    <circle cx="570" cy="55" r="30" fill="#F5F7F9" stroke="#CBD3DB"/><text x="570" y="60">Fabio</text>
+    <circle cx="570" cy="185" r="30" fill="#F5F7F9" stroke="#CBD3DB"/><text x="570" y="190">Gabi</text>
+  </g>
+  <text x="640" y="125" font-size="13" fill="#B83A31">5 arestas</text>
+</svg>
+</figure>
+  <p>Chegou, mas por um caminho longo. Existe <code>Ana → Carla → Eva → Gabi</code>, com 3.</p>
+  <p><strong>Tentativa 2:</strong> listar todos os caminhos sem repetir pessoa e pegar o menor. Aqui funciona: são 4 caminhos (de 5, 4, 4 e 3 arestas). Mas o número de caminhos cresce muito rápido. Numa grade quadrada, do canto superior esquerdo ao inferior direito, contados por script:</p>
+  <table>
+    <tr><th>Grade</th><th class="r">Pessoas (vértices)</th><th class="r">Caminhos simples</th></tr>
+    <tr><td class="m">3×3</td><td class="r num">9</td><td class="r num">12</td></tr>
+    <tr><td class="m">4×4</td><td class="r num">16</td><td class="r num">184</td></tr>
+    <tr><td class="m">5×5</td><td class="r num">25</td><td class="r num">8 512</td></tr>
+    <tr><td class="m">6×6</td><td class="r num">36</td><td class="r num">1 262 816</td></tr>
+  </table>
+  <p>Com 36 vértices já passa de um milhão de caminhos. Uma rede real tem milhões de pessoas.</p>
+</section>
+
+<!-- 3 WHY -->
+<section>
+  <div class="sh" style="--c:var(--amber)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</div>
+  <h2>A ordem de exploração não segue a distância</h2>
+  <p>A tentativa 1 se compromete com Bruno e vai fundo antes de olhar para Carla, que estava a um passo de Ana e era o atalho. Ela descobre pessoas na ordem “quem aparece primeiro nas listas”, não na ordem “quem está mais perto”.</p>
+  <p>A tentativa 2 corrige a resposta mas paga caro: Davi aparece em três dos quatro caminhos e é explorado de novo em cada um. Para a pergunta “qual a menor distância até Davi?”, basta saber a <em>primeira</em> vez que se chega nele pelo menor número de passos. Todas as outras chegadas são trabalho repetido.</p>
+  <p>O que falta, então, são duas coisas: <strong>explorar em ordem de distância</strong> (todo mundo a 1 passo, depois todo mundo a 2, ...) e <strong>nunca processar a mesma pessoa duas vezes</strong>.</p>
+</section>
+
+<!-- 4 NAME -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg></span>O nome</div>
+  <h2>Isso é <strong>busca em largura</strong> (BFS, <em>breadth-first search</em>)</h2>
+  <div class="key">
+    <h3>Ideia central</h3>
+    <p>A BFS explora todos os vértices à distância atual antes de passar para os da distância seguinte. Para isso usa uma <strong>fila</strong> (quem foi descoberto primeiro é explorado primeiro) e marca cada vértice na hora em que entra na fila, para que ninguém entre duas vezes. Num grafo sem pesos, ela encontra o caminho com menos arestas da origem até cada vértice alcançável.</p>
+  </div>
+  <p>Konrad Zuse a descreveu em 1945 (numa tese só publicada em 1972), e Edward F. Moore a reinventou em 1959 justamente para achar o caminho mais curto para sair de um labirinto.</p>
+</section>
+
+<!-- 5 HOW IT SOLVES -->
+<section>
+  <div class="sh" style="--c:var(--green)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>Como resolve</div>
+  <h2>Uma fila, um dicionário de pais e uma volta no fim</h2>
+  <ul class="fix">
+    <li><strong>A fila resolve a ordem.</strong> Ana entra; saem seus vizinhos (distância 1) e entram no fim; só depois de todos eles saírem é que os vizinhos deles (distância 2) chegam na frente. Os vértices saem da fila em ordem de distância, então a primeira vez que alguém é descoberto já é pelo menor número de passos. Isso remove o problema da tentativa 1.</li>
+    <li><strong>O dicionário <code>pai</code> resolve o retrabalho.</strong> Quem já está em <code>pai</code> foi descoberto e não entra de novo. Cada pessoa é processada uma vez só, em vez de uma vez por caminho. Isso remove a explosão da tentativa 2.</li>
+    <li><strong>O mesmo <code>pai</code> guarda o caminho.</strong> <code>pai["Gabi"] = "Eva"</code> significa “cheguei em Gabi vindo de Eva”. No fim, basta seguir os pais de Gabi até Ana e inverter.</li>
+  </ul>
+
+  <h3 class="sub">Passo a passo, de Ana até Gabi</h3>
+  <div class="tw"><table>
+    <tr><th>Passo</th><th>Sai da fila</th><th>Entram (pai)</th><th>Fila depois</th></tr>
+    <tr><td class="m">0</td><td class="m">—</td><td class="m">Ana (None)</td><td class="m">[Ana]</td></tr>
+    <tr><td class="m">1</td><td class="m">Ana</td><td class="m">Bruno (Ana), Carla (Ana)</td><td class="m">[Bruno, Carla]</td></tr>
+    <tr><td class="m">2</td><td class="m">Bruno</td><td class="m">Davi (Bruno)</td><td class="m">[Carla, Davi]</td></tr>
+    <tr><td class="m">3</td><td class="m">Carla</td><td class="m">Eva (Carla)</td><td class="m">[Davi, Eva]</td></tr>
+    <tr><td class="m">4</td><td class="m">Davi</td><td class="m">Fabio (Davi)</td><td class="m">[Eva, Fabio]</td></tr>
+    <tr><td class="m">5</td><td class="m">Eva</td><td class="m">Gabi (Eva)</td><td class="m">[Fabio, Gabi]</td></tr>
+    <tr><td class="m">6</td><td class="m">Fabio</td><td class="m">— (Davi e Gabi já vistos)</td><td class="m">[Gabi]</td></tr>
+    <tr class="hit"><td class="m">7</td><td class="m">Gabi</td><td class="m">destino, para</td><td class="m">[]</td></tr>
+  </table></div>
+  <p>No passo 3, Carla olha Ana e Davi: os dois já estão em <code>pai</code>, só Eva entra. Essa checagem é o que impede o retrabalho.</p>
+<figure aria-label="Grafo com a ordem de saída da fila, as camadas de distância e o caminho Ana, Carla, Eva, Gabi">
+<svg viewBox="0 0 720 280" role="img">
+  <g font-size="12" class="m" fill="#677A8E" text-anchor="middle">
+    <text x="70" y="268">dist 0</text><text x="230" y="268">dist 1</text><text x="400" y="268">dist 2</text><text x="570" y="268">dist 3</text>
+  </g>
+  <g stroke="#CBD3DB" stroke-width="1.5" stroke-dasharray="5 4">
+    <line x1="230" y1="185" x2="400" y2="55"/><line x1="570" y1="55" x2="570" y2="185"/>
+  </g>
+  <g stroke="#3767A8" stroke-width="2">
+    <line x1="70" y1="120" x2="230" y2="55"/><line x1="230" y1="55" x2="400" y2="55"/><line x1="400" y1="55" x2="570" y2="55"/>
+  </g>
+  <g stroke="#C9A96E" stroke-width="4">
+    <line x1="70" y1="120" x2="230" y2="185"/><line x1="230" y1="185" x2="400" y2="185"/><line x1="400" y1="185" x2="570" y2="185"/>
+  </g>
+  <g font-size="13" text-anchor="middle" fill="#1B2632">
+    <circle cx="70" cy="120" r="30" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><text x="70" y="125">Ana</text>
+    <circle cx="230" cy="55" r="30" fill="#F5F7F9" stroke="#CBD3DB"/><text x="230" y="60">Bruno</text>
+    <circle cx="230" cy="185" r="30" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><text x="230" y="190">Carla</text>
+    <circle cx="400" cy="55" r="30" fill="#F5F7F9" stroke="#CBD3DB"/><text x="400" y="60">Davi</text>
+    <circle cx="400" cy="185" r="30" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><text x="400" y="190">Eva</text>
+    <circle cx="570" cy="55" r="30" fill="#F5F7F9" stroke="#CBD3DB"/><text x="570" y="60">Fabio</text>
+    <circle cx="570" cy="185" r="30" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><text x="570" y="190">Gabi</text>
+  </g>
+  <g font-size="12" class="m" text-anchor="middle" fill="#FFFFFF">
+    <circle cx="96" cy="96" r="11" fill="#3767A8"/><text x="96" y="100">1</text>
+    <circle cx="256" cy="31" r="11" fill="#3767A8"/><text x="256" y="35">2</text>
+    <circle cx="256" cy="161" r="11" fill="#3767A8"/><text x="256" y="165">3</text>
+    <circle cx="426" cy="31" r="11" fill="#3767A8"/><text x="426" y="35">4</text>
+    <circle cx="426" cy="161" r="11" fill="#3767A8"/><text x="426" y="165">5</text>
+    <circle cx="596" cy="31" r="11" fill="#3767A8"/><text x="596" y="35">6</text>
+    <circle cx="596" cy="161" r="11" fill="#3767A8"/><text x="596" y="165">7</text>
+  </g>
+  <g font-size="12" fill="#4A5D72">
+    <line x1="620" y1="226" x2="650" y2="226" stroke="#3767A8" stroke-width="2"/><text x="656" y="230">pai</text>
+    <line x1="620" y1="246" x2="650" y2="246" stroke="#C9A96E" stroke-width="4"/><text x="656" y="250">caminho</text>
+  </g>
+</svg>
+</figure>
+  <p>Os números azuis são a ordem em que cada pessoa sai da fila. As linhas cheias são as arestas <code>pai</code>: juntas, formam uma árvore de menores caminhos a partir de Ana. As tracejadas foram olhadas e descartadas porque o outro lado já estava marcado.</p>
+
+  <h3 class="sub">O código</h3>
+<pre><code><span class="k">from</span> collections <span class="k">import</span> deque
+
+<span class="k">def</span> menor_caminho(grafo, origem, destino):
+    fila = deque([origem])
+    pai = {origem: None}              <span class="c"># visitados + de onde vim</span>
+    <span class="k">while</span> fila:
+        atual = fila.popleft()        <span class="c"># o mais antigo da fila</span>
+        <span class="k">if</span> atual == destino:
+            <span class="k">break</span>
+        <span class="k">for</span> vizinho <span class="k">in</span> grafo[atual]:
+            <span class="k">if</span> vizinho <span class="k">not in</span> pai:    <span class="c"># marca ao ENFILEIRAR</span>
+                pai[vizinho] = atual
+                fila.append(vizinho)
+    <span class="k">if</span> destino <span class="k">not in</span> pai:
+        <span class="k">return</span> None                   <span class="c"># não há caminho</span>
+    caminho = []
+    <span class="k">while</span> destino <span class="k">is not</span> None:        <span class="c"># volta pelos pais</span>
+        caminho.append(destino)
+        destino = pai[destino]
+    <span class="k">return</span> caminho[::-1]
+
+menor_caminho(amigos, <span class="o">"Ana"</span>, <span class="o">"Gabi"</span>)   <span class="c"># ['Ana', 'Carla', 'Eva', 'Gabi']</span>
+menor_caminho(amigos, <span class="o">"Davi"</span>, <span class="o">"Eva"</span>)   <span class="c"># ['Davi', 'Carla', 'Eva']</span>
+<span class="c"># com "Hugo": [] no grafo, sem amigos:</span>
+menor_caminho(amigos, <span class="o">"Ana"</span>, <span class="o">"Hugo"</span>)   <span class="c"># None</span></code></pre>
+  <p>Se você quer só as distâncias, troque <code>pai</code> por <code>dist</code> com <code>dist[vizinho] = dist[atual] + 1</code>. A partir de Ana sai <code>{'Ana': 0, 'Bruno': 1, 'Carla': 1, 'Davi': 2, 'Eva': 2, 'Fabio': 3, 'Gabi': 3}</code>.</p>
+
+  <h3 class="sub">Por que <code>deque</code> e não <code>list</code></h3>
+  <p>A documentação de <code>collections</code> diz que a <code>deque</code> faz <code>append</code> e <code>pop</code> nas duas pontas em O(1) aproximado, enquanto a <code>list</code> paga O(n) de movimentação de memória em <code>pop(0)</code>. Esvaziando 100 000 itens pela frente, nesta máquina:</p>
+<pre><code>list.pop(0):     0.723 s
+deque.popleft(): 0.007 s</code></pre>
+
+  <h3 class="sub">Custo</h3>
+  <p>Cada vértice entra na fila no máximo uma vez, e a lista de vizinhos de cada um é percorrida uma vez. Tempo: <span class="num">O(V + E)</span> (vértices + arestas). Memória extra: <span class="num">O(V)</span>, para a fila e o dicionário.</p>
+
+  <h3 class="sub">Quando usar</h3>
+  <ul class="fix">
+    <li>Menor número de passos num grafo <strong>sem pesos</strong>: graus de separação, menor número de movimentos num tabuleiro, saída de labirinto em grade.</li>
+    <li>Percorrer uma árvore por níveis (level-order).</li>
+    <li>Tudo o que está a até <em>k</em> passos de um ponto (“amigos de amigos”).</li>
+    <li>Não use quando as arestas têm pesos diferentes (distância em km, custo): aí o menor número de arestas não é o menor custo, e a ferramenta é Dijkstra (aula 18).</li>
+  </ul>
+</section>
+
+<!-- TERMS -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</div>
+  <dl class="terms">
+    <dt>BFS</dt><dd>Busca em largura: percorre o grafo a partir de uma origem, explorando todos os vértices de uma distância antes dos da distância seguinte. <span class="avoid">Evite: “busca horizontal”.</span></dd>
+    <dt>fila (FIFO)</dt><dd>Estrutura em que o primeiro a entrar é o primeiro a sair. Na BFS, é o que garante a ordem por distância.</dd>
+    <dt>deque</dt><dd>Classe de <code>collections</code> com inserção e remoção O(1) nas duas pontas; a fila certa em Python.</dd>
+    <dt>visitado (marcado)</dt><dd>Vértice que já foi descoberto e não deve entrar na fila de novo. <span class="avoid">Evite: “processado”, que na BFS acontece depois.</span></dd>
+    <dt>pai</dt><dd>Para cada vértice, o vértice de onde ele foi descoberto. Seguir os pais reconstrói o caminho. <span class="avoid">Evite: “anterior”, ambíguo.</span></dd>
+    <dt>grafo sem pesos</dt><dd>Grafo em que toda aresta custa o mesmo, então o tamanho de um caminho é o número de arestas.</dd>
+    <dt>caminho mínimo</dt><dd>Caminho com o menor tamanho possível entre dois vértices. Pode haver mais de um.</dd>
+    <dt>O(V + E)</dt><dd>Tempo proporcional ao número de vértices mais o número de arestas.</dd>
+  </dl>
+</section>
+
+<!-- CHECK -->
+<section>
+  <div class="sh" style="--c:var(--teal)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg></span>Verifique</div>
+
+  <div class="q">
+    <p>1. Num jogo, um cavalo de xadrez precisa ir de uma casa a outra no menor número de lances. Cada casa é um vértice e cada lance possível, uma aresta. Serve BFS?</p>
+    <button data-ok="1">Sim: todos os lances valem 1, então é menor caminho em grafo sem pesos</button>
+    <button data-ok="0">Não, porque o tabuleiro não é uma árvore</button>
+    <button data-ok="0">Só se o tabuleiro tiver menos de 36 casas</button>
+    <p class="why">BFS funciona em qualquer grafo, com ciclos ou não, desde que se marquem os visitados. Lances de mesmo custo = grafo sem pesos.</p>
+  </div>
+
+  <div class="q">
+    <p>2. Alguém troca <code>fila.popleft()</code> por <code>fila.pop()</code> (tira do fim). O que muda?</p>
+    <button data-ok="0">Nada, só fica mais rápido</button>
+    <button data-ok="1">A estrutura vira pilha, a exploração deixa de seguir a ordem de distância e o caminho pode não ser o menor</button>
+    <button data-ok="0">O programa entra em laço infinito</button>
+    <p class="why">É a ordem FIFO que faz os vértices saírem por distância. Com LIFO, o pai de um vértice pode ser fixado por um caminho mais longo, como na tentativa ingênua.</p>
+  </div>
+
+  <div class="q">
+    <p>3. E se o código marcasse visitado só ao <em>tirar</em> da fila, e não ao colocar?</p>
+    <button data-ok="1">O mesmo vértice pode entrar várias vezes na fila (Davi entraria por Bruno e por Carla), gastando tempo e memória</button>
+    <button data-ok="0">A BFS deixaria de terminar</button>
+    <button data-ok="0">Nenhuma diferença</button>
+    <p class="why">Marcar ao enfileirar garante que cada vértice entra uma vez só, o que dá o O(V + E).</p>
+  </div>
+
+  <div class="q">
+    <p>4. Um aplicativo de mapas quer a rota mais <em>rápida</em> entre duas esquinas; cada rua tem um tempo diferente. BFS resolve?</p>
+    <button data-ok="0">Sim, BFS sempre acha o caminho mínimo</button>
+    <button data-ok="1">Não: BFS minimiza o número de ruas, não a soma dos tempos</button>
+    <button data-ok="0">Sim, se usar deque</button>
+    <p class="why">A garantia da BFS vale para grafos sem pesos. Com pesos diferentes, use Dijkstra.</p>
+  </div>
+</section>
+
+<!-- SOURCES -->
+<section>
+  <div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</div>
+  <ol class="src">
+    <li><a href="https://algs4.cs.princeton.edu/41graph/">4.1 Undirected Graphs</a>, Sedgewick &amp; Wayne, <em>Algorithms, 4th ed.</em> <span class="next">leia a seguir</span><br>BFS com fila de vértices marcados; “BFS computes a shortest path from s to v (no path from s to v has fewer edges)”; tempo proporcional a V + E.</li>
+    <li><a href="https://en.wikipedia.org/wiki/Breadth-first_search">Breadth-first search</a>, Wikipedia.<br>Definição, pseudocódigo com marcação ao enfileirar e links de pai, O(|V|+|E|), história (Zuse 1945, Moore 1959, Lee 1961).</li>
+    <li><a href="https://docs.python.org/3/library/collections.html#collections.deque">collections.deque</a>, documentação oficial do Python.<br>O(1) nas duas pontas vs. O(n) de <code>list.pop(0)</code>. Códigos e tempos desta aula medidos no CPython 3.11.9 (Windows, 64 bits).</li>
+  </ol>
+</section>
+
+<section>
+  <a class="nextlesson" href="../16-dfs/lesson.html"><span class="lbl">Próxima aula</span><strong>16 · DFS (busca em profundidade)</strong>: ir até o fim de um caminho e voltar, com pilha.</a>
+</section>
+
+</main>
+<script>
+document.querySelectorAll('.q').forEach(function(q){
+  q.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click',function(){
+      q.querySelectorAll('button').forEach(function(x){x.classList.remove('right','wrong')});
+      b.classList.add(b.dataset.ok==='1'?'right':'wrong');
+      if(b.dataset.ok!=='1'){var r=q.querySelector('button[data-ok="1"]');r.classList.add('right');}
+      q.classList.add('done');
+    });
+  });
+});
+</script>
+</body>
+</html>

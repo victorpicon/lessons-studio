@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soma de prefixos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light;
+    --bg:#FFFFFF; --subtle:#F5F7F9;
+    --ink:#1B2632; --body:#263444; --muted:#4A5D72; --faint:#677A8E;
+    --line:#E3E8ED; --line2:#CBD3DB;
+    --sand-bg:#FCFAF7; --sand-bd:#E6D5C1; --sand-ink:#5B4630;
+    --terms:#5A4BD1; --terms-bg:#ECEAFB;
+    --ok:#2F8A5B; --ok-bg:#E3F3EA; --bad:#B83A31; --bad-bg:#FBE6E3;
+    --focus:#3767A8;
+    --blue:#3767A8; --amber:#B87A12; --purple:#5A4BD1; --green:#2F8A5B; --teal:#0E7C86; --sand:#8A6A3F;
+    --sans:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --head:"Oxanium","Onest",system-ui,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--body)}
+  body{font:16px/1.65 var(--sans)}
+  main{max-width:760px;margin:0 auto;padding:48px 16px 80px}
+  h1{font-size:clamp(24px,3.4vw,30px);font-weight:700;letter-spacing:-0.03em;color:var(--ink);margin:0 0 8px;text-wrap:balance;line-height:1.2}
+  .promise{color:var(--muted);font-size:17px;margin:0 0 20px}
+  h2{font-size:20px;font-weight:600;letter-spacing:-0.03em;color:var(--ink);margin:6px 0 10px;text-wrap:balance;line-height:1.3}
+  h3.sub{font-size:16px;font-weight:600;color:var(--ink);margin:22px 0 8px}
+  section{border-top:1px solid var(--line);padding:32px 0 8px}
+  .sh{display:flex;align-items:center;gap:10px;font:600 12px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--c)}
+  .sh .ic{width:26px;height:26px;border-radius:4px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent)}
+  .sh .ic svg{width:16px;height:16px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  p{margin:0 0 14px}
+  code{font-family:var(--mono);font-size:.9em;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink)}
+  pre{background:#0F161E;color:#D9DFE5;border-radius:4px;padding:14px 16px;overflow-x:auto;font:13.5px/1.6 var(--mono);margin:0 0 16px}
+  pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+  pre .c{color:#7F8EA0} pre .e{color:#F2A49C} pre .k{color:#9CC3F5} pre .o{color:#A9DDBF}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  figure{margin:8px 0 20px;border:1px solid var(--line);border-radius:4px;padding:14px;background:var(--bg)}
+  figure svg{display:block;width:100%;height:auto}
+  svg text{font-family:var(--sans)}
+  svg .m{font-family:var(--mono)}
+  .key{background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:16px 18px;margin:6px 0 20px}
+  .key h3{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--sand-ink)}
+  .key p{margin:0;color:var(--sand-ink)}
+  ul.fix{padding-left:20px;margin:0 0 16px} ul.fix li{margin-bottom:8px}
+  .tw{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:15px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  th{font-weight:500;color:var(--muted);font-size:13px}
+  td.r{text-align:right}
+  dl.terms{margin:0}
+  dl.terms dt{color:var(--terms);font-weight:600;font-family:var(--mono);font-size:14.5px;margin-top:14px}
+  dl.terms dd{margin:2px 0 0}
+  dl.terms .avoid{color:var(--faint);font-size:14px}
+  .q{border:1px solid var(--line);border-radius:4px;padding:16px;margin:0 0 14px}
+  .q > p{font-weight:500;color:var(--ink)}
+  .q button{display:block;width:100%;text-align:left;font:inherit;color:var(--body);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:10px 12px;margin:0 0 8px;cursor:pointer}
+  .q button:hover{background:var(--subtle)}
+  .q button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  .q button.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+  .q button.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+  .q .why{display:none;margin:6px 0 0;color:var(--muted);font-size:15px}
+  .q.done .why{display:block}
+  ol.src{padding-left:20px} ol.src li{margin-bottom:10px}
+  .next{display:inline-block;font-size:12px;font-weight:500;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:0 6px;margin-left:6px}
+  a{color:var(--blue)}
+  .back{display:inline-block;font-size:14px;font-weight:500;text-decoration:none;margin:0 0 24px}
+  .back:hover{text-decoration:underline}
+  .prereq{background:#F5F7F9;border:1px solid #E3E8ED;border-radius:4px;padding:12px 16px;margin:0 0 24px}
+  .prereq .lbl{font:600 11px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px}
+  .prereq ul{margin:0;padding-left:18px;font-size:15px}
+  .prereq li{margin:2px 0}
+  .prereq li span{color:var(--muted)}
+  a.nextlesson{display:block;border:1px solid var(--line2);border-radius:4px;padding:14px 16px;margin:28px 0 0;text-decoration:none;color:var(--ink)}
+  a.nextlesson:hover{background:var(--subtle)}
+  a.nextlesson:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  a.nextlesson .lbl{display:block;font:600 11px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 6px}
+  a.nextlesson .t{font-weight:600;font-size:17px}
+  @media print{
+    .q .why{display:block}
+    main{padding-top:0}
+    section{break-inside:avoid-page}
+  }
+</style>
+<link rel="stylesheet" href="../../assets/neo-pastel.css">
+</head>
+<body>
+<main>
+
+<a class="back" href="../../index.html">← Índice da série</a>
+
+<h1>Soma de prefixos: qualquer soma de intervalo com uma subtração</h1>
+<p class="promise">Por que 100 000 perguntas sobre 10 anos de vendas levam 8 s com um laço por pergunta e 9 ms depois de somar a lista uma única vez.</p>
+
+<div class="prereq">
+  <p class="lbl">Pré-requisitos</p>
+  <ul>
+    <li><a href="../01-array/lesson.html">01 · Array</a> <span>— acesso por índice em O(1) e percorrer a lista uma vez</span></li>
+  </ul>
+</div>
+
+<!-- MAP -->
+<figure aria-label="Mapa: vendas diárias viram a lista de prefixos P uma vez; cada consulta vira uma subtração">
+<svg viewBox="0 0 720 170" role="img">
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="as" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="10" y="20" width="140" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="80" y="50" text-anchor="middle" font-size="14" fill="#1B2632">Vendas diárias</text>
+  <rect x="200" y="20" width="160" height="50" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/>
+  <text x="280" y="50" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600">Prefixos P</text>
+  <line x1="150" y1="45" x2="197" y2="45" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+  <text x="174" y="88" text-anchor="middle" font-size="11" fill="#677A8E">uma vez</text>
+  <rect x="10" y="105" width="140" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="80" y="135" text-anchor="middle" font-size="14" fill="#1B2632">Consulta (l, r)</text>
+  <rect x="410" y="60" width="160" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="490" y="90" text-anchor="middle" font-size="14" fill="#1B2632" class="m">P[r+1] − P[l]</text>
+  <path d="M360 45 L385 45 L385 75 L407 75" fill="none" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+  <path d="M150 130 L385 130 L385 95 L407 95" fill="none" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+  <rect x="610" y="60" width="100" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="660" y="90" text-anchor="middle" font-size="14" fill="#1B2632">Soma</text>
+  <line x1="570" y1="85" x2="607" y2="85" stroke="#C9A96E" stroke-width="1.5" marker-end="url(#as)"/>
+</svg>
+</figure>
+
+<!-- 1 SCENARIO -->
+<section>
+  <div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/><circle cx="12" cy="12" r="3"/></svg></span>Cenário</div>
+  <h2>Um painel que responde “quanto vendemos do dia l ao dia r?”</h2>
+  <p>Uma loja guarda as vendas de cada dia numa lista. O painel recebe perguntas de vários gerentes, cada uma com um intervalo de dias diferente:</p>
+<pre><code>vendas = [5, 3, 8, 6, 2, 7, 4]     <span class="c"># dias 0 a 6</span>
+<span class="c"># "quanto do dia 2 ao dia 5?"  → 8 + 6 + 2 + 7 = 23</span>
+<span class="c"># "e da semana inteira?"       → 35</span>
+<span class="c"># "e só o dia 4?"              → 2</span></code></pre>
+  <p>Os dados mudam pouco (um número novo por dia). As perguntas chegam aos milhares.</p>
+</section>
+
+<!-- 2 WHAT BREAKS -->
+<section>
+  <div class="sh" style="--c:var(--bad)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>O que quebra</div>
+  <h2>Cada pergunta soma o intervalo de novo</h2>
+<pre><code><span class="k">def</span> soma_ingenua(vendas, l, r):
+    s = 0
+    <span class="k">for</span> i <span class="k">in</span> range(l, r + 1):
+        s += vendas[i]
+    <span class="k">return</span> s</code></pre>
+  <p>Cada consulta custa até n somas; Q consultas custam até <span class="num">n·Q</span>. Medido aqui com <span class="num">3 650</span> dias (10 anos) e <span class="num">100 000</span> consultas de intervalos aleatórios:</p>
+  <div class="tw"><table>
+    <tr><th>Método</th><th class="r">Tempo</th></tr>
+    <tr><td>Laço <code>for</code> por consulta</td><td class="r num">8,30 s</td></tr>
+    <tr><td><code>sum(vendas[l:r+1])</code> por consulta</td><td class="r num">0,53 s</td></tr>
+    <tr><td>Soma de prefixos</td><td class="r num">9,2 ms</td></tr>
+  </table></div>
+  <p>As três deram exatamente as mesmas respostas. As versões ingênuas somaram, juntas, <span class="num">91 153 560</span> valores. O <code>sum</code> embutido é mais rápido que o laço porque roda em C, mas ainda faz o mesmo trabalho: só empurra o problema para mais tarde.</p>
+</section>
+
+<!-- 3 WHY -->
+<section>
+  <div class="sh" style="--c:var(--amber)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</div>
+  <h2>As perguntas se sobrepõem, e a resposta é jogada fora</h2>
+  <p>“Dias 2 a 5” e “dias 0 a 6” somam de novo os mesmos <span class="num">8, 6, 2, 7</span>. Cada consulta começa do zero, sem usar nada das anteriores.</p>
+  <p>Mas existe um jeito de guardar uma soma que serve para <em>todas</em> as perguntas. Toda soma de intervalo é a diferença de duas somas que começam no dia 0:</p>
+<pre><code>dias 2..5  =  (dias 0..5)  −  (dias 0..1)
+    23     =      31       −       8</code></pre>
+  <p>Se essas somas “desde o começo” já estiverem prontas, cada pergunta vira uma subtração.</p>
+</section>
+
+<!-- 4 NAME -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg></span>O nome</div>
+  <h2>Isso é a <em>soma de prefixos</em> (prefix sum)</h2>
+  <div class="key">
+    <h3>Ideia central</h3>
+    <p>A soma de prefixos de uma sequência é uma segunda sequência com os totais acumulados: cada posição guarda a soma de tudo até ali. Calcula-se uma vez em O(n). Depois, a soma de qualquer intervalo sai de duas leituras e uma subtração, em O(1).</p>
+  </div>
+  <p>Também é chamada de <strong>soma acumulada</strong> ou <strong>scan</strong>. Em Python ela já vem pronta em <code>itertools.accumulate</code>.</p>
+</section>
+
+<!-- 5 HOW IT SOLVES -->
+<section>
+  <div class="sh" style="--c:var(--green)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>Como resolve</div>
+  <h2>Monte <code>P</code> uma vez, responda com <code>P[r+1] − P[l]</code></h2>
+  <p>Começamos <code>P</code> com um <span class="num">0</span> na frente: <code>P[i]</code> é a soma dos <em>i primeiros</em> dias, ou seja, <code>vendas[0..i−1]</code>. Assim <code>P</code> tem <span class="num">n+1</span> posições e não precisa de caso especial quando <code>l = 0</code>.</p>
+<figure aria-label="Lista vendas sobre a lista P; dias 2 a 5 destacados, P[6] e P[2] destacados">
+<svg viewBox="0 0 720 230" role="img">
+<text x="0" y="62" font-size="13" fill="#4A5D72" class="m">vendas</text>
+<text x="187" y="30" text-anchor="middle" font-size="11" fill="#677A8E" class="m">dia 0</text>
+<text x="259" y="30" text-anchor="middle" font-size="11" fill="#677A8E" class="m">dia 1</text>
+<text x="331" y="30" text-anchor="middle" font-size="11" fill="#677A8E" class="m">dia 2</text>
+<text x="403" y="30" text-anchor="middle" font-size="11" fill="#677A8E" class="m">dia 3</text>
+<text x="475" y="30" text-anchor="middle" font-size="11" fill="#677A8E" class="m">dia 4</text>
+<text x="547" y="30" text-anchor="middle" font-size="11" fill="#677A8E" class="m">dia 5</text>
+<text x="619" y="30" text-anchor="middle" font-size="11" fill="#677A8E" class="m">dia 6</text>
+<rect x="156" y="38" width="62" height="40" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+<text x="187" y="63" text-anchor="middle" font-size="14" fill="#677A8E" class="m">5</text>
+<rect x="228" y="38" width="62" height="40" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+<text x="259" y="63" text-anchor="middle" font-size="14" fill="#677A8E" class="m">3</text>
+<rect x="300" y="38" width="62" height="40" rx="4" fill="#EAF0F8" stroke="#3767A8" stroke-width="2"/>
+<text x="331" y="63" text-anchor="middle" font-size="14" fill="#1B2632" class="m">8</text>
+<rect x="372" y="38" width="62" height="40" rx="4" fill="#EAF0F8" stroke="#3767A8" stroke-width="2"/>
+<text x="403" y="63" text-anchor="middle" font-size="14" fill="#1B2632" class="m">6</text>
+<rect x="444" y="38" width="62" height="40" rx="4" fill="#EAF0F8" stroke="#3767A8" stroke-width="2"/>
+<text x="475" y="63" text-anchor="middle" font-size="14" fill="#1B2632" class="m">2</text>
+<rect x="516" y="38" width="62" height="40" rx="4" fill="#EAF0F8" stroke="#3767A8" stroke-width="2"/>
+<text x="547" y="63" text-anchor="middle" font-size="14" fill="#1B2632" class="m">7</text>
+<rect x="588" y="38" width="62" height="40" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+<text x="619" y="63" text-anchor="middle" font-size="14" fill="#677A8E" class="m">4</text>
+<text x="0" y="150" font-size="13" fill="#4A5D72" class="m">P</text>
+<rect x="120" y="126" width="62" height="40" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+<text x="151" y="151" text-anchor="middle" font-size="14" fill="#677A8E" class="m">0</text>
+<rect x="192" y="126" width="62" height="40" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+<text x="223" y="151" text-anchor="middle" font-size="14" fill="#677A8E" class="m">5</text>
+<rect x="264" y="126" width="62" height="40" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/>
+<text x="295" y="151" text-anchor="middle" font-size="14" fill="#5B4630" class="m">8</text>
+<rect x="336" y="126" width="62" height="40" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+<text x="367" y="151" text-anchor="middle" font-size="14" fill="#677A8E" class="m">16</text>
+<rect x="408" y="126" width="62" height="40" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+<text x="439" y="151" text-anchor="middle" font-size="14" fill="#677A8E" class="m">22</text>
+<rect x="480" y="126" width="62" height="40" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+<text x="511" y="151" text-anchor="middle" font-size="14" fill="#677A8E" class="m">24</text>
+<rect x="552" y="126" width="62" height="40" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/>
+<text x="583" y="151" text-anchor="middle" font-size="14" fill="#5B4630" class="m">31</text>
+<rect x="624" y="126" width="62" height="40" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+<text x="655" y="151" text-anchor="middle" font-size="14" fill="#677A8E" class="m">35</text>
+<text x="151" y="182" text-anchor="middle" font-size="11" fill="#677A8E" class="m">P[0]</text>
+<text x="223" y="182" text-anchor="middle" font-size="11" fill="#677A8E" class="m">P[1]</text>
+<text x="295" y="182" text-anchor="middle" font-size="11" fill="#677A8E" class="m">P[2]</text>
+<text x="367" y="182" text-anchor="middle" font-size="11" fill="#677A8E" class="m">P[3]</text>
+<text x="439" y="182" text-anchor="middle" font-size="11" fill="#677A8E" class="m">P[4]</text>
+<text x="511" y="182" text-anchor="middle" font-size="11" fill="#677A8E" class="m">P[5]</text>
+<text x="583" y="182" text-anchor="middle" font-size="11" fill="#677A8E" class="m">P[6]</text>
+<text x="655" y="182" text-anchor="middle" font-size="11" fill="#677A8E" class="m">P[7]</text>
+<text x="120" y="215" font-size="14" fill="#5B4630" class="m">soma(dias 2..5) = P[6] − P[2] = 31 − 8 = 23</text>
+</svg>
+</figure>
+  <h3 class="sub">Construindo P, passo a passo</h3>
+  <div class="tw"><table>
+    <tr><th>i</th><th>vendas[i−1]</th><th>P[i] = P[i−1] + vendas[i−1]</th></tr>
+    <tr><td class="num">0</td><td>—</td><td class="num">0</td></tr>
+    <tr><td class="num">1</td><td class="num">5</td><td class="num">0 + 5 = 5</td></tr>
+    <tr><td class="num">2</td><td class="num">3</td><td class="num">5 + 3 = 8</td></tr>
+    <tr><td class="num">3</td><td class="num">8</td><td class="num">8 + 8 = 16</td></tr>
+    <tr><td class="num">4</td><td class="num">6</td><td class="num">16 + 6 = 22</td></tr>
+    <tr><td class="num">5</td><td class="num">2</td><td class="num">22 + 2 = 24</td></tr>
+    <tr><td class="num">6</td><td class="num">7</td><td class="num">24 + 7 = 31</td></tr>
+    <tr><td class="num">7</td><td class="num">4</td><td class="num">31 + 4 = 35</td></tr>
+  </table></div>
+  <h3 class="sub">Respondendo</h3>
+  <div class="tw"><table>
+    <tr><th>Pergunta</th><th>Conta</th><th class="r">Resposta</th></tr>
+    <tr><td>dias 2..5</td><td class="num">P[6] − P[2] = 31 − 8</td><td class="r num">23</td></tr>
+    <tr><td>dias 0..6</td><td class="num">P[7] − P[0] = 35 − 0</td><td class="r num">35</td></tr>
+    <tr><td>dia 4..4</td><td class="num">P[5] − P[4] = 24 − 22</td><td class="r num">2</td></tr>
+  </table></div>
+  <ul class="fix">
+    <li><strong>Remove a soma repetida:</strong> cada valor é somado uma única vez, na construção de <code>P</code>.</li>
+    <li><strong>Remove o custo por consulta:</strong> com <code>P</code> pronto, uma consulta lê duas posições (acesso por índice, O(1)) e subtrai. Não importa se o intervalo tem 1 dia ou 3 650.</li>
+  </ul>
+
+  <h3 class="sub">Código final, com itertools.accumulate</h3>
+<pre><code><span class="k">from</span> itertools <span class="k">import</span> accumulate
+
+vendas = [5, 3, 8, 6, 2, 7, 4]
+P = list(accumulate(vendas, initial=0))   <span class="c"># O(n), uma vez só</span>
+
+<span class="k">def</span> soma_intervalo(P, l, r):
+    <span class="o">"""Soma de vendas[l..r], inclusive. O(1)."""</span>
+    <span class="k">return</span> P[r + 1] - P[l]
+
+print(P)                        <span class="c"># [0, 5, 8, 16, 22, 24, 31, 35]</span>
+print(soma_intervalo(P, 2, 5))  <span class="c"># 23</span>
+print(soma_intervalo(P, 0, 6))  <span class="c"># 35</span>
+print(soma_intervalo(P, 4, 4))  <span class="c"># 2</span></code></pre>
+  <p><code>accumulate</code> devolve um iterador com os totais acumulados; por padrão a operação é a soma. O parâmetro <code>initial</code> (Python 3.8+) põe um valor na frente e faz a saída ter um item a mais que a entrada. Sem ele, você recebe <code>[5, 8, 16, 22, 24, 31, 35]</code> e precisa tratar <code>l = 0</code> à parte (é a forma <code>prefix[R] − prefix[L−1]</code> que aparece em muitos materiais).</p>
+
+  <h3 class="sub">Custo</h3>
+  <div class="tw"><table>
+    <tr><th></th><th>Preparo</th><th>Cada consulta</th><th>Q consultas</th><th>Memória extra</th></tr>
+    <tr><td>Ingênuo</td><td class="num">—</td><td class="num">O(n)</td><td class="num">O(n·Q)</td><td class="num">O(1)</td></tr>
+    <tr><td>Prefixos</td><td class="num">O(n)</td><td class="num">O(1)</td><td class="num">O(n + Q)</td><td class="num">O(n)</td></tr>
+  </table></div>
+  <p>O preço é a lista <code>P</code> extra e um limite: se um valor de <code>vendas</code> muda, todos os prefixos depois dele mudam. Para dados que mudam muito junto com as consultas, existem estruturas como a árvore de Fenwick.</p>
+
+  <h3 class="sub">Quando usar</h3>
+  <ul class="fix">
+    <li>Muitas perguntas de <strong>soma de intervalo</strong> (“do índice l ao r”) sobre a mesma lista.</li>
+    <li>Os dados são <strong>fixos</strong>, ou mudam bem menos do que são consultados.</li>
+    <li>A solução óbvia é um laço que soma um trecho dentro de outro laço sobre as consultas.</li>
+    <li>Variação: qualquer acumulado em que dá para “desfazer” a parte da frente com uma subtração.</li>
+  </ul>
+</section>
+
+<!-- TERMS -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</div>
+  <dl class="terms">
+    <dt>soma de prefixos</dt><dd>Sequência em que cada posição guarda a soma de todos os itens até ela. <span class="avoid">Evite: “soma parcial” solto, que não diz de onde a soma começa.</span></dd>
+    <dt>prefixo</dt><dd>O trecho inicial de uma sequência, do índice 0 até algum ponto.</dd>
+    <dt>consulta de intervalo</dt><dd>Pergunta sobre um trecho contíguo <code>[l..r]</code> da lista, aqui a sua soma. <span class="avoid">Evite: “range” sem dizer se r entra ou não.</span></dd>
+    <dt>P[r+1] − P[l]</dt><dd>A fórmula da soma de <code>vendas[l..r]</code> quando <code>P</code> começa com 0.</dd>
+    <dt>itertools.accumulate</dt><dd>Função da biblioteca padrão que devolve um iterador de totais acumulados; com <code>initial=0</code>, a saída tem um item a mais.</dd>
+    <dt>scan</dt><dd>Outro nome da soma de prefixos, usado em computação paralela e programação funcional.</dd>
+    <dt>pré-processamento</dt><dd>Trabalho feito uma vez antes das consultas para que cada uma fique barata. Aqui: montar <code>P</code> em O(n).</dd>
+  </dl>
+</section>
+
+<!-- CHECK -->
+<section>
+  <div class="sh" style="--c:var(--teal)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg></span>Verifique</div>
+
+  <div class="q">
+    <p>1. Com <code>P = [0, 5, 8, 16, 22, 24, 31, 35]</code>, qual a soma dos dias 1 a 3?</p>
+    <button data-ok="0">P[3] − P[1] = 11</button>
+    <button data-ok="1">P[4] − P[1] = 17</button>
+    <button data-ok="0">P[4] − P[0] = 22</button>
+    <p class="why">Fórmula <code>P[r+1] − P[l]</code> com l=1, r=3: 22 − 5 = 17, que é 3 + 8 + 6. P[3] − P[1] esquece o dia 3.</p>
+  </div>
+
+  <div class="q">
+    <p>2. Você recebe uma única pergunta de soma de intervalo e nunca mais. Vale montar <code>P</code>?</p>
+    <button data-ok="0">Sim, sempre fica O(1)</button>
+    <button data-ok="1">Não ajuda: montar P já custa O(n), o mesmo que somar o intervalo direto</button>
+    <button data-ok="0">Sim, porque usa menos memória</button>
+    <p class="why">O ganho vem de repartir o custo de montar <code>P</code> entre muitas consultas. Com uma só, o preparo custa tanto quanto a resposta ingênua, e ainda gasta O(n) de memória.</p>
+  </div>
+
+  <div class="q">
+    <p>3. O que <code>list(accumulate([2, 4, 1], initial=0))</code> devolve?</p>
+    <button data-ok="0">[2, 6, 7]</button>
+    <button data-ok="1">[0, 2, 6, 7]</button>
+    <button data-ok="0">7</button>
+    <p class="why">Com <code>initial</code>, a saída começa nele e tem um item a mais que a entrada. Quem devolve só o total final é <code>functools.reduce</code>.</p>
+  </div>
+
+  <div class="q">
+    <p>4. O sistema corrige a venda do dia 0 a cada segundo, e as consultas chegam no mesmo ritmo. A soma de prefixos ainda é boa escolha?</p>
+    <button data-ok="0">Sim, nada muda</button>
+    <button data-ok="1">Ruim: mudar o dia 0 obriga a refazer todos os n prefixos a cada correção</button>
+    <button data-ok="0">Sim, basta mudar P[0]</button>
+    <p class="why">Todo <code>P[i]</code> com i ≥ 1 inclui o dia 0. Com atualizações frequentes, uma árvore de Fenwick atualiza e consulta prefixos em tempo logarítmico.</p>
+  </div>
+</section>
+
+<!-- SOURCES -->
+<section>
+  <div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</div>
+  <ol class="src">
+    <li><a href="https://usaco.guide/silver/prefix-sums">Introduction to Prefix Sums</a>, USACO Guide (Silver). <span class="next">leia a seguir</span><br>“After an O(N) preprocessing to calculate the prefix sum array, each of the Q queries takes O(1) time”; fórmula <code>prefix[R] − prefix[L−1]</code>; o ingênuo em O(NQ).</li>
+    <li><a href="https://docs.python.org/3/library/itertools.html#itertools.accumulate">itertools.accumulate</a>, documentação oficial do Python.<br>Totais acumulados, soma como operação padrão, <code>initial</code> (3.8) com um item a mais na saída, comparação com <code>functools.reduce</code>.</li>
+    <li><a href="https://en.wikipedia.org/wiki/Prefix_sum">Prefix sum</a>, Wikipedia.<br>Nomes (cumulative sum, scan), árvores de Fenwick para prefixos com atualização em tempo logarítmico, e a tabela que lista <code>itertools.accumulate</code> do Python como scan.</li>
+  </ol>
+  <p>Tempos medidos com os próprios scripts desta aula no CPython 3.11.9 (Windows, 64 bits).</p>
+  <a class="nextlesson" href="../11-binary-search/lesson.html"><span class="lbl">Próxima aula</span><span class="t">11 · Busca binária →</span></a>
+</section>
+
+</main>
+<script>
+document.querySelectorAll('.q').forEach(function(q){
+  q.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click',function(){
+      q.querySelectorAll('button').forEach(function(x){x.classList.remove('right','wrong')});
+      b.classList.add(b.dataset.ok==='1'?'right':'wrong');
+      if(b.dataset.ok!=='1'){var r=q.querySelector('button[data-ok="1"]');r.classList.add('right');}
+      q.classList.add('done');
+    });
+  });
+});
+</script>
+</body>
+</html>

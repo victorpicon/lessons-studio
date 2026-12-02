@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graph</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light;
+    --bg:#FFFFFF; --subtle:#F5F7F9;
+    --ink:#1B2632; --body:#263444; --muted:#4A5D72; --faint:#677A8E;
+    --line:#E3E8ED; --line2:#CBD3DB;
+    --sand-bg:#FCFAF7; --sand-bd:#E6D5C1; --sand-ink:#5B4630;
+    --terms:#5A4BD1; --terms-bg:#ECEAFB;
+    --ok:#2F8A5B; --ok-bg:#E3F3EA; --bad:#B83A31; --bad-bg:#FBE6E3;
+    --focus:#3767A8;
+    --blue:#3767A8; --amber:#B87A12; --purple:#5A4BD1; --green:#2F8A5B; --teal:#0E7C86; --sand:#8A6A3F;
+    --sans:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --head:"Oxanium","Onest",system-ui,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--body)}
+  body{font:16px/1.65 var(--sans)}
+  main{max-width:760px;margin:0 auto;padding:48px 16px 80px}
+  h1{font-size:clamp(24px,3.4vw,30px);font-weight:700;letter-spacing:-0.03em;color:var(--ink);margin:0 0 8px;text-wrap:balance;line-height:1.2}
+  .promise{color:var(--muted);font-size:17px;margin:0 0 16px}
+  h2{font-size:20px;font-weight:600;letter-spacing:-0.03em;color:var(--ink);margin:6px 0 10px;text-wrap:balance;line-height:1.3}
+  h3.op{font-size:17px;font-weight:600;letter-spacing:-0.02em;color:var(--ink);margin:30px 0 8px;line-height:1.3}
+  section{border-top:1px solid var(--line);padding:32px 0 8px}
+  .sh{display:flex;align-items:center;gap:10px;font:600 12px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--c)}
+  .sh .ic{width:26px;height:26px;border-radius:4px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent)}
+  .sh .ic svg{width:16px;height:16px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  p{margin:0 0 14px}
+  code{font-family:var(--mono);font-size:.9em;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink)}
+  pre{background:#0F161E;color:#D9DFE5;border-radius:4px;padding:14px 16px;overflow-x:auto;font:13.5px/1.6 var(--mono);margin:0 0 16px}
+  pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+  pre .c{color:#7F8EA0} pre .e{color:#F2A49C} pre .k{color:#9CC3F5} pre .o{color:#A9DDBF}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  figure{margin:8px 0 20px;border:1px solid var(--line);border-radius:4px;padding:14px;background:var(--bg)}
+  figure svg{display:block;width:100%;height:auto}
+  svg text{font-family:var(--sans)}
+  svg .m{font-family:var(--mono)}
+  .key{background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:16px 18px;margin:6px 0 20px}
+  .key h3{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--sand-ink)}
+  .key p{margin:0;color:var(--sand-ink)}
+  ul.fix{padding-left:20px;margin:0 0 16px} ul.fix li{margin-bottom:8px}
+  table{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:15px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  th{font-weight:500;color:var(--muted);font-size:13px}
+  td.r{text-align:right}
+  dl.terms{margin:0}
+  dl.terms dt{color:var(--terms);font-weight:600;font-family:var(--mono);font-size:14.5px;margin-top:14px}
+  dl.terms dd{margin:2px 0 0}
+  dl.terms .avoid{color:var(--faint);font-size:14px}
+  .q{border:1px solid var(--line);border-radius:4px;padding:16px;margin:0 0 14px}
+  .q > p{font-weight:500;color:var(--ink)}
+  .q button{display:block;width:100%;text-align:left;font:inherit;color:var(--body);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:10px 12px;margin:0 0 8px;cursor:pointer}
+  .q button:hover{background:var(--subtle)}
+  .q button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  .q button.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+  .q button.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+  .q .why{display:none;margin:6px 0 0;color:var(--muted);font-size:15px}
+  .q.done .why{display:block}
+  ol.src{padding-left:20px} ol.src li{margin-bottom:10px}
+  .next{display:inline-block;font-size:12px;font-weight:500;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:0 6px;margin-left:6px}
+  a{color:var(--blue)}
+  .back{display:inline-block;font-size:14px;margin:0 0 20px;text-decoration:none}
+  .back:hover{text-decoration:underline}
+  .pre{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:10px 14px;margin:0 0 24px;font-size:15px}
+  .pre .lb{font:600 11px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .cost{font-size:15px;color:var(--muted);margin:0 0 8px}
+  .cost .num{color:var(--ink);font-weight:500}
+  .nextl{display:block;border:1px solid var(--line2);border-radius:4px;padding:14px 16px;text-decoration:none;color:var(--ink);font-weight:500}
+  .nextl:hover{background:var(--subtle)}
+  .nextl span{display:block;font:600 11px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:6px}
+  @media print{
+    .q .why{display:block}
+    main{padding-top:0}
+    section{break-inside:avoid-page}
+  }
+</style>
+<link rel="stylesheet" href="../../assets/neo-pastel.css">
+</head>
+<body>
+<main>
+
+<a class="back" href="../../index.html">← Índice da série</a>
+
+<h1>Graph: quem está ligado a quem</h1>
+<p class="promise">Como guardar uma rede de amizades num <code>dict</code> de <code>set</code>s para achar os amigos de alguém sem reler todas as amizades.</p>
+
+<div class="pre"><span class="lb">Pré-requisitos</span><a href="../01-array/lesson.html">01 · Array</a><a href="../04-hash-table/lesson.html">04 · Hash table</a></div>
+
+<!-- MAP -->
+<figure aria-label="Mapa: pessoas e amizades entram no grafo, que responde vizinhos e caminhos">
+<svg viewBox="0 0 720 200" role="img">
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="as" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="10" y="25" width="150" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="85" y="55" text-anchor="middle" font-size="14" fill="#1B2632">Pessoas (nós)</text>
+  <rect x="10" y="125" width="150" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="85" y="155" text-anchor="middle" font-size="14" fill="#1B2632">Amizades (arestas)</text>
+  <rect x="230" y="65" width="210" height="70" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/>
+  <text x="335" y="95" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600">Grafo</text>
+  <text x="335" y="115" text-anchor="middle" font-size="12" fill="#5B4630" class="m">dict de sets</text>
+  <path d="M160 50 L195 50 L195 88 L227 88" fill="none" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+  <path d="M160 150 L195 150 L195 112 L227 112" fill="none" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+  <rect x="510" y="25" width="200" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="610" y="55" text-anchor="middle" font-size="14" fill="#1B2632">Amigos do Davi?</text>
+  <rect x="510" y="125" width="200" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="610" y="155" text-anchor="middle" font-size="14" fill="#1B2632">Ana chega na Eva?</text>
+  <path d="M440 88 L475 88 L475 50 L507 50" fill="none" stroke="#C9A96E" stroke-width="1.5" marker-end="url(#as)"/>
+  <path d="M440 112 L475 112 L475 150 L507 150" fill="none" stroke="#C9A96E" stroke-width="1.5" marker-end="url(#as)"/>
+</svg>
+</figure>
+
+<!-- 1 SCENARIO -->
+<section>
+  <div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/><circle cx="12" cy="12" r="3"/></svg></span>Cenário</div>
+  <h2>Uma rede de amizades com cinco pessoas</h2>
+  <p>Um app guarda quem é amigo de quem. Amizade vale nos dois sentidos: se Ana é amiga de Bruno, Bruno é amigo de Ana. A primeira versão guarda cada amizade como um par numa lista:</p>
+<pre><code>amizades = [(<span class="o">"Ana"</span>, <span class="o">"Bruno"</span>), (<span class="o">"Ana"</span>, <span class="o">"Carla"</span>), (<span class="o">"Bruno"</span>, <span class="o">"Davi"</span>),
+            (<span class="o">"Carla"</span>, <span class="o">"Davi"</span>), (<span class="o">"Davi"</span>, <span class="o">"Eva"</span>)]</code></pre>
+<figure aria-label="Desenho da rede: Ana ligada a Bruno e Carla, ambos ligados a Davi, Davi ligado a Eva">
+<svg viewBox="0 0 720 170" role="img">
+  <g stroke="#CBD3DB" stroke-width="2">
+    <line x1="110" y1="85" x2="250" y2="35"/><line x1="110" y1="85" x2="250" y2="135"/>
+    <line x1="250" y1="35" x2="390" y2="85"/><line x1="250" y1="135" x2="390" y2="85"/>
+    <line x1="390" y1="85" x2="530" y2="85"/>
+  </g>
+  <g font-size="13" text-anchor="middle" fill="#1B2632">
+    <rect x="70" y="67" width="80" height="36" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="110" y="90">Ana</text>
+    <rect x="210" y="17" width="80" height="36" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="250" y="40">Bruno</text>
+    <rect x="210" y="117" width="80" height="36" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="250" y="140">Carla</text>
+    <rect x="350" y="67" width="80" height="36" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="390" y="90">Davi</text>
+    <rect x="490" y="67" width="80" height="36" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="530" y="90">Eva</text>
+  </g>
+</svg>
+</figure>
+  <p>O app precisa responder duas perguntas: <em>quem são os amigos de X?</em> e <em>X chega até Y por amigos de amigos?</em></p>
+</section>
+
+<!-- 2 WHAT BREAKS -->
+<section>
+  <div class="sh" style="--c:var(--bad)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>O que quebra</div>
+  <h2>Para achar os amigos da Eva, o app relê todas as amizades</h2>
+<pre><code><span class="k">def</span> amigos(pares, pessoa):
+    res, olhados = [], 0
+    <span class="k">for</span> a, b <span class="k">in</span> pares:
+        olhados += 1
+        <span class="k">if</span> a == pessoa: res.append(b)
+        <span class="k">elif</span> b == pessoa: res.append(a)
+    <span class="k">return</span> res, olhados
+
+amigos(amizades, <span class="o">"Ana"</span>)   <span class="c"># (['Bruno', 'Carla'], 5)</span>
+amigos(amizades, <span class="o">"Eva"</span>)   <span class="c"># (['Davi'], 5)</span></code></pre>
+  <p>A Eva tem uma amiga, mas o app olhou as 5 amizades para descobrir isso. Ele <em>precisa</em> olhar todas: a última pode ser da Eva. Com um milhão de amizades, cada “amigos de X?” custa um milhão de comparações.</p>
+  <p>E a segunda pergunta é pior. “Ana chega na Eva?” exige pegar os amigos da Ana, depois os amigos de cada um deles, e assim por diante: uma varredura completa da lista <em>a cada passo</em> do caminho.</p>
+</section>
+
+<!-- 3 WHY -->
+<section>
+  <div class="sh" style="--c:var(--amber)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</div>
+  <h2>Os dados estão organizados por amizade, mas a pergunta é por pessoa</h2>
+  <p>A lista de pares é indexada por posição: “qual é a 3ª amizade?”. Nenhuma posição corresponde a “Eva”. É o mesmo problema da aula de hash table: buscar por algo que não é o índice obriga a percorrer tudo.</p>
+  <p>A saída também é a mesma: organizar os dados pela <em>chave da pergunta</em>. Se cada pessoa fosse uma chave de <code>dict</code>, e o valor fossem seus amigos, “amigos da Eva” seria um <code>grafo["Eva"]</code>, em <span class="num">O(1)</span>.</p>
+</section>
+
+<!-- 4 NAME -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg></span>O nome</div>
+  <h2>Isso é um <em>graph</em>, guardado como <em>adjacency list</em></h2>
+  <div class="key">
+    <h3>Ideia central</h3>
+    <p>Um graph é uma rede de <strong>nós</strong> ligados por <strong>arestas</strong>. Numa <strong>adjacency list</strong>, cada nó guarda a coleção dos seus vizinhos. O Python não tem um tipo graph pronto, mas, como diz o ensaio de Guido van Rossum, “graphs are easily built out of lists and dictionaries”: um <code>dict</code> cujas chaves são os nós e cujos valores são os vizinhos.</p>
+  </div>
+<pre><code>grafo = {
+    <span class="o">"Ana"</span>:   {<span class="o">"Bruno"</span>, <span class="o">"Carla"</span>},
+    <span class="o">"Bruno"</span>: {<span class="o">"Ana"</span>, <span class="o">"Davi"</span>},
+    <span class="o">"Carla"</span>: {<span class="o">"Ana"</span>, <span class="o">"Davi"</span>},
+    <span class="o">"Davi"</span>:  {<span class="o">"Bruno"</span>, <span class="o">"Carla"</span>, <span class="o">"Eva"</span>},
+    <span class="o">"Eva"</span>:   {<span class="o">"Davi"</span>},
+}</code></pre>
+  <p>Quando a ligação tem direção (Ana segue Bruno, mas Bruno não segue Ana), o grafo é <strong>dirigido</strong> e a aresta vai só para um dos lados. Na amizade, que é <strong>não dirigida</strong>, cada aresta aparece duas vezes: Bruno no conjunto da Ana e Ana no conjunto do Bruno.</p>
+  <p>O ensaio usa <em>listas</em> de vizinhos. Aqui usamos <code>set</code>: perguntar “Eva é vizinha do Davi?” vira <code>"Eva" in grafo["Davi"]</code>, que é <span class="num">O(1)</span> num set e <span class="num">O(grau)</span> numa lista. A lista só ganha se você quiser manter os vizinhos numa ordem.</p>
+</section>
+
+<!-- 5 HOW IT SOLVES -->
+<section>
+  <div class="sh" style="--c:var(--green)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>Como resolve</div>
+  <h2>Cada pessoa aponta direto para seus amigos</h2>
+<figure aria-label="Adjacency list: cada chave do dict aponta para o set de vizinhos">
+<svg viewBox="0 0 720 250" role="img">
+  <defs><marker id="ab2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker></defs>
+  <g font-size="13" class="m" text-anchor="middle">
+    <rect x="20" y="10"  width="120" height="40" rx="4" fill="#FCFAF7" stroke="#C9A96E"/><text x="80" y="35" fill="#1B2632">"Ana"</text>
+    <rect x="20" y="56"  width="120" height="40" rx="4" fill="#FCFAF7" stroke="#C9A96E"/><text x="80" y="81" fill="#1B2632">"Bruno"</text>
+    <rect x="20" y="102" width="120" height="40" rx="4" fill="#FCFAF7" stroke="#C9A96E"/><text x="80" y="127" fill="#1B2632">"Carla"</text>
+    <rect x="20" y="148" width="120" height="40" rx="4" fill="#FCFAF7" stroke="#C9A96E"/><text x="80" y="173" fill="#1B2632">"Davi"</text>
+    <rect x="20" y="194" width="120" height="40" rx="4" fill="#FCFAF7" stroke="#C9A96E"/><text x="80" y="219" fill="#1B2632">"Eva"</text>
+  </g>
+  <g font-size="13" class="m" fill="#1B2632">
+    <rect x="200" y="10"  width="300" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="214" y="35">{"Bruno", "Carla"}</text>
+    <rect x="200" y="56"  width="300" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="214" y="81">{"Ana", "Davi"}</text>
+    <rect x="200" y="102" width="300" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="214" y="127">{"Ana", "Davi"}</text>
+    <rect x="200" y="148" width="300" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="214" y="173">{"Bruno", "Carla", "Eva"}</text>
+    <rect x="200" y="194" width="300" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="214" y="219">{"Davi"}</text>
+  </g>
+  <g stroke="#3767A8" stroke-width="1.5">
+    <line x1="140" y1="30"  x2="197" y2="30"  marker-end="url(#ab2)"/>
+    <line x1="140" y1="76"  x2="197" y2="76"  marker-end="url(#ab2)"/>
+    <line x1="140" y1="122" x2="197" y2="122" marker-end="url(#ab2)"/>
+    <line x1="140" y1="168" x2="197" y2="168" marker-end="url(#ab2)"/>
+    <line x1="140" y1="214" x2="197" y2="214" marker-end="url(#ab2)"/>
+  </g>
+  <g font-size="12" fill="#677A8E">
+    <text x="530" y="35">chave: o nó</text>
+    <text x="530" y="81">valor: set de vizinhos</text>
+    <text x="530" y="173">grau 3</text>
+    <text x="530" y="219">grau 1</text>
+  </g>
+</svg>
+</figure>
+  <ul class="fix">
+    <li><strong>Tira a varredura por pessoa.</strong> Achar os amigos de X é um acesso de dict, <span class="num">O(1)</span>; percorrê-los custa só o número de amigos (o <em>grau</em>), não o total de amizades.</li>
+    <li><strong>Tira a varredura a cada passo do caminho.</strong> Andar de amigo em amigo agora é uma sequência de acessos diretos. É isso que BFS e DFS, nas próximas aulas, vão explorar.</li>
+    <li><strong>Gasta memória proporcional ao que existe.</strong> Cada nó tem uma entrada e cada aresta aparece duas vezes (não dirigido): espaço proporcional a nós + arestas.</li>
+  </ul>
+  <p>Para montar a partir da lista de pares, <code>collections.defaultdict(set)</code> cria o set vazio na primeira vez que um nome aparece:</p>
+<pre><code><span class="k">from</span> collections <span class="k">import</span> defaultdict
+grafo = defaultdict(set)
+<span class="k">for</span> a, b <span class="k">in</span> amizades:
+    grafo[a].add(b)
+    grafo[b].add(a)
+<span class="c"># {'Ana': ['Bruno', 'Carla'], 'Bruno': ['Ana', 'Davi'], 'Carla': ['Ana', 'Davi'],</span>
+<span class="c">#  'Davi': ['Bruno', 'Carla', 'Eva'], 'Eva': ['Davi']}   (sets impressos ordenados)</span></code></pre>
+
+  <h3 class="op">A alternativa: adjacency matrix</h3>
+  <p>Outra forma clássica é uma tabela <span class="num">V × V</span> (V = número de nós) com 1 onde existe aresta:</p>
+<pre><code>nomes = [<span class="o">"Ana"</span>, <span class="o">"Bruno"</span>, <span class="o">"Carla"</span>, <span class="o">"Davi"</span>, <span class="o">"Eva"</span>]
+idx = {n: i <span class="k">for</span> i, n <span class="k">in</span> enumerate(nomes)}     <span class="c"># nome → linha/coluna</span>
+M = [[0]*5 <span class="k">for</span> _ <span class="k">in</span> range(5)]
+<span class="k">for</span> a, b <span class="k">in</span> amizades:
+    M[idx[a]][idx[b]] = M[idx[b]][idx[a]] = 1
+<span class="c"># Ana    [0, 1, 1, 0, 0]</span>
+<span class="c"># Bruno  [1, 0, 0, 1, 0]</span>
+<span class="c"># Carla  [1, 0, 0, 1, 0]</span>
+<span class="c"># Davi   [0, 1, 1, 0, 1]</span>
+<span class="c"># Eva    [0, 0, 0, 1, 0]</span>
+M[idx[<span class="o">"Davi"</span>]][idx[<span class="o">"Eva"</span>]]                          <span class="c"># 1 → aresta existe, O(1)</span>
+[nomes[j] <span class="k">for</span> j, x <span class="k">in</span> enumerate(M[idx[<span class="o">"Davi"</span>]]) <span class="k">if</span> x]  <span class="c"># ['Bruno', 'Carla', 'Eva'], varre a linha toda</span></code></pre>
+  <table>
+    <tr><th></th><th>Adjacency list (dict de sets)</th><th>Adjacency matrix</th></tr>
+    <tr><td>Espaço</td><td class="num">O(V + E)</td><td class="num">O(V²)</td></tr>
+    <tr><td>Aresta a–b existe?</td><td class="num">O(1) com set</td><td class="num">O(1)</td></tr>
+    <tr><td>Vizinhos de um nó</td><td class="num">O(grau)</td><td class="num">O(V)</td></tr>
+  </table>
+  <p>Numa rede social real quase ninguém é amigo de quase todos: a matriz seria quase toda de zeros (um grafo <em>esparso</em>). Para esse caso, a lista é a escolha padrão; a matriz compensa em grafos <em>densos</em>, com arestas entre a maioria dos pares.</p>
+</section>
+
+<!-- OPERATIONS -->
+<section>
+  <div class="sh" style="--c:var(--teal)"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>Operações</div>
+  <h2>A rede como <code>dict</code> de <code>set</code>s</h2>
+  <p>Os custos saem das operações de <code>dict</code> e <code>set</code> da tabela oficial do CPython (caso médio). V = nós, E = arestas, grau = número de vizinhos do nó.</p>
+
+  <h3 class="op">Inserir um nó</h3>
+<pre><code>grafo[<span class="o">"Fabio"</span>] = set()   <span class="c"># Fabio entra no app, ainda sem amigos</span>
+len(grafo)              <span class="c"># 6</span></code></pre>
+  <p class="cost">Custo: <span class="num">O(1)</span> amortizado (uma inserção no dict).</p>
+
+  <h3 class="op">Adicionar uma aresta entre dois nós</h3>
+<pre><code><span class="k">def</span> add_aresta(g, a, b):
+    g.setdefault(a, set()).add(b)
+    g.setdefault(b, set()).add(a)   <span class="c"># não dirigido: os dois lados</span>
+
+add_aresta(grafo, <span class="o">"Eva"</span>, <span class="o">"Fabio"</span>)
+sorted(grafo[<span class="o">"Eva"</span>]), sorted(grafo[<span class="o">"Fabio"</span>])   <span class="c"># (['Davi', 'Fabio'], ['Eva'])</span></code></pre>
+<figure aria-label="Antes e depois de ligar Eva e Fabio">
+<svg viewBox="0 0 720 70" role="img">
+  <line x1="420" y1="35" x2="560" y2="35" stroke="#3767A8" stroke-width="2"/>
+  <line x1="280" y1="35" x2="420" y2="35" stroke="#CBD3DB" stroke-width="2"/>
+  <g font-size="13" text-anchor="middle" fill="#1B2632">
+    <rect x="240" y="17" width="80" height="36" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="280" y="40">Davi</text>
+    <rect x="380" y="17" width="80" height="36" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="420" y="40">Eva</text>
+    <rect x="520" y="17" width="80" height="36" rx="4" fill="#FCFAF7" stroke="#C9A96E"/><text x="560" y="40">Fabio</text>
+  </g>
+  <text x="20" y="40" font-size="12" fill="#677A8E">nova aresta em azul</text>
+</svg>
+</figure>
+  <p class="cost">Custo: <span class="num">O(1)</span> (dois <code>set.add</code>). Num grafo dirigido, só a primeira linha.</p>
+
+  <h3 class="op">Encontrar os vizinhos de um nó</h3>
+<pre><code>sorted(grafo[<span class="o">"Davi"</span>])     <span class="c"># ['Bruno', 'Carla', 'Eva']</span>
+<span class="o">"Eva"</span> <span class="k">in</span> grafo[<span class="o">"Davi"</span>]     <span class="c"># True</span>
+<span class="o">"Eva"</span> <span class="k">in</span> grafo[<span class="o">"Ana"</span>]      <span class="c"># False</span></code></pre>
+  <p class="cost">Custo: <span class="num">O(1)</span> para pegar o set e para testar uma aresta; <span class="num">O(grau)</span> para percorrer os vizinhos.</p>
+
+  <h3 class="op">Remover um nó</h3>
+  <p>Não basta apagar a chave: o nome continuaria dentro do set de cada vizinho. Primeiro tira o nó do dict, depois tira ele de cada vizinho.</p>
+<pre><code><span class="k">def</span> remover_no(g, no):
+    <span class="k">for</span> viz <span class="k">in</span> g.pop(no):      <span class="c"># remove a chave e devolve os vizinhos</span>
+        g[viz].discard(no)
+
+remover_no(grafo, <span class="o">"Davi"</span>)
+<span class="c"># Ana ['Bruno', 'Carla']</span>
+<span class="c"># Bruno ['Ana']</span>
+<span class="c"># Carla ['Ana']</span>
+<span class="c"># Eva ['Fabio']</span>
+<span class="c"># Fabio ['Eva']</span></code></pre>
+<figure aria-label="Remover Davi parte a rede em dois pedaços">
+<svg viewBox="0 0 720 170" role="img">
+  <g stroke="#CBD3DB" stroke-width="2">
+    <line x1="90" y1="85" x2="210" y2="35"/><line x1="90" y1="85" x2="210" y2="135"/>
+    <line x1="470" y1="85" x2="600" y2="85"/>
+  </g>
+  <g stroke="#B83A31" stroke-width="2" stroke-dasharray="5 4">
+    <line x1="210" y1="35" x2="340" y2="85"/><line x1="210" y1="135" x2="340" y2="85"/><line x1="340" y1="85" x2="470" y2="85"/>
+  </g>
+  <g font-size="13" text-anchor="middle" fill="#1B2632">
+    <rect x="50" y="67" width="80" height="36" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="90" y="90">Ana</text>
+    <rect x="170" y="17" width="80" height="36" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="210" y="40">Bruno</text>
+    <rect x="170" y="117" width="80" height="36" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="210" y="140">Carla</text>
+    <rect x="300" y="67" width="80" height="36" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="340" y="90" fill="#B83A31">Davi</text>
+    <rect x="430" y="67" width="80" height="36" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="470" y="90">Eva</text>
+    <rect x="560" y="67" width="80" height="36" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="600" y="90">Fabio</text>
+  </g>
+</svg>
+</figure>
+  <p class="cost">Custo: <span class="num">O(grau)</span> (um <code>pop</code> no dict, <span class="num">O(1)</span>, mais um <code>discard</code> <span class="num">O(1)</span> por vizinho). Isso depende de o grafo ser não dirigido: num grafo dirigido, quem aponta <em>para</em> o nó não está no set dele, e seria preciso varrer todos os nós.</p>
+
+  <h3 class="op">Encontrar um caminho entre dois nós</h3>
+  <p>Versão simples, adaptada do <code>find_path</code> do ensaio de Guido: tenta cada vizinho e, a partir dele, tenta chegar ao destino, sem voltar a um nó que já está no caminho.</p>
+<pre><code><span class="k">def</span> achar_caminho(g, inicio, fim, caminho=[]):
+    caminho = caminho + [inicio]          <span class="c"># cria lista nova, não altera a de quem chamou</span>
+    <span class="k">if</span> inicio == fim:
+        <span class="k">return</span> caminho
+    <span class="k">for</span> viz <span class="k">in</span> sorted(g[inicio]):
+        <span class="k">if</span> viz <span class="k">not in</span> caminho:           <span class="c"># evita andar em círculo</span>
+            novo = achar_caminho(g, viz, fim, caminho)
+            <span class="k">if</span> novo:
+                <span class="k">return</span> novo
+    <span class="k">return</span> None
+
+<span class="c"># antes de remover o Davi:</span>
+achar_caminho(grafo, <span class="o">"Ana"</span>, <span class="o">"Fabio"</span>)   <span class="c"># ['Ana', 'Bruno', 'Davi', 'Eva', 'Fabio']</span>
+<span class="c"># depois de remover o Davi:</span>
+achar_caminho(grafo, <span class="o">"Ana"</span>, <span class="o">"Fabio"</span>)   <span class="c"># None</span></code></pre>
+  <p>Ele acha <em>um</em> caminho, não necessariamente o mais curto. E pode tentar muitos caminhos antes: a nota no fim do ensaio lembra que a variante que busca o menor caminho desse jeito roda em tempo exponencial, enquanto com BFS dá para fazer em tempo linear. As versões certas estão em <a href="../15-bfs/lesson.html">15 · BFS</a> e <a href="../16-dfs/lesson.html">16 · DFS</a>.</p>
+  <p class="cost">Custo: pode crescer exponencialmente no pior caso; segundo a nota do ensaio, o menor caminho sai em tempo linear com BFS.</p>
+</section>
+
+<!-- TERMS -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</div>
+  <dl class="terms">
+    <dt>graph</dt><dd>Conjunto de nós ligados por arestas. <span class="avoid">Evite: “gráfico”, que é outra coisa (um chart).</span></dd>
+    <dt>nó</dt><dd>Cada elemento da rede (aqui, uma pessoa). <span class="avoid">Também chamado de vértice.</span></dd>
+    <dt>aresta</dt><dd>A ligação entre dois nós (aqui, uma amizade). <span class="avoid">Evite: “link”, “conexão” soltos.</span></dd>
+    <dt>dirigido / não dirigido</dt><dd>Se a aresta tem sentido (segue → não necessariamente é seguido) ou vale nos dois sentidos (amizade).</dd>
+    <dt>vizinho</dt><dd>Nó ligado diretamente a outro por uma aresta.</dd>
+    <dt>grau</dt><dd>Número de vizinhos de um nó.</dd>
+    <dt>adjacency list</dt><dd>Representação em que cada nó guarda a coleção dos seus vizinhos; em Python, um dict de sets (ou de listas).</dd>
+    <dt>adjacency matrix</dt><dd>Tabela V × V com 1 na linha a, coluna b quando existe a aresta a–b.</dd>
+    <dt>esparso / denso</dt><dd>Grafo com poucas arestas em relação aos pares possíveis / com arestas entre a maioria dos pares.</dd>
+    <dt>caminho</dt><dd>Sequência de nós em que cada um é vizinho do seguinte.</dd>
+  </dl>
+</section>
+
+<!-- CHECK -->
+<section>
+  <div class="sh" style="--c:var(--teal)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg></span>Verifique</div>
+
+  <div class="q">
+    <p>1. Num app de rotas, “de Recife sai voo para Natal” não implica “de Natal sai voo para Recife”. Como fica <code>add_aresta</code>?</p>
+    <button data-ok="0">Igual: adiciona nos dois sets</button>
+    <button data-ok="1">Só <code>g.setdefault(a, set()).add(b)</code>: o grafo é dirigido</button>
+    <button data-ok="0">Precisa de uma adjacency matrix</button>
+    <p class="why">Voo tem sentido, então a aresta só existe de <code>a</code> para <code>b</code>. Adicionar nos dois lados inventaria voos que não existem.</p>
+  </div>
+
+  <div class="q">
+    <p>2. Um grafo tem 1 milhão de nós e cada nó tem uns 100 vizinhos. Quantas células teria a adjacency matrix?</p>
+    <button data-ok="0">100 milhões</button>
+    <button data-ok="1">10¹² (1 milhão × 1 milhão), quase todas zero</button>
+    <button data-ok="0">2 milhões</button>
+    <p class="why">A matriz é V × V independentemente de quantas arestas existem. A adjacency list guarda ~100 milhões de entradas (V + E): o grafo é esparso.</p>
+  </div>
+
+  <div class="q">
+    <p>3. Num grafo não dirigido guardado como dict de sets, você fez só <code>del grafo["Davi"]</code>. O que dá errado?</p>
+    <button data-ok="0">Nada, o Davi sumiu</button>
+    <button data-ok="1">"Davi" continua nos sets do Bruno, da Carla e da Eva; quem percorrer esses vizinhos vai fazer <code>grafo["Davi"]</code> e tomar KeyError</button>
+    <button data-ok="0">Os amigos do Davi também são apagados</button>
+    <p class="why">A aresta é guardada nos dois lados. Remover um nó exige tirá-lo do set de cada vizinho, como faz <code>remover_no</code>.</p>
+  </div>
+
+  <div class="q">
+    <p>4. Seu jogo tem 8 salas e quase toda sala tem porta para quase todas as outras, e o código pergunta “há porta entre a e b?” o tempo todo. Matriz ou lista?</p>
+    <button data-ok="1">Matriz: grafo pequeno e denso, e o teste de aresta é O(1) direto</button>
+    <button data-ok="0">Lista, sempre</button>
+    <button data-ok="0">Nenhuma das duas serve para grafos densos</button>
+    <p class="why">8 × 8 = 64 células é nada, e com quase todas as arestas presentes a matriz não desperdiça espaço. O dict de sets também responderia em O(1), mas a vantagem de espaço da lista só aparece em grafos esparsos.</p>
+  </div>
+</section>
+
+<!-- SOURCES -->
+<section>
+  <div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</div>
+  <ol class="src">
+    <li><a href="https://www.python.org/doc/essays/graphs/">Python Patterns — Implementing Graphs</a>, Guido van Rossum, python.org. <span class="next">leia a seguir</span><br>Grafo como dict de listas, <code>find_path</code>, <code>find_all_paths</code>, <code>find_shortest_path</code> e a nota sobre BFS em tempo linear.</li>
+    <li><a href="https://en.wikipedia.org/wiki/Adjacency_list">Adjacency list</a>, Wikipedia (seção Trade-offs).<br>Espaço proporcional a nós + arestas vs. quadrado do número de nós; vizinhos em O(V) na matriz; teste de aresta O(1) na matriz.</li>
+    <li><a href="https://docs.python.org/3/builtins/time-complexity.html">Time complexity of built-in types</a> e <a href="https://docs.python.org/3/library/collections.html#collections.defaultdict">collections.defaultdict</a>, documentação oficial.<br>Custos de <code>dict</code> e <code>set</code> usados em cada operação; <code>defaultdict(set)</code>. Saídas desta aula rodadas no CPython 3.11.9.</li>
+  </ol>
+</section>
+
+<section>
+  <a class="practice" href="../../exercicios.html#05-graph"><span>Pratique</span>5 exercícios de Graph →</a>
+  <a class="nextl" href="../06-tree-bst/lesson.html"><span>Próxima aula</span>06 · Tree e Binary Search Tree →</a>
+</section>
+
+</main>
+<script>
+document.querySelectorAll('.q').forEach(function(q){
+  q.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click',function(){
+      q.querySelectorAll('button').forEach(function(x){x.classList.remove('right','wrong')});
+      b.classList.add(b.dataset.ok==='1'?'right':'wrong');
+      if(b.dataset.ok!=='1'){var r=q.querySelector('button[data-ok="1"]');r.classList.add('right');}
+      q.classList.add('done');
+    });
+  });
+});
+</script>
+</body>
+</html>

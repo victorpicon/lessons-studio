@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arrays em Python</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light;
+    --bg:#FFFFFF; --subtle:#F5F7F9;
+    --ink:#1B2632; --body:#263444; --muted:#4A5D72; --faint:#677A8E;
+    --line:#E3E8ED; --line2:#CBD3DB;
+    --sand-bg:#FCFAF7; --sand-bd:#E6D5C1; --sand-ink:#5B4630;
+    --terms:#5A4BD1; --terms-bg:#ECEAFB;
+    --ok:#2F8A5B; --ok-bg:#E3F3EA; --bad:#B83A31; --bad-bg:#FBE6E3;
+    --focus:#3767A8;
+    --blue:#3767A8; --amber:#B87A12; --purple:#5A4BD1; --green:#2F8A5B; --teal:#0E7C86; --sand:#8A6A3F;
+    --sans:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --head:"Oxanium","Onest",system-ui,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--body)}
+  body{font:16px/1.65 var(--sans)}
+  main{max-width:760px;margin:0 auto;padding:48px 16px 80px}
+  h1{font-size:clamp(24px,3.4vw,30px);font-weight:700;letter-spacing:-0.03em;color:var(--ink);margin:0 0 8px;text-wrap:balance;line-height:1.2}
+  .promise{color:var(--muted);font-size:17px;margin:0 0 28px}
+  h2{font-size:20px;font-weight:600;letter-spacing:-0.03em;color:var(--ink);margin:6px 0 10px;text-wrap:balance;line-height:1.3}
+  section{border-top:1px solid var(--line);padding:32px 0 8px}
+  .sh{display:flex;align-items:center;gap:10px;font:600 12px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--c)}
+  .sh .ic{width:26px;height:26px;border-radius:4px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent)}
+  .sh .ic svg{width:16px;height:16px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  p{margin:0 0 14px}
+  code{font-family:var(--mono);font-size:.9em;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink)}
+  pre{background:#0F161E;color:#D9DFE5;border-radius:4px;padding:14px 16px;overflow-x:auto;font:13.5px/1.6 var(--mono);margin:0 0 16px}
+  pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+  pre .c{color:#7F8EA0} pre .e{color:#F2A49C} pre .k{color:#9CC3F5} pre .o{color:#A9DDBF}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  figure{margin:8px 0 20px;border:1px solid var(--line);border-radius:4px;padding:14px;background:var(--bg)}
+  figure svg{display:block;width:100%;height:auto}
+  svg text{font-family:var(--sans)}
+  svg .m{font-family:var(--mono)}
+  .key{background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:16px 18px;margin:6px 0 20px}
+  .key h3{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--sand-ink)}
+  .key p{margin:0;color:var(--sand-ink)}
+  ul.fix{padding-left:20px;margin:0 0 16px} ul.fix li{margin-bottom:8px}
+  table{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:15px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  th{font-weight:500;color:var(--muted);font-size:13px}
+  td.r{text-align:right}
+  dl.terms{margin:0}
+  dl.terms dt{color:var(--terms);font-weight:600;font-family:var(--mono);font-size:14.5px;margin-top:14px}
+  dl.terms dd{margin:2px 0 0}
+  dl.terms .avoid{color:var(--faint);font-size:14px}
+  .q{border:1px solid var(--line);border-radius:4px;padding:16px;margin:0 0 14px}
+  .q > p{font-weight:500;color:var(--ink)}
+  .q button{display:block;width:100%;text-align:left;font:inherit;color:var(--body);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:10px 12px;margin:0 0 8px;cursor:pointer}
+  .q button:hover{background:var(--subtle)}
+  .q button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  .q button.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+  .q button.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+  .q .why{display:none;margin:6px 0 0;color:var(--muted);font-size:15px}
+  .q.done .why{display:block}
+  ol.src{padding-left:20px} ol.src li{margin-bottom:10px}
+  .next{display:inline-block;font-size:12px;font-weight:500;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:0 6px;margin-left:6px}
+  a{color:var(--blue)}
+  @media print{
+    .q .why{display:block}
+    main{padding-top:0}
+    section{break-inside:avoid-page}
+  }
+</style>
+<link rel="stylesheet" href="../../assets/neo-pastel.css">
+</head>
+<body>
+<main>
+
+<h1>Arrays em Python: números lado a lado, sem objetos no meio</h1>
+<p class="promise">Por que um milhão de leituras de sensor ocupam 36 MB numa <code>list</code> e só 4 MB num <code>array</code>.</p>
+
+<!-- MAP -->
+<figure aria-label="Mapa: do sensor ao arquivo, passando por list ou array">
+<svg viewBox="0 0 720 210" role="img">
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#CBD3DB"/></marker>
+  </defs>
+  <!-- sensor -->
+  <rect x="10" y="80" width="110" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="65" y="110" text-anchor="middle" font-size="14" fill="#1B2632">Sensor</text>
+  <!-- program -->
+  <rect x="160" y="80" width="130" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="225" y="110" text-anchor="middle" font-size="14" fill="#1B2632">Programa Python</text>
+  <line x1="120" y1="105" x2="157" y2="105" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+  <!-- list path (muted) -->
+  <rect x="340" y="20" width="150" height="50" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+  <text x="415" y="50" text-anchor="middle" font-size="14" fill="#677A8E" class="m">list</text>
+  <rect x="530" y="20" width="180" height="50" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+  <text x="620" y="50" text-anchor="middle" font-size="14" fill="#677A8E">1 milhão de objetos int</text>
+  <line x1="490" y1="45" x2="527" y2="45" stroke="#CBD3DB" stroke-width="1.5" marker-end="url(#ag)"/>
+  <path d="M290 95 L315 95 L315 45 L337 45" fill="none" stroke="#CBD3DB" stroke-width="1.5" marker-end="url(#ag)"/>
+  <!-- array path (highlight) -->
+  <rect x="340" y="140" width="150" height="50" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/>
+  <text x="415" y="170" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600" class="m">array('i')</text>
+  <rect x="530" y="140" width="180" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="620" y="170" text-anchor="middle" font-size="14" fill="#1B2632">Bloco contíguo de bytes</text>
+  <line x1="490" y1="165" x2="527" y2="165" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+  <path d="M290 115 L315 115 L315 165 L337 165" fill="none" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+</svg>
+</figure>
+
+<!-- 1 SCENARIO -->
+<section>
+  <div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/><circle cx="12" cy="12" r="3"/></svg></span>Cenário</div>
+  <h2>Uma estação meteorológica guarda a pressão do ar</h2>
+  <p>Um sensor mede a pressão atmosférica em pascal, vários registros por segundo. O programa guarda tudo numa lista para calcular médias no fim do dia:</p>
+<pre><code>pressao = [101325, 101298, 101340, 101311]
+pressao.append(101302)   <span class="c"># ...e assim por diante</span></code></pre>
+  <p>No fim do dia a lista tem <span class="num">1 000 000</span> leituras. São só números inteiros, cada um cabe com folga em 4 bytes.</p>
+</section>
+
+<!-- 2 WHAT BREAKS -->
+<section>
+  <div class="sh" style="--c:var(--bad)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>O que quebra</div>
+  <h2>Um milhão de números de 4 bytes viram 36 MB</h2>
+  <p>A conta esperada seria <span class="num">1 000 000 × 4 B = 4 MB</span>. Medindo com <code>sys.getsizeof</code> no CPython 3.11 de 64 bits:</p>
+<pre><code><span class="k">import</span> sys
+sys.getsizeof(pressao)                     <span class="c"># 8 448 728  → só a lista</span>
+sum(sys.getsizeof(x) <span class="k">for</span> x <span class="k">in</span> pressao)    <span class="c"># 28 000 000 → os inteiros</span>
+<span class="c"># total: ~36,4 MB, cerca de 36 bytes por leitura</span></code></pre>
+  <p>E tem um segundo problema, mais silencioso. Um dia o sensor manda a leitura como texto e a lista aceita sem reclamar:</p>
+<pre><code>pressao.append(<span class="o">"101300"</span>)   <span class="c"># entra normalmente</span>
+sum(pressao)                <span class="c"># </span><span class="e">TypeError</span><span class="c"> só aqui, horas depois</span></code></pre>
+</section>
+
+<!-- 3 WHY -->
+<section>
+  <div class="sh" style="--c:var(--amber)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</div>
+  <h2>A lista guarda endereços, não números</h2>
+  <p>Uma <code>list</code> do CPython é um vetor contíguo de <em>referências</em> para outros objetos. Cada leitura vira um objeto <code>int</code> completo, com cabeçalho próprio, guardado em outro lugar da memória. A lista só aponta para ele.</p>
+<figure aria-label="Lista com referências apontando para objetos int espalhados">
+<svg viewBox="0 0 720 230" role="img">
+  <defs><marker id="ab2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker></defs>
+  <text x="20" y="22" font-size="13" fill="#4A5D72" class="m">pressao: list</text>
+  <g font-size="12" class="m" fill="#263444" text-anchor="middle">
+    <rect x="20" y="32" width="90" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="65" y="57">ref · 8 B</text>
+    <rect x="110" y="32" width="90" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="155" y="57">ref · 8 B</text>
+    <rect x="200" y="32" width="90" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="245" y="57">ref · 8 B</text>
+    <rect x="290" y="32" width="90" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="335" y="57">ref · 8 B</text>
+  </g>
+  <g font-size="12" class="m" text-anchor="middle">
+    <rect x="430" y="20" width="150" height="44" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+    <text x="505" y="38" fill="#1B2632">int 101325</text><text x="505" y="55" fill="#677A8E">28 B</text>
+    <rect x="560" y="100" width="150" height="44" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+    <text x="635" y="118" fill="#1B2632">int 101298</text><text x="635" y="135" fill="#677A8E">28 B</text>
+    <rect x="390" y="120" width="150" height="44" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+    <text x="465" y="138" fill="#1B2632">int 101340</text><text x="465" y="155" fill="#677A8E">28 B</text>
+    <rect x="160" y="170" width="150" height="44" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+    <text x="235" y="188" fill="#1B2632">int 101311</text><text x="235" y="205" fill="#677A8E">28 B</text>
+  </g>
+  <g fill="none" stroke="#3767A8" stroke-width="1.5">
+    <path d="M65 32 L65 12 L505 12 L505 17" marker-end="url(#ab2)"/>
+    <path d="M155 72 L155 86 L635 86 L635 97" marker-end="url(#ab2)"/>
+    <path d="M245 72 L245 100 L465 100 L465 117" marker-end="url(#ab2)"/>
+    <path d="M335 72 L335 140 L235 140 L235 167" marker-end="url(#ab2)"/>
+  </g>
+</svg>
+</figure>
+  <p>Cada leitura custa então <span class="num">8 B</span> da referência mais <span class="num">28 B</span> do objeto, cerca de <span class="num">36 B</span> para guardar um número que cabe em 4. Daí os 36 MB. O <code>sys.getsizeof(lista)</code> sozinho mostra só 8,4 MB porque ele não conta os objetos para os quais a lista aponta.</p>
+  <p>O mesmo desenho explica o texto que entrou de fininho: uma referência pode apontar para <em>qualquer</em> objeto, seja <code>int</code> ou <code>str</code>. A lista não tem como saber que ali só deveriam entrar inteiros.</p>
+</section>
+
+<!-- 4 NAME -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg></span>O nome</div>
+  <h2>Isso é um <code>array</code>, do módulo <code>array</code></h2>
+  <div class="key">
+    <h3>Ideia central</h3>
+    <p>Um <code>array.array</code> é uma sequência mutável que se comporta quase como uma lista, mas guarda os valores <em>crus</em> (valores de máquina, como em C) lado a lado num único bloco de memória. Todos os itens têm o mesmo tipo, fixado na criação por um <strong>type code</strong>.</p>
+  </div>
+<pre><code><span class="k">from</span> array <span class="k">import</span> array
+pressao = array(<span class="o">'i'</span>, [101325, 101298, 101340, 101311])
+pressao.itemsize    <span class="c"># 4  → bytes por item</span></code></pre>
+  <p>Alguns type codes da documentação, com o tamanho <em>mínimo</em> garantido:</p>
+  <table>
+    <tr><th>Code</th><th>Tipo C</th><th>Tipo Python</th><th class="r">Mín. bytes</th></tr>
+    <tr><td class="num">'b'</td><td>signed char</td><td>int</td><td class="r num">1</td></tr>
+    <tr><td class="num">'h'</td><td>signed short</td><td>int</td><td class="r num">2</td></tr>
+    <tr><td class="num">'i'</td><td>signed int</td><td>int</td><td class="r num">2</td></tr>
+    <tr><td class="num">'q'</td><td>signed long long</td><td>int</td><td class="r num">8</td></tr>
+    <tr><td class="num">'f'</td><td>float</td><td>float</td><td class="r num">4</td></tr>
+    <tr><td class="num">'d'</td><td>double</td><td>float</td><td class="r num">8</td></tr>
+  </table>
+  <p>O tamanho real depende da plataforma. Por isso o <code>'i'</code> tem mínimo de 2 bytes, mas ocupou 4 nesta máquina. Na dúvida, confira <code>itemsize</code>.</p>
+</section>
+
+<!-- 5 HOW IT SOLVES -->
+<section>
+  <div class="sh" style="--c:var(--green)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>Como resolve</div>
+  <h2>Os mesmos números, sem referência e sem objeto</h2>
+<figure aria-label="Array com quatro valores contíguos de 4 bytes e seus bytes">
+<svg viewBox="0 0 720 150" role="img">
+  <text x="20" y="22" font-size="13" fill="#4A5D72" class="m">pressao: array('i')</text>
+  <g font-size="13" class="m" text-anchor="middle">
+    <rect x="20" y="34" width="170" height="44" rx="4" fill="#FCFAF7" stroke="#C9A96E"/><text x="105" y="61" fill="#1B2632">101325 · 4 B</text>
+    <rect x="190" y="34" width="170" height="44" rx="4" fill="#FCFAF7" stroke="#C9A96E"/><text x="275" y="61" fill="#1B2632">101298 · 4 B</text>
+    <rect x="360" y="34" width="170" height="44" rx="4" fill="#FCFAF7" stroke="#C9A96E"/><text x="445" y="61" fill="#1B2632">101340 · 4 B</text>
+    <rect x="530" y="34" width="170" height="44" rx="4" fill="#FCFAF7" stroke="#C9A96E"/><text x="615" y="61" fill="#1B2632">101311 · 4 B</text>
+  </g>
+  <g font-size="12" class="m" fill="#677A8E" text-anchor="middle">
+    <text x="105" y="104">cd 8b 01 00</text><text x="275" y="104">b2 8b 01 00</text>
+    <text x="445" y="104">dc 8b 01 00</text><text x="615" y="104">bf 8b 01 00</text>
+  </g>
+  <text x="20" y="136" font-size="12" fill="#677A8E" class="m">pressao.tobytes() → 16 bytes, sem nada entre os valores</text>
+</svg>
+</figure>
+  <ul class="fix">
+    <li><strong>Tira a referência e o objeto.</strong> Cada leitura ocupa só seus 4 bytes. Para o milhão de leituras: <span class="num">sys.getsizeof(array) = 4 000 080</span>, cerca de 4 MB contra ~36,4 MB, umas 9 vezes menos.</li>
+    <li><strong>Tira o tipo errado entrando em silêncio.</strong> O type code é checado em cada inserção, então o erro aparece na hora em que o dado ruim chega, e não horas depois:
+<pre><code>pressao.append(<span class="o">"101300"</span>)
+<span class="e">TypeError</span>: 'str' object cannot be interpreted as an integer
+pressao.append(3_000_000_000)
+<span class="e">OverflowError</span>: Python int too large to convert to C long</code></pre></li>
+    <li><strong>Os bytes já estão prontos para o disco.</strong> Como os valores estão contíguos, <code>tobytes()</code> e <code>tofile(f)</code> gravam o bloco inteiro de uma vez, e <code>frombytes()</code> / <code>fromfile()</code> leem de volta. O array também implementa o <em>buffer protocol</em>, então serve em qualquer lugar que aceite um objeto bytes-like.</li>
+  </ul>
+  <p>Fora isso, ele funciona como uma lista: indexação, fatias, <code>append</code>, <code>extend</code>, laço <code>for</code>. Só que todo item é convertido de volta para um <code>int</code> Python quando você lê. Se o que você precisa é de matemática vetorizada (somar arrays inteiros, matrizes), a documentação lembra que o NumPy define outro tipo de array, com type codes parecidos mas não idênticos.</p>
+</section>
+
+<!-- TERMS -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</div>
+  <dl class="terms">
+    <dt>array.array</dt><dd>Sequência mutável que guarda valores de um único tipo básico, compactados lado a lado como valores de máquina. <span class="avoid">Evite: “lista tipada”, que sugere que ela guarda objetos.</span></dd>
+    <dt>list</dt><dd>Sequência mutável que guarda um vetor contíguo de referências para objetos Python de qualquer tipo. <span class="avoid">Evite: “lista encadeada”, que ela não é.</span></dd>
+    <dt>referência</dt><dd>O endereço de um objeto. É o que cada posição da lista contém (8 bytes em 64 bits). <span class="avoid">Evite: “o valor”.</span></dd>
+    <dt>type code</dt><dd>Letra passada na criação (<code>'i'</code>, <code>'d'</code>…) que fixa o tipo C e o tamanho de cada item do array.</dd>
+    <dt>itemsize</dt><dd>Quantidade de bytes que um item ocupa no array nesta plataforma.</dd>
+    <dt>valor de máquina</dt><dd>O número representado como o processador o guarda (por exemplo, 4 bytes de um <code>int</code> em C), sem cabeçalho de objeto Python. <span class="avoid">Evite: “valor bruto”, que é vago.</span></dd>
+    <dt>sys.getsizeof</dt><dd>Função que retorna os bytes atribuídos diretamente a um objeto, sem contar os objetos para os quais ele aponta.</dd>
+    <dt>buffer protocol</dt><dd>Interface que deixa outro código ler os bytes de um objeto diretamente. O array a implementa, por isso funciona onde se aceita bytes-like.</dd>
+  </dl>
+</section>
+
+<!-- CHECK -->
+<section>
+  <div class="sh" style="--c:var(--teal)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg></span>Verifique</div>
+
+  <div class="q">
+    <p>1. Você guarda 10 milhões de notas de prova (0 a 100) e quer gastar o mínimo de memória. Qual escolha?</p>
+    <button data-ok="0">list de int</button>
+    <button data-ok="1">array('B'), com 1 byte por item, sem sinal</button>
+    <button data-ok="0">array('d')</button>
+    <p class="why">Notas de 0 a 100 cabem em 1 byte sem sinal (<code>'B'</code>, mínimo 1 byte). <code>'d'</code> gastaria 8 bytes por nota, e a lista ~36.</p>
+  </div>
+
+  <div class="q">
+    <p>2. Um programa guarda nomes de clientes, idades e saldos misturados na mesma sequência. Um array resolve?</p>
+    <button data-ok="0">Sim, com type code 'i'</button>
+    <button data-ok="1">Não, porque o array exige um único tipo básico para todos os itens</button>
+    <button data-ok="0">Sim, desde que se use tobytes()</button>
+    <p class="why">O ganho do array vem justamente de todos os itens terem o mesmo tipo e tamanho. Para tipos misturados, a lista de referências é a ferramenta certa.</p>
+  </div>
+
+  <div class="q">
+    <p>3. <code>sys.getsizeof(minha_lista)</code> retornou 8 MB para um milhão de floats. Quanto a lista ocupa de verdade?</p>
+    <button data-ok="0">8 MB, exatamente</button>
+    <button data-ok="1">Mais que 8 MB: falta somar os objetos float para os quais ela aponta</button>
+    <button data-ok="0">Menos, porque floats são pequenos</button>
+    <p class="why"><code>getsizeof</code> só conta a memória atribuída diretamente ao objeto: o vetor de referências. Cada float é um objeto separado, que precisa ser somado.</p>
+  </div>
+
+  <div class="q">
+    <p>4. Você usou <code>array('h', ...)</code> e o sensor manda <code>40000</code>. O que acontece?</p>
+    <button data-ok="0">O valor é truncado em silêncio</button>
+    <button data-ok="0">O array vira uma lista automaticamente</button>
+    <button data-ok="1">OverflowError: 'h' é signed short e não comporta 40000</button>
+    <p class="why">Testado aqui: <code>OverflowError: signed short integer is greater than maximum</code>. O type code limita a faixa, e o erro aparece na inserção.</p>
+  </div>
+</section>
+
+<!-- SOURCES -->
+<section>
+  <div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</div>
+  <ol class="src">
+    <li><a href="https://docs.python.org/3/library/array.html">array — Efficient arrays of numeric values</a>, documentação oficial do Python. <span class="next">leia a seguir</span><br>Definição, tabela de type codes, <code>itemsize</code>, <code>tobytes</code>/<code>tofile</code>, buffer protocol, nota sobre o NumPy.</li>
+    <li><a href="https://docs.python.org/3/faq/design.html#how-are-lists-implemented-in-cpython">How are lists implemented in CPython?</a>, Design and History FAQ.<br>“A contiguous array of references to other objects.”</li>
+    <li><a href="https://docs.python.org/3/library/sys.html#sys.getsizeof">sys.getsizeof</a>, documentação oficial.<br>Conta só a memória atribuída diretamente ao objeto. Os números desta aula foram medidos no CPython 3.11.9 (Windows, 64 bits).</li>
+  </ol>
+</section>
+
+</main>
+<script>
+document.querySelectorAll('.q').forEach(function(q){
+  q.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click',function(){
+      q.querySelectorAll('button').forEach(function(x){x.classList.remove('right','wrong')});
+      b.classList.add(b.dataset.ok==='1'?'right':'wrong');
+      if(b.dataset.ok!=='1'){var r=q.querySelector('button[data-ok="1"]');r.classList.add('right');}
+      q.classList.add('done');
+    });
+  });
+});
+</script>
+</body>
+</html>

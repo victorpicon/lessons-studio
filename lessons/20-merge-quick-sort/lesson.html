@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merge sort e Quick sort</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light;
+    --bg:#FFFFFF; --subtle:#F5F7F9;
+    --ink:#1B2632; --body:#263444; --muted:#4A5D72; --faint:#677A8E;
+    --line:#E3E8ED; --line2:#CBD3DB;
+    --sand-bg:#FCFAF7; --sand-bd:#E6D5C1; --sand-ink:#5B4630;
+    --terms:#5A4BD1; --terms-bg:#ECEAFB;
+    --ok:#2F8A5B; --ok-bg:#E3F3EA; --bad:#B83A31; --bad-bg:#FBE6E3;
+    --focus:#3767A8;
+    --blue:#3767A8; --amber:#B87A12; --purple:#5A4BD1; --green:#2F8A5B; --teal:#0E7C86; --sand:#8A6A3F;
+    --sans:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --head:"Oxanium","Onest",system-ui,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--body)}
+  body{font:16px/1.65 var(--sans)}
+  main{max-width:760px;margin:0 auto;padding:48px 16px 80px}
+  h1{font-size:clamp(24px,3.4vw,30px);font-weight:700;letter-spacing:-0.03em;color:var(--ink);margin:0 0 8px;text-wrap:balance;line-height:1.2}
+  .promise{color:var(--muted);font-size:17px;margin:0 0 20px}
+  h2{font-size:20px;font-weight:600;letter-spacing:-0.03em;color:var(--ink);margin:6px 0 10px;text-wrap:balance;line-height:1.3}
+  h3.sub{font-size:16px;font-weight:600;color:var(--ink);margin:22px 0 8px}
+  section{border-top:1px solid var(--line);padding:32px 0 8px}
+  .sh{display:flex;align-items:center;gap:10px;font:600 12px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--c)}
+  .sh .ic{width:26px;height:26px;border-radius:4px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent)}
+  .sh .ic svg{width:16px;height:16px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  p{margin:0 0 14px}
+  code{font-family:var(--mono);font-size:.9em;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink)}
+  pre{background:#0F161E;color:#D9DFE5;border-radius:4px;padding:14px 16px;overflow-x:auto;font:13.5px/1.6 var(--mono);margin:0 0 16px}
+  pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+  pre .c{color:#7F8EA0} pre .e{color:#F2A49C} pre .k{color:#9CC3F5} pre .o{color:#A9DDBF}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  figure{margin:8px 0 20px;border:1px solid var(--line);border-radius:4px;padding:14px;background:var(--bg)}
+  figure svg{display:block;width:100%;height:auto}
+  svg text{font-family:var(--sans)}
+  svg .m{font-family:var(--mono)}
+  .key{background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:16px 18px;margin:6px 0 20px}
+  .key h3{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--sand-ink)}
+  .key p{margin:0;color:var(--sand-ink)}
+  ul.fix{padding-left:20px;margin:0 0 16px} ul.fix li{margin-bottom:8px}
+  table{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:15px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  th{font-weight:500;color:var(--muted);font-size:13px}
+  td.r{text-align:right}
+  .tw{overflow-x:auto}
+  dl.terms{margin:0}
+  dl.terms dt{color:var(--terms);font-weight:600;font-family:var(--mono);font-size:14.5px;margin-top:14px}
+  dl.terms dd{margin:2px 0 0}
+  dl.terms .avoid{color:var(--faint);font-size:14px}
+  .q{border:1px solid var(--line);border-radius:4px;padding:16px;margin:0 0 14px}
+  .q > p{font-weight:500;color:var(--ink)}
+  .q button{display:block;width:100%;text-align:left;font:inherit;color:var(--body);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:10px 12px;margin:0 0 8px;cursor:pointer}
+  .q button:hover{background:var(--subtle)}
+  .q button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  .q button.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+  .q button.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+  .q .why{display:none;margin:6px 0 0;color:var(--muted);font-size:15px}
+  .q.done .why{display:block}
+  ol.src{padding-left:20px} ol.src li{margin-bottom:10px}
+  .next{display:inline-block;font-size:12px;font-weight:500;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:0 6px;margin-left:6px}
+  a{color:var(--blue)}
+  .back{display:inline-block;font-size:13.5px;color:var(--muted);text-decoration:none;margin:0 0 18px}
+  .back:hover{color:var(--blue)}
+  .pre{background:#F5F7F9;border:1px solid #E3E8ED;border-radius:4px;padding:12px 14px;margin:0 0 24px;font-size:14.5px}
+  .pre .lbl{display:block;font:600 11px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px}
+  .pre ul{list-style:none;margin:0;padding:0}
+  .pre li{margin:0 0 4px} .pre li:last-child{margin:0}
+  .pre li span{color:var(--muted)}
+  .nextlesson{display:block;border:1px solid var(--line2);border-radius:4px;padding:14px 16px;text-decoration:none;color:var(--ink);margin:8px 0 0}
+  .nextlesson:hover{background:var(--subtle)}
+  .nextlesson .lbl{display:block;font:600 11px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 6px}
+  .nextlesson strong{font-weight:600}
+  @media print{
+    .q .why{display:block}
+    main{padding-top:0}
+    section{break-inside:avoid-page}
+  }
+</style>
+<link rel="stylesheet" href="../../assets/neo-pastel.css">
+</head>
+<body>
+<main>
+<a class="back" href="../../index.html">← Índice da série</a>
+
+<h1>Merge sort e Quick sort: ordenar dividindo o problema ao meio</h1>
+<p class="promise">Por que ordenar um milhão de pedidos levaria horas com insertion sort e leva segundos quando você divide a lista, ordena as partes e junta.</p>
+
+<div class="pre">
+  <span class="lbl">Pré-requisitos</span>
+  <ul>
+    <li><a href="../01-array/lesson.html">01 · Array</a> <span>— troca de posições (swap) e fatias <code>a[:meio]</code></span></li>
+    <li><a href="../14-recursion/lesson.html">14 · Recursão</a> <span>— caso base e chamada a si mesma em entradas menores</span></li>
+    <li><a href="../08-two-pointers/lesson.html">08 · Two pointers</a> <span>— dois índices andando juntos, base do merge e da partição</span></li>
+  </ul>
+</div>
+
+<!-- MAP -->
+<figure aria-label="Mapa: um milhão de pedidos ordenados por insertion sort ou por dividir e conquistar">
+<svg viewBox="0 0 720 210" role="img">
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#CBD3DB"/></marker>
+  </defs>
+  <rect x="10" y="80" width="130" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="75" y="102" text-anchor="middle" font-size="14" fill="#1B2632">1 milhão de</text>
+  <text x="75" y="120" text-anchor="middle" font-size="14" fill="#1B2632">pedidos</text>
+  <line x1="140" y1="105" x2="177" y2="105" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+  <rect x="180" y="80" width="120" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="240" y="110" text-anchor="middle" font-size="14" fill="#1B2632">Ordenar</text>
+  <!-- slow path -->
+  <path d="M300 95 L320 95 L320 45 L347 45" fill="none" stroke="#CBD3DB" stroke-width="1.5" marker-end="url(#ag)"/>
+  <rect x="350" y="20" width="170" height="50" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+  <text x="435" y="50" text-anchor="middle" font-size="14" fill="#677A8E">insertion sort · n²</text>
+  <line x1="520" y1="45" x2="557" y2="45" stroke="#CBD3DB" stroke-width="1.5" marker-end="url(#ag)"/>
+  <rect x="560" y="20" width="150" height="50" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+  <text x="635" y="50" text-anchor="middle" font-size="14" fill="#677A8E" class="m">~4,5 h</text>
+  <!-- fast path -->
+  <path d="M300 115 L320 115 L320 165 L347 165" fill="none" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+  <rect x="350" y="140" width="170" height="50" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/>
+  <text x="435" y="161" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600">dividir e conquistar</text>
+  <text x="435" y="180" text-anchor="middle" font-size="12" fill="#5B4630" class="m">merge · quick</text>
+  <line x1="520" y1="165" x2="557" y2="165" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+  <rect x="560" y="140" width="150" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="635" y="170" text-anchor="middle" font-size="14" fill="#1B2632" class="m">~4 s</text>
+</svg>
+</figure>
+
+<!-- 1 SCENARIO -->
+<section>
+  <div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></span>Cenário</div>
+  <h2>Uma loja quer os pedidos do dia do mais barato ao mais caro</h2>
+  <p>Uma loja online fecha o dia com <span class="num">1 000 000</span> pedidos. Cada um tem um valor em centavos, entre 1 e 1 000 000. O relatório precisa deles em ordem crescente.</p>
+  <p>O jeito mais intuitivo é o de quem arruma cartas na mão: pega um valor por vez e o encaixa no lugar certo entre os que já estão arrumados. Isso é o <strong>insertion sort</strong>:</p>
+<pre><code><span class="k">def</span> insertion_sort(a):
+    a = a[:]
+    <span class="k">for</span> i <span class="k">in</span> range(1, len(a)):
+        x = a[i]
+        j = i - 1
+        <span class="k">while</span> j >= 0 <span class="k">and</span> a[j] > x:   <span class="c"># empurra os maiores uma casa à direita</span>
+            a[j + 1] = a[j]
+            j -= 1
+        a[j + 1] = x                    <span class="c"># encaixa x no buraco</span>
+    <span class="k">return</span> a</code></pre>
+  <p>Para 10 valores, funciona na hora. O problema aparece quando a lista cresce.</p>
+</section>
+
+<!-- 2 WHAT BREAKS -->
+<section>
+  <div class="sh" style="--c:var(--bad)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>O que quebra</div>
+  <h2>Dobrar a lista quadruplica o tempo</h2>
+  <p>Medindo o <code>insertion_sort</code> acima com valores aleatórios (CPython 3.11.9, Windows):</p>
+  <div class="tw"><table>
+    <tr><th>Pedidos</th><th class="r">Tempo medido</th><th class="r">vs. linha anterior</th></tr>
+    <tr><td class="num">5 000</td><td class="r num">0,41 s</td><td class="r num">—</td></tr>
+    <tr><td class="num">10 000</td><td class="r num">1,62 s</td><td class="r num">× 4,0</td></tr>
+    <tr><td class="num">20 000</td><td class="r num">6,58 s</td><td class="r num">× 4,1</td></tr>
+    <tr><td class="num">1 000 000</td><td class="r num">~16 000 s ≈ 4,5 h</td><td class="r num">estimado: 6,58 × 50²</td></tr>
+  </table></div>
+  <p>Cada vez que a entrada dobra, o tempo multiplica por quatro. Um milhão de pedidos é 50 vezes 20 000, então o tempo vai a <span class="num">50² = 2 500</span> vezes os 6,58 s. O relatório do dia ficaria pronto de madrugada. (O valor de um milhão é extrapolado, não rodei 4 horas.)</p>
+</section>
+
+<!-- 3 WHY -->
+<section>
+  <div class="sh" style="--c:var(--amber)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</div>
+  <h2>Cada valor novo é comparado com quase todos os anteriores</h2>
+  <p>Num valor aleatório, o <code>while</code> anda em média metade da parte já arrumada antes de achar o buraco. O 10º valor compara ~5 vezes, o 1 000º ~500 vezes, o 1 000 000º ~500 000 vezes. Somando tudo, o livro <em>Algorithms</em> (Sedgewick &amp; Wayne) dá: insertion sort usa <span class="num">~n²/4</span> comparações e <span class="num">~n²/4</span> trocas em média, e <span class="num">~n²/2</span> no pior caso.</p>
+  <p>Para <span class="num">n = 1 000 000</span>, são cerca de <span class="num">250 bilhões</span> de comparações. O defeito não está no código, está na estratégia: um único valor nunca "aproveita" o trabalho feito para os outros. Cada comparação elimina só uma posição.</p>
+  <p>E se em vez de ordenar um milhão de uma vez a gente ordenasse duas metades de 500 000 e depois juntasse? Juntar duas listas já ordenadas é barato: basta olhar a cabeça de cada uma (dois ponteiros) e tirar a menor. São no máximo <span class="num">n</span> comparações. E cada metade pode ser dividida de novo, e de novo, até sobrar listas de 1 elemento, que já estão ordenadas.</p>
+</section>
+
+<!-- 4 NAME -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg></span>O nome</div>
+  <h2>Isso é <em>dividir e conquistar</em>: merge sort e quick sort</h2>
+  <div class="key">
+    <h3>Ideia central</h3>
+    <p>Dividir e conquistar quebra o problema em partes menores do mesmo tipo, resolve cada parte por recursão e combina os resultados. O <strong>merge sort</strong> divide no meio sem pensar e faz o trabalho na hora de <em>juntar</em> (merge). O <strong>quick sort</strong> faz o trabalho na hora de <em>dividir</em> (partição em volta de um pivô) e não precisa juntar nada.</p>
+  </div>
+  <p>Nas palavras do livro: o merge sort "divide o array em duas metades, ordena as duas metades (recursivamente) e junta os resultados". O quick sort "particiona o array em duas partes e ordena as partes de forma independente".</p>
+</section>
+
+<!-- 5 HOW IT SOLVES -->
+<section>
+  <div class="sh" style="--c:var(--green)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>Como resolve</div>
+  <h2>Merge sort: divide até 1, junta de volta em ordem</h2>
+  <p>Vamos rodar na mão com 7 pedidos: <code>[38, 27, 43, 3, 9, 82, 10]</code>. Para baixo (azul) a lista é cortada ao meio. Para cima (areia) as partes ordenadas são juntadas.</p>
+<figure aria-label="Árvore do merge sort em 38 27 43 3 9 82 10">
+<svg viewBox="0 0 720 386" role="img">
+  <defs>
+    <marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ms" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <text x="10" y="100" font-size="12" fill="#3767A8">dividir ↓</text>
+  <text x="10" y="285" font-size="12" fill="#8A6A3F">combinar ↑</text>
+  <g fill="none" stroke="#3767A8" stroke-width="1.3">
+    <line x1="360" y1="40" x2="202" y2="64" marker-end="url(#mb)"/>
+    <line x1="360" y1="40" x2="518" y2="64" marker-end="url(#mb)"/>
+    <line x1="200" y1="96" x2="112" y2="120" marker-end="url(#mb)"/>
+    <line x1="200" y1="96" x2="268" y2="120" marker-end="url(#mb)"/>
+    <line x1="520" y1="96" x2="442" y2="120" marker-end="url(#mb)"/>
+    <line x1="520" y1="96" x2="598" y2="120" marker-end="url(#mb)"/>
+    <line x1="260" y1="152" x2="242" y2="176" marker-end="url(#mb)"/>
+    <line x1="280" y1="152" x2="298" y2="176" marker-end="url(#mb)"/>
+    <line x1="430" y1="152" x2="412" y2="176" marker-end="url(#mb)"/>
+    <line x1="450" y1="152" x2="468" y2="176" marker-end="url(#mb)"/>
+    <line x1="590" y1="152" x2="572" y2="176" marker-end="url(#mb)"/>
+    <line x1="610" y1="152" x2="628" y2="176" marker-end="url(#mb)"/>
+  </g>
+  <g fill="none" stroke="#C9A96E" stroke-width="1.3">
+    <line x1="240" y1="208" x2="262" y2="232" marker-end="url(#ms)"/>
+    <line x1="300" y1="208" x2="278" y2="232" marker-end="url(#ms)"/>
+    <line x1="410" y1="208" x2="432" y2="232" marker-end="url(#ms)"/>
+    <line x1="470" y1="208" x2="448" y2="232" marker-end="url(#ms)"/>
+    <line x1="570" y1="208" x2="592" y2="232" marker-end="url(#ms)"/>
+    <line x1="630" y1="208" x2="608" y2="232" marker-end="url(#ms)"/>
+    <line x1="110" y1="152" x2="178" y2="288" marker-end="url(#ms)"/>
+    <line x1="270" y1="264" x2="215" y2="288" marker-end="url(#ms)"/>
+    <line x1="440" y1="264" x2="505" y2="288" marker-end="url(#ms)"/>
+    <line x1="600" y1="264" x2="535" y2="288" marker-end="url(#ms)"/>
+    <line x1="200" y1="320" x2="350" y2="344" marker-end="url(#ms)"/>
+    <line x1="520" y1="320" x2="370" y2="344" marker-end="url(#ms)"/>
+  </g>
+  <g font-size="13" class="m" text-anchor="middle">
+    <rect x="252" y="10" width="216" height="30" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="360" y="30" fill="#1B2632">38 27 43 3 9 82 10</text>
+    <rect x="149" y="66" width="102" height="30" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="200" y="86" fill="#1B2632">38 27 43</text>
+    <rect x="458" y="66" width="124" height="30" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="520" y="86" fill="#1B2632">3 9 82 10</text>
+    <rect x="88" y="122" width="44" height="30" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="110" y="142" fill="#1B2632">38</text>
+    <rect x="236" y="122" width="68" height="30" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="270" y="142" fill="#1B2632">27 43</text>
+    <rect x="406" y="122" width="68" height="30" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="440" y="142" fill="#1B2632">3 9</text>
+    <rect x="566" y="122" width="68" height="30" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="600" y="142" fill="#1B2632">82 10</text>
+    <rect x="218" y="178" width="44" height="30" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="240" y="198" fill="#1B2632">27</text>
+    <rect x="278" y="178" width="44" height="30" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="300" y="198" fill="#1B2632">43</text>
+    <rect x="388" y="178" width="44" height="30" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="410" y="198" fill="#1B2632">3</text>
+    <rect x="448" y="178" width="44" height="30" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="470" y="198" fill="#1B2632">9</text>
+    <rect x="548" y="178" width="44" height="30" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="570" y="198" fill="#1B2632">82</text>
+    <rect x="608" y="178" width="44" height="30" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="630" y="198" fill="#1B2632">10</text>
+    <rect x="236" y="234" width="68" height="30" rx="4" fill="#FCFAF7" stroke="#C9A96E"/><text x="270" y="254" fill="#5B4630">27 43</text>
+    <rect x="406" y="234" width="68" height="30" rx="4" fill="#FCFAF7" stroke="#C9A96E"/><text x="440" y="254" fill="#5B4630">3 9</text>
+    <rect x="566" y="234" width="68" height="30" rx="4" fill="#FCFAF7" stroke="#C9A96E"/><text x="600" y="254" fill="#5B4630">10 82</text>
+    <rect x="149" y="290" width="102" height="30" rx="4" fill="#FCFAF7" stroke="#C9A96E"/><text x="200" y="310" fill="#5B4630">27 38 43</text>
+    <rect x="458" y="290" width="124" height="30" rx="4" fill="#FCFAF7" stroke="#C9A96E"/><text x="520" y="310" fill="#5B4630">3 9 10 82</text>
+    <rect x="252" y="346" width="216" height="30" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><text x="360" y="366" fill="#5B4630" font-weight="500">3 9 10 27 38 43 82</text>
+  </g>
+</svg>
+</figure>
+  <p>O passo que faz o trabalho é o último merge. Os dois ponteiros começam na cabeça de cada metade:</p>
+  <div class="tw"><table>
+    <tr><th>esq <span class="num">[27 38 43]</span></th><th>dir <span class="num">[3 9 10 82]</span></th><th>compara</th><th>sai</th></tr>
+    <tr><td class="num">27</td><td class="num">3</td><td class="num">27 ≤ 3? não</td><td class="num">3</td></tr>
+    <tr><td class="num">27</td><td class="num">9</td><td class="num">27 ≤ 9? não</td><td class="num">9</td></tr>
+    <tr><td class="num">27</td><td class="num">10</td><td class="num">27 ≤ 10? não</td><td class="num">10</td></tr>
+    <tr><td class="num">27</td><td class="num">82</td><td class="num">27 ≤ 82? sim</td><td class="num">27</td></tr>
+    <tr><td class="num">38</td><td class="num">82</td><td class="num">38 ≤ 82? sim</td><td class="num">38</td></tr>
+    <tr><td class="num">43</td><td class="num">82</td><td class="num">43 ≤ 82? sim</td><td class="num">43</td></tr>
+    <tr><td class="num">—</td><td class="num">82</td><td>esq acabou: copia o resto</td><td class="num">82</td></tr>
+  </table></div>
+  <p>6 comparações para juntar 7 valores. A ordenação inteira dos 7 usou 13 comparações (contadas no código).</p>
+
+  <h3 class="sub">Por que fica rápido</h3>
+  <ul class="fix">
+    <li><strong>Tira a comparação desperdiçada.</strong> Em cada nível da árvore, os merges juntos olham cada valor uma vez: no máximo <span class="num">n</span> comparações por nível.</li>
+    <li><strong>Tira a profundidade.</strong> Cortando ao meio, só há <span class="num">log₂ n</span> níveis. Para um milhão, cerca de 20. Total: ~<span class="num">n log₂ n</span> ≈ 20 milhões de comparações, contra 250 bilhões. O livro prova que o merge sort usa entre <span class="num">½ n lg n</span> e <span class="num">n lg n</span> comparações, e que nenhum algoritmo baseado em comparações garante menos que <span class="num">~n lg n</span>.</li>
+    <li><strong>Custo que fica:</strong> o merge escreve numa lista nova. O livro chama isso de principal desvantagem: espaço extra proporcional a <span class="num">n</span>.</li>
+  </ul>
+
+  <h2>Quick sort: escolhe um pivô, separa menores e maiores</h2>
+  <p>O quick sort escolhe um valor, o <strong>pivô</strong> (aqui, o último do trecho), e reorganiza o trecho para que todos os menores fiquem à esquerda e os maiores à direita. O pivô cai na sua posição final e nunca mais se move. Depois, o mesmo vale para cada lado. A partição usa dois ponteiros: <code>j</code> varre o trecho e <code>i</code> marca a fronteira dos "menores", com swap quando <code>a[j] &lt; pivô</code>.</p>
+<figure aria-label="Passos de partição do quick sort em 38 27 43 3 9 82 10">
+<svg viewBox="0 0 720 270" role="img">
+  <g font-size="12" fill="#4A5D72">
+    <text x="10" y="35">entrada</text>
+    <text x="10" y="85" class="m">pivô 10 · [0..6]</text>
+    <text x="10" y="135" class="m">pivô 9 · [0..1]</text>
+    <text x="10" y="185" class="m">pivô 43 · [3..6]</text>
+    <text x="10" y="235" class="m">pivô 27 · [3..4]</text>
+  </g>
+  <g font-size="13" class="m" text-anchor="middle">
+    <!-- row 0 -->
+    <rect x="190" y="14" width="70" height="32" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="225" y="35" fill="#1B2632">38</text>
+    <rect x="260" y="14" width="70" height="32" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="295" y="35" fill="#1B2632">27</text>
+    <rect x="330" y="14" width="70" height="32" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="365" y="35" fill="#1B2632">43</text>
+    <rect x="400" y="14" width="70" height="32" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="435" y="35" fill="#1B2632">3</text>
+    <rect x="470" y="14" width="70" height="32" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="505" y="35" fill="#1B2632">9</text>
+    <rect x="540" y="14" width="70" height="32" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="575" y="35" fill="#1B2632">82</text>
+    <rect x="610" y="14" width="70" height="32" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="645" y="35" fill="#1B2632">10</text>
+    <!-- row 1: [3 9 10 38 27 82 43], range 0..6, pivot pos 2 -->
+    <rect x="190" y="64" width="70" height="32" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="225" y="85" fill="#1B2632">3</text>
+    <rect x="260" y="64" width="70" height="32" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="295" y="85" fill="#1B2632">9</text>
+    <rect x="330" y="64" width="70" height="32" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><text x="365" y="85" fill="#5B4630" font-weight="500">10</text>
+    <rect x="400" y="64" width="70" height="32" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="435" y="85" fill="#1B2632">38</text>
+    <rect x="470" y="64" width="70" height="32" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="505" y="85" fill="#1B2632">27</text>
+    <rect x="540" y="64" width="70" height="32" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="575" y="85" fill="#1B2632">82</text>
+    <rect x="610" y="64" width="70" height="32" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="645" y="85" fill="#1B2632">43</text>
+    <rect x="187" y="61" width="496" height="38" rx="4" fill="none" stroke="#3767A8" stroke-width="1.5"/>
+    <!-- row 2: range 0..1 pivot pos 1 -->
+    <rect x="190" y="114" width="70" height="32" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="225" y="135" fill="#1B2632">3</text>
+    <rect x="260" y="114" width="70" height="32" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><text x="295" y="135" fill="#5B4630" font-weight="500">9</text>
+    <rect x="330" y="114" width="70" height="32" rx="4" fill="#F5F7F9" stroke="#E3E8ED"/><text x="365" y="135" fill="#677A8E">10</text>
+    <rect x="400" y="114" width="70" height="32" rx="4" fill="#FFFFFF" stroke="#E3E8ED"/><text x="435" y="135" fill="#677A8E">38</text>
+    <rect x="470" y="114" width="70" height="32" rx="4" fill="#FFFFFF" stroke="#E3E8ED"/><text x="505" y="135" fill="#677A8E">27</text>
+    <rect x="540" y="114" width="70" height="32" rx="4" fill="#FFFFFF" stroke="#E3E8ED"/><text x="575" y="135" fill="#677A8E">82</text>
+    <rect x="610" y="114" width="70" height="32" rx="4" fill="#FFFFFF" stroke="#E3E8ED"/><text x="645" y="135" fill="#677A8E">43</text>
+    <rect x="187" y="111" width="146" height="38" rx="4" fill="none" stroke="#3767A8" stroke-width="1.5"/>
+    <!-- row 3: [3 9 10 38 27 43 82] range 3..6 pivot pos 5 -->
+    <rect x="190" y="164" width="70" height="32" rx="4" fill="#F5F7F9" stroke="#E3E8ED"/><text x="225" y="185" fill="#677A8E">3</text>
+    <rect x="260" y="164" width="70" height="32" rx="4" fill="#F5F7F9" stroke="#E3E8ED"/><text x="295" y="185" fill="#677A8E">9</text>
+    <rect x="330" y="164" width="70" height="32" rx="4" fill="#F5F7F9" stroke="#E3E8ED"/><text x="365" y="185" fill="#677A8E">10</text>
+    <rect x="400" y="164" width="70" height="32" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="435" y="185" fill="#1B2632">38</text>
+    <rect x="470" y="164" width="70" height="32" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="505" y="185" fill="#1B2632">27</text>
+    <rect x="540" y="164" width="70" height="32" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><text x="575" y="185" fill="#5B4630" font-weight="500">43</text>
+    <rect x="610" y="164" width="70" height="32" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="645" y="185" fill="#1B2632">82</text>
+    <rect x="397" y="161" width="286" height="38" rx="4" fill="none" stroke="#3767A8" stroke-width="1.5"/>
+    <!-- row 4: [3 9 10 27 38 43 82] range 3..4 pivot pos 3 -->
+    <rect x="190" y="214" width="70" height="32" rx="4" fill="#F5F7F9" stroke="#E3E8ED"/><text x="225" y="235" fill="#677A8E">3</text>
+    <rect x="260" y="214" width="70" height="32" rx="4" fill="#F5F7F9" stroke="#E3E8ED"/><text x="295" y="235" fill="#677A8E">9</text>
+    <rect x="330" y="214" width="70" height="32" rx="4" fill="#F5F7F9" stroke="#E3E8ED"/><text x="365" y="235" fill="#677A8E">10</text>
+    <rect x="400" y="214" width="70" height="32" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><text x="435" y="235" fill="#5B4630" font-weight="500">27</text>
+    <rect x="470" y="214" width="70" height="32" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="505" y="235" fill="#1B2632">38</text>
+    <rect x="540" y="214" width="70" height="32" rx="4" fill="#F5F7F9" stroke="#E3E8ED"/><text x="575" y="235" fill="#677A8E">43</text>
+    <rect x="610" y="214" width="70" height="32" rx="4" fill="#F5F7F9" stroke="#E3E8ED"/><text x="645" y="235" fill="#677A8E">82</text>
+    <rect x="397" y="211" width="146" height="38" rx="4" fill="none" stroke="#3767A8" stroke-width="1.5"/>
+  </g>
+  <text x="190" y="264" font-size="12" fill="#677A8E">contorno azul = trecho sendo particionado · areia = pivô na posição final</text>
+</svg>
+</figure>
+  <p>Depois de 4 partições a lista é <code>[3, 9, 10, 27, 38, 43, 82]</code>. Repare que nada foi "juntado": a lista foi arrumada no próprio lugar, só com swaps.</p>
+  <ul class="fix">
+    <li><strong>Tira o espaço extra do merge.</strong> O livro descreve o quick sort como <em>in-place</em>: usa só uma pequena pilha auxiliar (a da recursão).</li>
+    <li><strong>Custo médio:</strong> ~<span class="num">2 n ln n</span> comparações (≈ 1,39 n lg n). Na medição abaixo, foi mais rápido que o merge sort.</li>
+    <li><strong>Custo que fica: o pior caso.</strong> Se o pivô é sempre o maior (lista já ordenada e pivô = último), cada partição só tira um elemento: <span class="num">~n²/2</span> comparações. Medido com o código acima, sem embaralhar, em <span class="num">n = 2 000</span>: <span class="num">22 720</span> comparações numa entrada aleatória contra <span class="num">1 999 000</span> numa já ordenada. Por isso o livro embaralha a entrada antes de ordenar.</li>
+  </ul>
+
+  <h3 class="sub">O código final</h3>
+<pre><code><span class="k">import</span> random
+
+<span class="k">def</span> merge_sort(a):
+    <span class="k">if</span> len(a) <= 1:                 <span class="c"># caso base</span>
+        <span class="k">return</span> a
+    meio = len(a) // 2
+    esq = merge_sort(a[:meio])      <span class="c"># dividir + resolver</span>
+    dir = merge_sort(a[meio:])
+    <span class="k">return</span> merge(esq, dir)          <span class="c"># combinar</span>
+
+<span class="k">def</span> merge(esq, dir):
+    res, i, j = [], 0, 0
+    <span class="k">while</span> i < len(esq) <span class="k">and</span> j < len(dir):   <span class="c"># dois ponteiros</span>
+        <span class="k">if</span> esq[i] <= dir[j]:               <span class="c"># <= mantém a ordem dos empates</span>
+            res.append(esq[i]); i += 1
+        <span class="k">else</span>:
+            res.append(dir[j]); j += 1
+    res.extend(esq[i:])
+    res.extend(dir[j:])
+    <span class="k">return</span> res
+
+<span class="k">def</span> quick_sort(a):
+    random.shuffle(a)               <span class="c"># evita o pior caso em entrada já ordenada</span>
+    _quick(a, 0, len(a) - 1)
+
+<span class="k">def</span> _quick(a, lo, hi):
+    <span class="k">if</span> lo >= hi:
+        <span class="k">return</span>
+    p = partition(a, lo, hi)
+    _quick(a, lo, p - 1)
+    _quick(a, p + 1, hi)
+
+<span class="k">def</span> partition(a, lo, hi):
+    pivo = a[hi]
+    i = lo                          <span class="c"># fronteira dos "menores que o pivô"</span>
+    <span class="k">for</span> j <span class="k">in</span> range(lo, hi):
+        <span class="k">if</span> a[j] < pivo:
+            a[i], a[j] = a[j], a[i]
+            i += 1
+    a[i], a[hi] = a[hi], a[i]       <span class="c"># pivô vai para a posição final</span>
+    <span class="k">return</span> i
+
+print(merge_sort([38, 27, 43, 3, 9, 82, 10]))
+<span class="c"># [3, 9, 10, 27, 38, 43, 82]</span></code></pre>
+  <p>Rodando os dois no milhão de pedidos aleatórios (mesma máquina):</p>
+  <div class="tw"><table>
+    <tr><th>Algoritmo</th><th class="r">1 000 000 pedidos</th></tr>
+    <tr><td>insertion sort</td><td class="r num">~4,5 h (estimado)</td></tr>
+    <tr><td><code>merge_sort</code> (Python puro)</td><td class="r num">4,32 s</td></tr>
+    <tr><td><code>quick_sort</code> (Python puro)</td><td class="r num">3,53 s</td></tr>
+    <tr><td><code>list.sort()</code> embutido</td><td class="r num">0,25 s</td></tr>
+  </table></div>
+
+  <h3 class="sub">Comparando os dois</h3>
+  <div class="tw"><table>
+    <tr><th></th><th>Merge sort</th><th>Quick sort</th></tr>
+    <tr><td>Onde está o trabalho</td><td>no merge (juntar)</td><td>na partição (dividir)</td></tr>
+    <tr><td>Comparações</td><td class="num">½ n lg n a n lg n, sempre</td><td class="num">~2 n ln n em média; ~n²/2 no pior caso</td></tr>
+    <tr><td>Espaço extra</td><td class="num">proporcional a n</td><td>pilha da recursão (in-place)</td></tr>
+    <tr><td>Estável?</td><td>sim</td><td>não</td></tr>
+  </table></div>
+  <p><strong>Estável</strong> quer dizer que empates mantêm a ordem original. Com pedidos <code>[(30,"Ana"), (30,"Caio"), (10,"Bia"), (20,"Duda")]</code> ordenados só pelo valor, o quick sort acima devolveu <code>(30,'Caio')</code> antes de <code>(30,'Ana')</code>. O <code>sorted()</code> devolveu Ana antes de Caio, como na entrada.</p>
+
+  <h3 class="sub">Na prática: use <code>sorted()</code> e <code>list.sort()</code></h3>
+  <p>O sort embutido do Python é o <strong>Timsort</strong>, criado por Tim Peters em 2002: um híbrido estável de merge sort e insertion sort, com pior caso <span class="num">O(n log n)</span>. Ele procura trechos já ordenados (<em>runs</em>) e os junta, por isso aproveita ordem existente: no mesmo milhão, já ordenado, levou <span class="num">0,068 s</span> contra <span class="num">0,25 s</span> no aleatório. A documentação garante que o sort é estável e que a função <code>key</code> é chamada exatamente uma vez por item:</p>
+<pre><code>pedidos.sort(key=<span class="k">lambda</span> p: p.valor)          <span class="c"># no lugar</span>
+por_valor = sorted(pedidos, key=<span class="k">lambda</span> p: p.valor)   <span class="c"># lista nova</span></code></pre>
+  <p>Escrever merge sort e quick sort serve para entender dividir e conquistar, que reaparece em busca binária, em árvores e em muito problema de entrevista. Para ordenar de verdade, use o embutido.</p>
+
+  <h3 class="sub">Quando usar</h3>
+  <ul class="fix">
+    <li><strong><code>sorted()</code> / <code>.sort()</code></strong>: quase sempre, em código Python real.</li>
+    <li><strong>Ideia do merge sort</strong>: quando precisa de estabilidade e tempo garantido, ou quando junta listas já ordenadas (ex.: arquivos grandes ordenados em pedaços).</li>
+    <li><strong>Ideia do quick sort / partição</strong>: quando quer ordenar no lugar sem memória extra, ou só separar "menores que X" de "maiores que X".</li>
+    <li><strong>Insertion sort</strong>: listas pequenas ou quase ordenadas. Para os dois algoritmos, o livro recomenda trocar para insertion sort em subarrays pequenos.</li>
+  </ul>
+</section>
+
+<!-- TERMS -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</div>
+  <dl class="terms">
+    <dt>dividir e conquistar</dt><dd>Estratégia que quebra o problema em partes menores do mesmo tipo, resolve cada uma recursivamente e combina as respostas. <span class="avoid">Evite: “recursão”, que é só a ferramenta.</span></dd>
+    <dt>insertion sort</dt><dd>Ordenação que insere cada item no lugar certo entre os já ordenados, empurrando os maiores para a direita. ~n²/4 comparações em média.</dd>
+    <dt>merge sort</dt><dd>Ordenação que divide a lista ao meio, ordena cada metade recursivamente e junta as duas com um merge.</dd>
+    <dt>merge</dt><dd>Junção de duas listas ordenadas numa só, tirando sempre a menor cabeça. <span class="avoid">Evite: “concatenar”, que só cola uma lista após a outra.</span></dd>
+    <dt>quick sort</dt><dd>Ordenação que particiona o trecho em volta de um pivô e ordena os dois lados recursivamente, no próprio lugar.</dd>
+    <dt>pivô</dt><dd>O item escolhido para a partição. Ao fim dela, ele está na sua posição final.</dd>
+    <dt>partição</dt><dd>Reorganização de um trecho para que os menores que o pivô fiquem antes dele e os demais depois. <span class="avoid">Evite: “divisão ao meio”, que é a do merge sort.</span></dd>
+    <dt>estável</dt><dd>Propriedade de um sort que mantém a ordem original entre itens com a mesma chave.</dd>
+    <dt>in-place</dt><dd>Algoritmo que reorganiza a própria lista usando só memória extra pequena, sem criar uma cópia do tamanho da entrada.</dd>
+    <dt>Timsort</dt><dd>O sort embutido do Python: híbrido estável de merge sort e insertion sort que aproveita trechos já ordenados (runs).</dd>
+    <dt>n log n</dt><dd>Ordem de crescimento de um custo que vale n vezes o logaritmo de n. É o mínimo que um sort baseado em comparações pode garantir.</dd>
+  </dl>
+</section>
+
+<!-- CHECK -->
+<section>
+  <div class="sh" style="--c:var(--teal)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg></span>Verifique</div>
+
+  <div class="q">
+    <p>1. Um insertion sort levou 2 s para ordenar 40 000 itens aleatórios. Mais ou menos quanto leva para 80 000?</p>
+    <button data-ok="0">4 s</button>
+    <button data-ok="1">8 s</button>
+    <button data-ok="0">2,1 s</button>
+    <p class="why">O custo cresce com n². Dobrar n multiplica o tempo por 2² = 4, como na tabela medida (1,62 s → 6,58 s).</p>
+  </div>
+
+  <div class="q">
+    <p>2. Qual é o resultado de <code>merge([2, 7, 9], [1, 7, 8])</code>, e de qual lista vem o primeiro <code>7</code>?</p>
+    <button data-ok="1"><code>[1, 2, 7, 7, 8, 9]</code>, o primeiro 7 vem da esquerda</button>
+    <button data-ok="0"><code>[1, 2, 7, 7, 8, 9]</code>, o primeiro 7 vem da direita</button>
+    <button data-ok="0"><code>[2, 7, 9, 1, 7, 8]</code></button>
+    <p class="why">No empate, <code>esq[i] &lt;= dir[j]</code> é verdadeiro, então sai o da esquerda primeiro. É esse <code>&lt;=</code> que torna o merge sort estável.</p>
+  </div>
+
+  <div class="q">
+    <p>3. Você roda o <code>_quick</code> (sem o <code>shuffle</code>) numa lista de 10 000 itens que já chega ordenada. O que acontece?</p>
+    <button data-ok="0">É o melhor caso, termina em n comparações</button>
+    <button data-ok="1">Pior caso: o pivô (último) é sempre o maior, ~n²/2 comparações e recursão com profundidade ~n</button>
+    <button data-ok="0">Nada muda, o quick sort não depende da ordem</button>
+    <p class="why">Cada partição só separa o pivô do resto. Medido em n = 2 000: 1 999 000 comparações. E com profundidade ~10 000 o Python estoura o limite padrão de recursão (1 000): testado, deu <code>RecursionError</code>.</p>
+  </div>
+
+  <div class="q">
+    <p>4. Você ordena alunos por turma e quer que, dentro da mesma turma, a ordem alfabética (já aplicada antes) se mantenha. O que usar?</p>
+    <button data-ok="0">O quick sort desta aula</button>
+    <button data-ok="1"><code>sorted(alunos, key=lambda a: a.turma)</code></button>
+    <button data-ok="0">Qualquer um, todo sort mantém empates</button>
+    <p class="why">O sort embutido é garantidamente estável, então a ordem alfabética sobrevive dentro de cada turma. O quick sort não é estável.</p>
+  </div>
+</section>
+
+<!-- SOURCES -->
+<section>
+  <div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</div>
+  <ol class="src">
+    <li><a href="https://algs4.cs.princeton.edu/22mergesort/">2.2 Mergesort</a> e <a href="https://algs4.cs.princeton.edu/23quicksort/">2.3 Quicksort</a>, Sedgewick &amp; Wayne, <em>Algorithms</em>, 4ª ed. <span class="next">leia a seguir</span><br>Definições, ½ n lg n a n lg n comparações, espaço extra, limite inferior n lg n, ~2 n ln n em média, ~n²/2 no pior caso, embaralhamento, in-place, corte para insertion sort.</li>
+    <li><a href="https://algs4.cs.princeton.edu/21elementary/">2.1 Elementary Sorts</a> e <a href="https://algs4.cs.princeton.edu/25applications/">2.5 Sorting Applications</a>, mesmo livro.<br>Insertion sort: ~n²/4 comparações em média, ~n²/2 no pior caso. Quais sorts são estáveis.</li>
+    <li><a href="https://docs.python.org/3/howto/sorting.html">Sorting Techniques</a>, documentação oficial do Python, e <a href="https://en.wikipedia.org/wiki/Timsort">Timsort</a>, Wikipedia.<br>Estabilidade garantida, <code>key</code> chamada uma vez por item, Timsort aproveita ordem existente; híbrido de merge e insertion, Tim Peters, 2002. Os tempos e contagens desta aula foram medidos no CPython 3.11.9 (Windows, 64 bits).</li>
+  </ol>
+  <a class="nextlesson" href="../21-backtracking/lesson.html"><span class="lbl">Próxima aula</span><strong>21 · Backtracking</strong> — explorar escolhas, voltar e cortar caminhos sem saída</a>
+</section>
+
+</main>
+<script>
+document.querySelectorAll('.q').forEach(function(q){
+  q.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click',function(){
+      q.querySelectorAll('button').forEach(function(x){x.classList.remove('right','wrong')});
+      b.classList.add(b.dataset.ok==='1'?'right':'wrong');
+      if(b.dataset.ok!=='1'){var r=q.querySelector('button[data-ok="1"]');r.classList.add('right');}
+      q.classList.add('done');
+    });
+  });
+});
+</script>
+</body>
+</html>

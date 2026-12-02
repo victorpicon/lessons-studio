@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stack e Queue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light;
+    --bg:#FFFFFF; --subtle:#F5F7F9;
+    --ink:#1B2632; --body:#263444; --muted:#4A5D72; --faint:#677A8E;
+    --line:#E3E8ED; --line2:#CBD3DB;
+    --sand-bg:#FCFAF7; --sand-bd:#E6D5C1; --sand-ink:#5B4630;
+    --terms:#5A4BD1; --terms-bg:#ECEAFB;
+    --ok:#2F8A5B; --ok-bg:#E3F3EA; --bad:#B83A31; --bad-bg:#FBE6E3;
+    --focus:#3767A8;
+    --blue:#3767A8; --amber:#B87A12; --purple:#5A4BD1; --green:#2F8A5B; --teal:#0E7C86; --sand:#8A6A3F;
+    --sans:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --head:"Oxanium","Onest",system-ui,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--body)}
+  body{font:16px/1.65 var(--sans)}
+  main{max-width:760px;margin:0 auto;padding:48px 16px 80px}
+  h1{font-size:clamp(24px,3.4vw,30px);font-weight:700;letter-spacing:-0.03em;color:var(--ink);margin:0 0 8px;text-wrap:balance;line-height:1.2}
+  .promise{color:var(--muted);font-size:17px;margin:0 0 20px}
+  h2{font-size:20px;font-weight:600;letter-spacing:-0.03em;color:var(--ink);margin:6px 0 10px;text-wrap:balance;line-height:1.3}
+  h3.op{font-size:17px;font-weight:600;letter-spacing:-0.02em;color:var(--ink);margin:30px 0 8px;line-height:1.3}
+  section{border-top:1px solid var(--line);padding:32px 0 8px}
+  .sh{display:flex;align-items:center;gap:10px;font:600 12px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--c)}
+  .sh .ic{width:26px;height:26px;border-radius:4px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent)}
+  .sh .ic svg{width:16px;height:16px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  p{margin:0 0 14px}
+  code{font-family:var(--mono);font-size:.9em;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink)}
+  pre{background:#0F161E;color:#D9DFE5;border-radius:4px;padding:14px 16px;overflow-x:auto;font:13.5px/1.6 var(--mono);margin:0 0 16px}
+  pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+  pre .c{color:#7F8EA0} pre .e{color:#F2A49C} pre .k{color:#9CC3F5} pre .o{color:#A9DDBF}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  figure{margin:8px 0 20px;border:1px solid var(--line);border-radius:4px;padding:14px;background:var(--bg)}
+  figure svg{display:block;width:100%;height:auto}
+  svg text{font-family:var(--sans)}
+  svg .m{font-family:var(--mono)}
+  .key{background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:16px 18px;margin:6px 0 20px}
+  .key h3{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--sand-ink)}
+  .key p{margin:0;color:var(--sand-ink)}
+  ul.fix{padding-left:20px;margin:0 0 16px} ul.fix li{margin-bottom:8px}
+  table{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:15px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  th{font-weight:500;color:var(--muted);font-size:13px}
+  td.r{text-align:right}
+  dl.terms{margin:0}
+  dl.terms dt{color:var(--terms);font-weight:600;font-family:var(--mono);font-size:14.5px;margin-top:14px}
+  dl.terms dd{margin:2px 0 0}
+  dl.terms .avoid{color:var(--faint);font-size:14px}
+  .q{border:1px solid var(--line);border-radius:4px;padding:16px;margin:0 0 14px}
+  .q > p{font-weight:500;color:var(--ink)}
+  .q button{display:block;width:100%;text-align:left;font:inherit;color:var(--body);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:10px 12px;margin:0 0 8px;cursor:pointer}
+  .q button:hover{background:var(--subtle)}
+  .q button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  .q button.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+  .q button.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+  .q .why{display:none;margin:6px 0 0;color:var(--muted);font-size:15px}
+  .q.done .why{display:block}
+  ol.src{padding-left:20px} ol.src li{margin-bottom:10px}
+  .next{display:inline-block;font-size:12px;font-weight:500;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:0 6px;margin-left:6px}
+  a{color:var(--blue)}
+  .back{display:inline-block;font-size:14px;font-weight:500;text-decoration:none;margin:0 0 22px}
+  .back:hover{text-decoration:underline}
+  .prereq{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:10px 14px;margin:0 0 24px;font-size:15px}
+  .prereq .lb{font:600 12px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .cost{font-size:15px;color:var(--muted);margin:0 0 14px}
+  .cost b{font-weight:500;color:var(--ink);font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .nextl{display:block;border:1px solid var(--line2);border-radius:4px;padding:14px 16px;text-decoration:none;color:var(--ink);font-weight:500}
+  .nextl:hover{background:var(--subtle)}
+  .nextl span{display:block;font:600 12px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:8px}
+  @media print{
+    .q .why{display:block}
+    main{padding-top:0}
+    section{break-inside:avoid-page}
+  }
+</style>
+<link rel="stylesheet" href="../../assets/neo-pastel.css">
+</head>
+<body>
+<main>
+
+<a class="back" href="../../index.html">← Índice da série</a>
+
+<h1>Stack e Queue: quem sai primeiro</h1>
+<p class="promise">Duas regras de saída, “o último que entrou” e “o primeiro que chegou”, e por que a segunda pede <code>collections.deque</code> em vez de <code>list</code>.</p>
+
+<div class="prereq"><span class="lb">Pré-requisitos</span><a href="../01-array/lesson.html">01 · Array (list em Python)</a><a href="../02-linked-list/lesson.html">02 · Linked list</a></div>
+
+<!-- MAP -->
+<figure aria-label="Mapa: clientes entram numa queue e saem para a mesa na ordem de chegada; ações do app entram numa stack e o desfazer tira a última">
+<svg viewBox="0 0 720 200" role="img"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker></defs><rect x="10" y="30" width="130" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="75.0" y="57.0" text-anchor="middle" font-size="12.5" fill="#1B2632">Clientes chegam</text><rect x="190" y="22" width="190" height="60" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><text x="285" y="47" font-size="14" fill="#5B4630" text-anchor="middle">Queue (FIFO)</text><text x="285" y="66" font-size="12" fill="#5B4630" text-anchor="middle" class="m">deque</text><rect x="430" y="30" width="130" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="495.0" y="57.0" text-anchor="middle" font-size="12.5" fill="#1B2632">Mesa livre</text><line x1="140" y1="52" x2="187" y2="52" stroke="#3767A8" stroke-width="1.5" marker-end="url(#a)"/><line x1="380" y1="52" x2="427" y2="52" stroke="#3767A8" stroke-width="1.5" marker-end="url(#a)"/><rect x="10" y="128" width="130" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="75.0" y="155.0" text-anchor="middle" font-size="12.5" fill="#1B2632">Ações no app</text><rect x="190" y="120" width="190" height="60" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><text x="285" y="145" font-size="14" fill="#5B4630" text-anchor="middle">Stack (LIFO)</text><text x="285" y="164" font-size="12" fill="#5B4630" text-anchor="middle" class="m">list</text><rect x="430" y="128" width="130" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="495.0" y="155.0" text-anchor="middle" font-size="12.5" fill="#1B2632">Desfazer</text><line x1="140" y1="150" x2="187" y2="150" stroke="#3767A8" stroke-width="1.5" marker-end="url(#a)"/><line x1="380" y1="150" x2="427" y2="150" stroke="#3767A8" stroke-width="1.5" marker-end="url(#a)"/><text x="580" y="56" font-size="12" fill="#4A5D72" text-anchor="start">o primeiro a chegar sai</text><text x="580" y="154" font-size="12" fill="#4A5D72" text-anchor="start">a última ação sai</text></svg>
+</figure>
+
+<!-- 1 SCENARIO -->
+<section>
+  <div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/><circle cx="12" cy="12" r="3"/></svg></span>Cenário</div>
+  <h2>O app da recepção: chamar clientes e desfazer ações</h2>
+  <p>O app do restaurante faz duas coisas. Primeiro, guarda a fila de espera: Ana, Bruno, Carla e Davi chegaram nessa ordem, e quando uma mesa vaga quem chegou <em>primeiro</em> é chamado. Segundo, registra cada ação da recepcionista (“chegou Ana”, “chegou Bruno”...) para o botão <strong>desfazer</strong>, que sempre anula a ação <em>mais recente</em>.</p>
+</section>
+
+<!-- 2 WHAT BREAKS -->
+<section>
+  <div class="sh" style="--c:var(--bad)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>O que quebra</div>
+  <h2>Com uma <code>list</code>, a fila fica errada ou fica lenta</h2>
+  <p>O jeito rápido de tirar de uma <code>list</code> é <code>pop()</code>. Só que ele tira do fim:</p>
+<pre><code>fila = [<span class="o">"Ana"</span>, <span class="o">"Bruno"</span>, <span class="o">"Carla"</span>, <span class="o">"Davi"</span>]
+fila.pop()      <span class="c"># 'Davi'  → chamou o último a chegar. A Ana vai reclamar.</span></code></pre>
+  <p>O jeito certo é <code>pop(0)</code>, que tira do começo (de novo com a fila completa). A ordem fica correta, mas o custo cresce com o tamanho da fila. Medi (CPython 3.11.9, média de 1000 pares “entra um, sai um”):</p>
+<pre><code>fila.pop(0)     <span class="c"># 'Ana'   → ['Bruno', 'Carla', 'Davi']</span></code></pre>
+  <table>
+    <tr><th>Pessoas na fila</th><th class="r">list: append + pop(0)</th></tr>
+    <tr><td class="num">100 000</td><td class="r num">14,5 µs</td></tr>
+    <tr><td class="num">1 000 000</td><td class="r num">990,2 µs</td></tr>
+  </table>
+  <p>Já o desfazer funciona bem com <code>list</code>: a ação mais recente está no fim, e <code>pop()</code> tira exatamente ela.</p>
+</section>
+
+<!-- 3 WHY -->
+<section>
+  <div class="sh" style="--c:var(--amber)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</div>
+  <h2>A <code>list</code> só é barata numa das pontas</h2>
+  <p>Como visto na aula de array, a <code>list</code> é um bloco contíguo. Tirar a posição 0 obriga a deslocar todos os outros uma casa para a esquerda. O tutorial oficial diz isso sobre usar listas como fila: “inserts ou pops do começo de uma lista são lentos (porque todos os outros elementos precisam ser deslocados de uma posição)”. A documentação do <code>collections</code> completa: listas são otimizadas para operações de tamanho fixo e têm custo <span class="num">O(n)</span> de movimentação de memória em <code>pop(0)</code> e <code>insert(0, v)</code>.</p>
+  <p>O desfazer não sofre porque mexe só no fim, e no fim nada se desloca.</p>
+</section>
+
+<!-- 4 NAME -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg></span>O nome</div>
+  <h2>Stack (pilha) e Queue (fila)</h2>
+  <div class="key">
+    <h3>Ideia central</h3>
+    <p>Uma <strong>stack</strong> é LIFO, <em>last-in, first-out</em>: o último que entrou é o primeiro que sai, como o desfazer. Uma <strong>queue</strong> é FIFO, <em>first-in, first-out</em>: o primeiro que entrou é o primeiro que sai, como a fila de espera. Não são “como guardar”, são <em>regras de saída</em>; dá para implementar as duas sobre um array ou sobre uma linked list.</p>
+  </div>
+  <p>Em Python, a <code>list</code> já serve de stack (o tutorial usa <code>append</code> e <code>pop</code> para isso). Para queue, o tutorial manda usar <code>collections.deque</code>, uma <em>double-ended queue</em> (“fila de duas pontas”, pronuncia-se “deck”) feita para entrar e sair rápido pelos dois lados.</p>
+</section>
+
+<!-- 5 HOW IT SOLVES -->
+<section>
+  <div class="sh" style="--c:var(--green)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>Como resolve</div>
+  <h2>Cada regra na estrutura que é barata nas pontas certas</h2>
+<pre><code><span class="k">from</span> collections <span class="k">import</span> deque
+
+fila = deque([<span class="o">"Ana"</span>, <span class="o">"Bruno"</span>, <span class="o">"Carla"</span>, <span class="o">"Davi"</span>])
+fila.popleft()     <span class="c"># 'Ana'  → ordem certa</span>
+
+acoes = [<span class="o">"chegou Ana"</span>, <span class="o">"chegou Bruno"</span>, <span class="o">"chegou Carla"</span>]
+acoes.pop()        <span class="c"># 'chegou Carla' → desfaz a mais recente</span></code></pre>
+  <ul class="fix">
+    <li><strong>Tira o “ordem errada ou lenta” da fila.</strong> O <code>deque</code> faz <code>append</code> e <code>pop</code> em qualquer um dos lados com desempenho de aproximadamente <span class="num">O(1)</span>, segundo a documentação. Medi: <span class="num">0,12 µs</span> por par <code>append</code> + <code>popleft</code> tanto com 100 mil quanto com 1 milhão de pessoas, contra até <span class="num">990 µs</span> da <code>list</code>.</li>
+    <li><strong>A stack continua na <code>list</code>.</strong> <code>append</code> é O(1) amortizado e <code>pop()</code> no fim é O(1), porque nada se desloca.</li>
+  </ul>
+  <p>O <code>deque</code> também tem limite: acesso por índice é O(1) nas pontas, mas cai para O(n) no meio. A própria documentação diz: para acesso aleatório rápido, use <code>list</code>.</p>
+</section>
+
+<!-- OPERATIONS -->
+<section>
+  <div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></span>Operações</div>
+  <h2>As operações da fila e da pilha</h2>
+  <p>A fila é <code>fila = deque(["Ana", "Bruno", "Carla", "Davi"])</code> e a pilha é <code>acoes = ["chegou Ana", "chegou Bruno", "chegou Carla"]</code>, salvo quando o exemplo diz outra coisa.</p>
+
+  <h3 class="op">Enqueue (entrar na fila)</h3>
+<pre><code>fila = deque([<span class="o">"Ana"</span>, <span class="o">"Bruno"</span>, <span class="o">"Carla"</span>])
+fila.append(<span class="o">"Davi"</span>)
+<span class="c"># deque(['Ana', 'Bruno', 'Carla', 'Davi'])</span></code></pre>
+<figure aria-label="enqueue: Davi entra no fim da fila, depois de Carla">
+<svg viewBox="0 0 720 160" role="img"><defs><marker id="e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker></defs><text x="10" y="45" font-size="12" fill="#4A5D72" text-anchor="start">antes</text><rect x="100" y="25" width="90" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="145.0" y="50.0" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Ana</text><rect x="190" y="25" width="90" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="235.0" y="50.0" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Bruno</text><rect x="280" y="25" width="90" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="325.0" y="50.0" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Carla</text><text x="10" y="125" font-size="12" fill="#4A5D72" text-anchor="start">depois</text><rect x="100" y="105" width="90" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="145.0" y="130.0" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Ana</text><rect x="190" y="105" width="90" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="235.0" y="130.0" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Bruno</text><rect x="280" y="105" width="90" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="325.0" y="130.0" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Carla</text><rect x="370" y="105" width="90" height="40" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><text x="415.0" y="130.0" text-anchor="middle" font-size="13" class="m" fill="#5B4630">Davi</text><text x="145" y="18" font-size="11" fill="#677A8E" text-anchor="middle">frente</text><text x="415" y="98" font-size="11" fill="#677A8E" text-anchor="middle">fim</text><line x1="560" y1="125" x2="463" y2="125" stroke="#3767A8" stroke-width="1.5" marker-end="url(#e)"/><text x="570" y="129" font-size="12" fill="#3767A8" text-anchor="start" class="m">append("Davi")</text></svg>
+</figure>
+  <p class="cost">Custo: <b>O(1)</b> (documentação do <code>deque</code>). Entra sempre no fim.</p>
+
+  <h3 class="op">Dequeue (sair da fila)</h3>
+<pre><code>fila.popleft()    <span class="c"># 'Ana'</span>
+<span class="c"># deque(['Bruno', 'Carla', 'Davi'])</span>
+deque().popleft() <span class="c"># </span><span class="e">IndexError</span><span class="c">: pop from an empty deque</span></code></pre>
+<figure aria-label="dequeue: Ana sai pela frente e é devolvida; Bruno vira a frente da fila">
+<svg viewBox="0 0 720 175" role="img"><defs><marker id="ds" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker></defs><text x="10" y="45" font-size="12" fill="#4A5D72" text-anchor="start">antes</text><rect x="190" y="25" width="90" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="235.0" y="50.0" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Ana</text><rect x="280" y="25" width="90" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="325.0" y="50.0" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Bruno</text><rect x="370" y="25" width="90" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="415.0" y="50.0" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Carla</text><rect x="460" y="25" width="90" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="505.0" y="50.0" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Davi</text><text x="10" y="125" font-size="12" fill="#4A5D72" text-anchor="start">depois</text><rect x="100" y="105" width="70" height="40" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><text x="135.0" y="130.0" text-anchor="middle" font-size="13" class="m" fill="#5B4630">Ana</text><rect x="280" y="105" width="90" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="325.0" y="130.0" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Bruno</text><rect x="370" y="105" width="90" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="415.0" y="130.0" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Carla</text><rect x="460" y="105" width="90" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="505.0" y="130.0" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Davi</text><text x="235" y="18" font-size="11" fill="#677A8E" text-anchor="middle">frente</text><line x1="276" y1="125" x2="174" y2="125" stroke="#C9A96E" stroke-width="1.5" marker-end="url(#ds)"/><text x="225" y="160" font-size="12" fill="#5B4630" text-anchor="middle" class="m">popleft() devolve 'Ana'</text><text x="415" y="160" font-size="11" fill="#677A8E" text-anchor="middle">ninguém se desloca</text></svg>
+</figure>
+  <p class="cost">Custo: <b>O(1)</b> com <code>deque.popleft()</code> · <b>O(n)</b> com <code>list.pop(0)</code>.</p>
+
+  <h3 class="op">Push na stack</h3>
+<pre><code>acoes = [<span class="o">"chegou Ana"</span>, <span class="o">"chegou Bruno"</span>]
+acoes.append(<span class="o">"chegou Carla"</span>)
+<span class="c"># ['chegou Ana', 'chegou Bruno', 'chegou Carla']  → o topo é o fim da list</span></code></pre>
+<figure aria-label="push: chegou Carla entra no topo da stack">
+<svg viewBox="0 0 720 165" role="img"><defs><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker></defs><text x="60" y="20" font-size="12" fill="#4A5D72" text-anchor="start">antes</text><line x1="12" y1="150" x2="188" y2="150" stroke="#CBD3DB" stroke-width="2"/><rect x="20" y="116" width="160" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="100.0" y="138.0" text-anchor="middle" font-size="12.5" class="m" fill="#1B2632">chegou Ana</text><rect x="20" y="82" width="160" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="100.0" y="104.0" text-anchor="middle" font-size="12.5" class="m" fill="#1B2632">chegou Bruno</text><text x="330" y="20" font-size="12" fill="#4A5D72" text-anchor="start">depois</text><line x1="282" y1="150" x2="458" y2="150" stroke="#CBD3DB" stroke-width="2"/><rect x="290" y="116" width="160" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="370.0" y="138.0" text-anchor="middle" font-size="12.5" class="m" fill="#1B2632">chegou Ana</text><rect x="290" y="82" width="160" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="370.0" y="104.0" text-anchor="middle" font-size="12.5" class="m" fill="#1B2632">chegou Bruno</text><rect x="290" y="48" width="160" height="34" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><text x="370.0" y="70.0" text-anchor="middle" font-size="12.5" class="m" fill="#5B4630">chegou Carla</text><text x="370" y="40" font-size="11" fill="#677A8E" text-anchor="middle">topo</text><line x1="495" y1="65" x2="453" y2="65" stroke="#3767A8" stroke-width="1.5" marker-end="url(#p)"/><text x="500" y="69" font-size="12" fill="#3767A8" text-anchor="start" class="m">append("chegou Carla")</text></svg>
+</figure>
+  <p class="cost">Custo: <b>O(1)</b> amortizado (tabela de complexidade, <code>append</code>).</p>
+
+  <h3 class="op">Pop da stack</h3>
+<pre><code>acoes.pop()    <span class="c"># 'chegou Carla'</span>
+<span class="c"># ['chegou Ana', 'chegou Bruno']</span>
+[].pop()       <span class="c"># </span><span class="e">IndexError</span><span class="c">: pop from empty list</span></code></pre>
+<figure aria-label="pop: chegou Carla sai do topo e é devolvida; chegou Bruno vira o topo">
+<svg viewBox="0 0 720 165" role="img"><defs><marker id="ps" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker></defs><text x="60" y="20" font-size="12" fill="#4A5D72" text-anchor="start">antes</text><line x1="12" y1="150" x2="188" y2="150" stroke="#CBD3DB" stroke-width="2"/><rect x="20" y="116" width="160" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="100.0" y="138.0" text-anchor="middle" font-size="12.5" class="m" fill="#1B2632">chegou Ana</text><rect x="20" y="82" width="160" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="100.0" y="104.0" text-anchor="middle" font-size="12.5" class="m" fill="#1B2632">chegou Bruno</text><rect x="20" y="48" width="160" height="34" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><text x="100.0" y="70.0" text-anchor="middle" font-size="12.5" class="m" fill="#5B4630">chegou Carla</text><text x="330" y="20" font-size="12" fill="#4A5D72" text-anchor="start">depois</text><line x1="282" y1="150" x2="458" y2="150" stroke="#CBD3DB" stroke-width="2"/><rect x="290" y="116" width="160" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="370.0" y="138.0" text-anchor="middle" font-size="12.5" class="m" fill="#1B2632">chegou Ana</text><rect x="290" y="82" width="160" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="370.0" y="104.0" text-anchor="middle" font-size="12.5" class="m" fill="#1B2632">chegou Bruno</text><text x="470" y="99" font-size="12" fill="#677A8E" text-anchor="start">← topo</text><rect x="520" y="70" width="160" height="34" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><text x="600.0" y="92.0" text-anchor="middle" font-size="12.5" class="m" fill="#5B4630">chegou Carla</text><path d="M180 62 L250 62 L250 10 L600 10 L600 67" fill="none" stroke="#C9A96E" stroke-width="1.5" marker-end="url(#ps)"/><text x="600" y="125" font-size="12" fill="#5B4630" text-anchor="middle">pop() devolve</text></svg>
+</figure>
+  <p class="cost">Custo: <b>O(1)</b>. <code>pop(k)</code> custa O(n − k), e no último índice não há nada para deslocar.</p>
+
+  <h3 class="op">Percorrer stack ou queue</h3>
+<pre><code><span class="k">for</span> nome <span class="k">in</span> fila:              <span class="c"># da frente para o fim</span>
+    print(nome)                 <span class="c"># Ana, Bruno, Carla, Davi</span>
+
+<span class="k">for</span> acao <span class="k">in</span> reversed(acoes):   <span class="c"># do topo para a base</span>
+    print(acao)                 <span class="c"># chegou Carla, chegou Bruno, chegou Ana</span>
+<span class="c"># fila e acoes continuam iguais: percorrer não tira ninguém</span></code></pre>
+  <p class="cost">Custo: <b>O(n)</b>. Na stack, use <code>reversed</code> para ver na ordem em que os itens <em>sairiam</em>.</p>
+
+  <h3 class="op">Peek no topo da stack</h3>
+<pre><code>acoes[-1]                         <span class="c"># 'chegou Carla' → olha sem tirar</span>
+fila[0]                           <span class="c"># 'Ana'         → o mesmo, na frente da fila</span>
+topo = acoes[-1] <span class="k">if</span> acoes <span class="k">else</span> None  <span class="c"># evita IndexError com pilha vazia</span></code></pre>
+  <p class="cost">Custo: <b>O(1)</b>. Na <code>list</code>, ler por índice é O(1); no <code>deque</code>, índice nas pontas é O(1).</p>
+
+  <h3 class="op">Inverter uma stack</h3>
+<pre><code>invertida = []
+<span class="k">while</span> acoes:
+    invertida.append(acoes.pop())   <span class="c"># tira do topo de uma, põe no topo da outra</span>
+<span class="c"># invertida: ['chegou Carla', 'chegou Bruno', 'chegou Ana']</span>
+<span class="c"># acoes:     []  → a original foi esvaziada</span>
+
+acoes = [<span class="o">"chegou Ana"</span>, <span class="o">"chegou Bruno"</span>, <span class="o">"chegou Carla"</span>]
+acoes.reverse()   <span class="c"># alternativa: inverte a própria list, no lugar</span>
+<span class="c"># ['chegou Carla', 'chegou Bruno', 'chegou Ana']</span></code></pre>
+<figure aria-label="inverter: tirar do topo de acoes e empilhar em invertida deixa chegou Ana no topo">
+<svg viewBox="0 0 720 165" role="img"><defs><marker id="v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker></defs><text x="20" y="20" font-size="12" fill="#4A5D72" text-anchor="start">acoes</text><line x1="12" y1="150" x2="188" y2="150" stroke="#CBD3DB" stroke-width="2"/><rect x="20" y="116" width="160" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="100.0" y="138.0" text-anchor="middle" font-size="12.5" class="m" fill="#1B2632">chegou Ana</text><rect x="20" y="82" width="160" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="100.0" y="104.0" text-anchor="middle" font-size="12.5" class="m" fill="#1B2632">chegou Bruno</text><rect x="20" y="48" width="160" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><text x="100.0" y="70.0" text-anchor="middle" font-size="12.5" class="m" fill="#1B2632">chegou Carla</text><text x="420" y="20" font-size="12" fill="#4A5D72" text-anchor="start">invertida</text><line x1="412" y1="150" x2="588" y2="150" stroke="#CBD3DB" stroke-width="2"/><rect x="420" y="116" width="160" height="34" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><text x="500.0" y="138.0" text-anchor="middle" font-size="12.5" class="m" fill="#5B4630">chegou Carla</text><rect x="420" y="82" width="160" height="34" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><text x="500.0" y="104.0" text-anchor="middle" font-size="12.5" class="m" fill="#5B4630">chegou Bruno</text><rect x="420" y="48" width="160" height="34" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><text x="500.0" y="70.0" text-anchor="middle" font-size="12.5" class="m" fill="#5B4630">chegou Ana</text><line x1="200" y1="99" x2="410" y2="99" stroke="#3767A8" stroke-width="1.5" marker-end="url(#v)"/><text x="305" y="90" font-size="12" fill="#3767A8" text-anchor="middle" class="m">pop() → append()</text><text x="305" y="120" font-size="11" fill="#677A8E" text-anchor="middle">um por vez, do topo</text></svg>
+</figure>
+  <p class="cost">Custo: <b>O(n)</b>: n pops e n pushes, cada um O(1). Usar só <code>push</code>/<code>pop</code> é o jeito que funciona em qualquer stack, não só numa <code>list</code>.</p>
+
+  <h3 class="op">Tamanho da stack ou queue</h3>
+<pre><code>len(fila), len(acoes)    <span class="c"># (4, 3)</span>
+bool(deque()), bool(acoes)  <span class="c"># (False, True) → "if fila:" testa se tem alguém</span></code></pre>
+  <p class="cost">Custo: <b>O(1)</b> na <code>list</code>, porque o número de elementos fica guardado no objeto. A documentação do <code>deque</code> não dá o custo de <code>len</code>; medi 74 ns com 100 mil itens e 85 ns com 1 milhão, ou seja, não cresce com n.</p>
+</section>
+
+<!-- TERMS -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</div>
+  <dl class="terms">
+    <dt>stack</dt><dd>Coleção em que sai primeiro o último item que entrou (LIFO). <span class="avoid">Evite: “pilha de memória” (stack de chamadas), que é outro assunto.</span></dd>
+    <dt>queue</dt><dd>Coleção em que sai primeiro o item que entrou primeiro (FIFO).</dd>
+    <dt>LIFO / FIFO</dt><dd><em>Last-in, first-out</em> / <em>first-in, first-out</em>: as duas regras de saída.</dd>
+    <dt>push / pop</dt><dd>Pôr no topo / tirar do topo da stack. Em <code>list</code>: <code>append</code> / <code>pop()</code>.</dd>
+    <dt>enqueue / dequeue</dt><dd>Pôr no fim / tirar da frente da queue. Em <code>deque</code>: <code>append</code> / <code>popleft</code>.</dd>
+    <dt>peek</dt><dd>Ler o próximo item a sair sem removê-lo.</dd>
+    <dt>topo</dt><dd>A ponta da stack onde tudo entra e sai; na <code>list</code>, o fim.</dd>
+    <dt>collections.deque</dt><dd>Fila de duas pontas da biblioteca padrão, com <code>append</code>/<code>pop</code> em aproximadamente O(1) nos dois lados. <span class="avoid">Evite: “lista mais rápida”; no meio ela é O(n).</span></dd>
+  </dl>
+</section>
+
+<!-- CHECK -->
+<section>
+  <div class="sh" style="--c:var(--teal)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg></span>Verifique</div>
+
+  <div class="q">
+    <p>1. O botão “voltar” do navegador leva à página visitada mais recentemente. Que estrutura guarda o histórico?</p>
+    <button data-ok="1">Stack: a última página que entrou é a primeira que sai</button>
+    <button data-ok="0">Queue: a primeira página visitada sai primeiro</button>
+    <button data-ok="0">Nenhuma das duas</button>
+    <p class="why">“Mais recente primeiro” é LIFO. Visitar = push, voltar = pop.</p>
+  </div>
+
+  <div class="q">
+    <p>2. Uma impressora compartilhada recebe milhares de trabalhos e deve imprimir na ordem de chegada. Qual implementação?</p>
+    <button data-ok="0">list com append e pop()</button>
+    <button data-ok="0">list com append e pop(0)</button>
+    <button data-ok="1">deque com append e popleft()</button>
+    <p class="why"><code>pop()</code> imprime o mais recente (ordem errada); <code>pop(0)</code> acerta a ordem mas é O(n); <code>popleft()</code> acerta a ordem em O(1).</p>
+  </div>
+
+  <div class="q">
+    <p>3. Um código de banco faz <code>senhas.append(n)</code> para cada cliente e <code>senhas.pop()</code> para chamar o próximo. O que acontece?</p>
+    <button data-ok="0">Chama na ordem certa</button>
+    <button data-ok="1">Chama primeiro quem acabou de chegar: virou uma stack, não uma queue</button>
+    <button data-ok="0">Dá IndexError logo na primeira chamada</button>
+    <p class="why"><code>append</code> + <code>pop()</code> é a dupla da stack. Para fila, troque por <code>deque</code> e <code>popleft()</code>.</p>
+  </div>
+
+  <div class="q">
+    <p>4. Você guardou 1 milhão de leituras num <code>deque</code> e o programa lê <code>leituras[500_000]</code> o tempo todo. Bom negócio?</p>
+    <button data-ok="0">Sim, deque é sempre O(1)</button>
+    <button data-ok="1">Não: índice no meio do deque é O(n); para acesso aleatório, use list</button>
+    <button data-ok="0">Só se o deque tiver maxlen</button>
+    <p class="why">A documentação: indexação O(1) nas pontas, O(n) no meio. Escolha a estrutura pelo padrão de acesso.</p>
+  </div>
+</section>
+
+<!-- SOURCES -->
+<section>
+  <div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</div>
+  <ol class="src">
+    <li><a href="https://docs.python.org/3/library/collections.html#collections.deque">collections.deque</a>, documentação oficial. <span class="next">leia a seguir</span><br>O(1) nos dois lados, custo O(n) de <code>pop(0)</code>/<code>insert(0, v)</code> em listas, <code>popleft</code>, <code>IndexError</code>, índice O(n) no meio.</li>
+    <li><a href="https://docs.python.org/3/tutorial/datastructures.html#using-lists-as-stacks">Tutorial, 5.1.1 Using Lists as Stacks e 5.1.2 Using Lists as Queues</a>.<br>LIFO com <code>append</code>/<code>pop</code>; por que listas são lentas como fila; o exemplo com <code>deque</code>.</li>
+    <li><a href="https://docs.python.org/3/builtins/time-complexity.html">Time complexity of operations on built-in types</a>, documentação oficial.<br>Custos de <code>append</code>, <code>pop(k)</code>, índice e <code>len</code> da <code>list</code>. Código e tempos desta aula rodados no CPython 3.11.9 (Windows, 64 bits).</li>
+  </ol>
+</section>
+
+<section>
+  <a class="practice" href="../../exercicios.html#03-stack-queue"><span>Pratique</span>8 exercícios de Stack e Queue →</a>
+  <a class="nextl" href="../04-hash-table/lesson.html"><span>Próxima aula</span>04 · Hash table →</a>
+</section>
+
+</main>
+<script>
+document.querySelectorAll('.q').forEach(function(q){
+  q.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click',function(){
+      q.querySelectorAll('button').forEach(function(x){x.classList.remove('right','wrong')});
+      b.classList.add(b.dataset.ok==='1'?'right':'wrong');
+      if(b.dataset.ok!=='1'){var r=q.querySelector('button[data-ok="1"]');r.classList.add('right');}
+      q.classList.add('done');
+    });
+  });
+});
+</script>
+</body>
+</html>

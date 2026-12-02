@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recursão em Python</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light;
+    --bg:#FFFFFF; --subtle:#F5F7F9;
+    --ink:#1B2632; --body:#263444; --muted:#4A5D72; --faint:#677A8E;
+    --line:#E3E8ED; --line2:#CBD3DB;
+    --sand-bg:#FCFAF7; --sand-bd:#E6D5C1; --sand-ink:#5B4630;
+    --terms:#5A4BD1; --terms-bg:#ECEAFB;
+    --ok:#2F8A5B; --ok-bg:#E3F3EA; --bad:#B83A31; --bad-bg:#FBE6E3;
+    --focus:#3767A8;
+    --blue:#3767A8; --amber:#B87A12; --purple:#5A4BD1; --green:#2F8A5B; --teal:#0E7C86; --sand:#8A6A3F;
+    --sans:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --head:"Oxanium","Onest",system-ui,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--body)}
+  body{font:16px/1.65 var(--sans)}
+  main{max-width:760px;margin:0 auto;padding:48px 16px 80px}
+  h1{font-size:clamp(24px,3.4vw,30px);font-weight:700;letter-spacing:-0.03em;color:var(--ink);margin:0 0 8px;text-wrap:balance;line-height:1.2}
+  .promise{color:var(--muted);font-size:17px;margin:0 0 20px}
+  h2{font-size:20px;font-weight:600;letter-spacing:-0.03em;color:var(--ink);margin:6px 0 10px;text-wrap:balance;line-height:1.3}
+  h3.sub{font-size:16px;font-weight:600;color:var(--ink);margin:22px 0 8px}
+  section{border-top:1px solid var(--line);padding:32px 0 8px}
+  .sh{display:flex;align-items:center;gap:10px;font:600 12px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--c)}
+  .sh .ic{width:26px;height:26px;border-radius:4px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent)}
+  .sh .ic svg{width:16px;height:16px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  p{margin:0 0 14px}
+  code{font-family:var(--mono);font-size:.9em;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink)}
+  pre{background:#0F161E;color:#D9DFE5;border-radius:4px;padding:14px 16px;overflow-x:auto;font:13.5px/1.6 var(--mono);margin:0 0 16px}
+  pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+  pre .c{color:#7F8EA0} pre .e{color:#F2A49C} pre .k{color:#9CC3F5} pre .o{color:#A9DDBF}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  figure{margin:8px 0 20px;border:1px solid var(--line);border-radius:4px;padding:14px;background:var(--bg)}
+  figure svg{display:block;width:100%;height:auto}
+  svg text{font-family:var(--sans)}
+  svg .m{font-family:var(--mono)}
+  .key{background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:16px 18px;margin:6px 0 20px}
+  .key h3{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--sand-ink)}
+  .key p{margin:0;color:var(--sand-ink)}
+  ul.fix{padding-left:20px;margin:0 0 16px} ul.fix li{margin-bottom:8px}
+  .tw{overflow-x:auto;margin:0 0 16px}
+  table{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:15px}
+  .tw table{margin:0}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  th{font-weight:500;color:var(--muted);font-size:13px}
+  td.r{text-align:right}
+  td.m{font-family:var(--mono);font-size:13.5px;font-variant-numeric:tabular-nums}
+  dl.terms{margin:0}
+  dl.terms dt{color:var(--terms);font-weight:600;font-family:var(--mono);font-size:14.5px;margin-top:14px}
+  dl.terms dd{margin:2px 0 0}
+  dl.terms .avoid{color:var(--faint);font-size:14px}
+  .q{border:1px solid var(--line);border-radius:4px;padding:16px;margin:0 0 14px}
+  .q > p{font-weight:500;color:var(--ink)}
+  .q button{display:block;width:100%;text-align:left;font:inherit;color:var(--body);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:10px 12px;margin:0 0 8px;cursor:pointer}
+  .q button:hover{background:var(--subtle)}
+  .q button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  .q button.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+  .q button.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+  .q .why{display:none;margin:6px 0 0;color:var(--muted);font-size:15px}
+  .q.done .why{display:block}
+  ol.src{padding-left:20px} ol.src li{margin-bottom:10px}
+  .next{display:inline-block;font-size:12px;font-weight:500;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:0 6px;margin-left:6px}
+  a{color:var(--blue)}
+  .back{display:inline-block;font-size:14px;color:var(--muted);text-decoration:none;margin:0 0 22px}
+  .back:hover{color:var(--blue)}
+  .pre{background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:12px 14px;margin:0 0 24px;font-size:15px}
+  .pre .lbl{display:block;font:600 11px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px}
+  .pre ul{margin:0;padding-left:18px} .pre li{margin:2px 0}
+  .pre li span{color:var(--muted)}
+  .nextlesson{display:block;text-decoration:none;border:1px solid var(--sand-bd);background:var(--sand-bg);border-radius:4px;padding:14px 16px;color:var(--sand-ink)}
+  .nextlesson .lbl{display:block;font:600 11px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;margin:0 0 6px}
+  .nextlesson strong{font-weight:600;color:var(--ink)}
+  .nextlesson:hover{border-color:#C9A96E}
+  @media print{
+    .q .why{display:block}
+    main{padding-top:0}
+    section{break-inside:avoid-page}
+  }
+</style>
+<link rel="stylesheet" href="../../assets/neo-pastel.css">
+</head>
+<body>
+<main>
+
+<a class="back" href="../../index.html">← Índice da série</a>
+
+<h1>Recursão: uma função que resolve o problema chamando a si mesma</h1>
+<p class="promise">Como somar o tamanho de pastas dentro de pastas sem saber quantos níveis existem, e por que o Python desiste perto de mil níveis.</p>
+
+<div class="pre">
+  <span class="lbl">Pré-requisitos</span>
+  <ul>
+    <li><a href="../03-stack-queue/lesson.html">Pilha e fila</a> <span>: o que é uma pilha (último a entrar, primeiro a sair), porque a pilha de chamadas é uma.</span></li>
+  </ul>
+</div>
+
+<!-- MAP -->
+<figure aria-label="Mapa: pasta, função tamanho, pilha de chamadas, caso base e RecursionError">
+<svg viewBox="0 0 720 200" role="img">
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B83A31"/></marker>
+    <marker id="as" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="10" y="95" width="150" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="85" y="125" text-anchor="middle" font-size="14" fill="#1B2632">Pastas aninhadas</text>
+  <rect x="205" y="95" width="140" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="275" y="125" text-anchor="middle" font-size="14" fill="#1B2632" class="m">tamanho()</text>
+  <path d="M245 95 C245 40, 305 40, 305 92" fill="none" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+  <text x="275" y="38" text-anchor="middle" font-size="12" fill="#4A5D72">chama a si mesma</text>
+  <line x1="160" y1="120" x2="202" y2="120" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+  <rect x="390" y="95" width="150" height="50" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/>
+  <text x="465" y="125" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600">Pilha de chamadas</text>
+  <line x1="345" y1="120" x2="387" y2="120" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+  <rect x="585" y="40" width="125" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="647" y="70" text-anchor="middle" font-size="14" fill="#1B2632">Caso base</text>
+  <rect x="585" y="150" width="125" height="50" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="647" y="180" text-anchor="middle" font-size="13" fill="#B83A31" class="m">RecursionError</text>
+  <path d="M540 110 L560 110 L560 65 L582 65" fill="none" stroke="#C9A96E" stroke-width="1.5" marker-end="url(#as)"/>
+  <path d="M540 130 L560 130 L560 175 L582 175" fill="none" stroke="#B83A31" stroke-width="1.5" marker-end="url(#ar)"/>
+</svg>
+</figure>
+
+<!-- 1 SCENARIO -->
+<section>
+  <div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2z"/></svg></span>Cenário</div>
+  <h2>Quanto espaço ocupa a pasta <code>disco</code>?</h2>
+  <p>Você quer somar o tamanho de todos os arquivos de uma pasta, incluindo o que está dentro das subpastas. Para focar no raciocínio, a pasta está num dicionário: arquivo é um número (KB), pasta é outro dicionário.</p>
+<pre><code>disco = {
+    <span class="o">"notas.txt"</span>: 5,
+    <span class="o">"fotos"</span>: {
+        <span class="o">"praia.jpg"</span>: 300,
+        <span class="o">"2024"</span>: {
+            <span class="o">"ferias.jpg"</span>: 450,
+            <span class="o">"rascunhos"</span>: {<span class="o">"a.png"</span>: 120},
+        },
+    },
+}</code></pre>
+<figure aria-label="Árvore da pasta disco com quatro níveis de profundidade">
+<svg viewBox="0 0 720 300" role="img">
+  <g fill="none" stroke="#CBD3DB" stroke-width="1.5">
+    <path d="M40 46 L40 72 L70 72"/><path d="M40 72 L40 107 L70 107"/>
+    <path d="M90 116 L90 142 L120 142"/><path d="M90 142 L90 177 L120 177"/>
+    <path d="M140 186 L140 212 L170 212"/><path d="M140 212 L140 247 L170 247"/>
+    <path d="M190 256 L190 282 L220 282"/>
+  </g>
+  <g font-size="13" class="m">
+    <rect x="20" y="20" width="170" height="26" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="30" y="38" fill="#1B2632">disco/</text>
+    <rect x="70" y="59" width="170" height="26" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="80" y="77" fill="#263444">notas.txt · 5</text>
+    <rect x="70" y="94" width="170" height="26" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="80" y="112" fill="#1B2632">fotos/</text>
+    <rect x="120" y="129" width="170" height="26" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="130" y="147" fill="#263444">praia.jpg · 300</text>
+    <rect x="120" y="164" width="170" height="26" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="130" y="182" fill="#1B2632">2024/</text>
+    <rect x="170" y="199" width="170" height="26" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="180" y="217" fill="#263444">ferias.jpg · 450</text>
+    <rect x="170" y="234" width="170" height="26" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="180" y="252" fill="#1B2632">rascunhos/</text>
+    <rect x="220" y="269" width="170" height="26" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="230" y="287" fill="#263444">a.png · 120</text>
+  </g>
+  <g font-size="12" class="m" fill="#677A8E">
+    <text x="560" y="38">nível 0</text><text x="560" y="112">nível 1</text><text x="560" y="182">nível 2</text><text x="560" y="252">nível 3</text><text x="560" y="287">nível 4</text>
+  </g>
+  <text x="560" y="150" font-size="13" fill="#1B2632">total esperado:</text>
+  <text x="560" y="168" font-size="13" fill="#1B2632" class="m">875 KB</text>
+</svg>
+</figure>
+</section>
+
+<!-- 2 WHAT BREAKS -->
+<section>
+  <div class="sh" style="--c:var(--bad)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>O que quebra</div>
+  <h2>Um laço por nível, até acabar os laços</h2>
+  <p>O primeiro impulso é percorrer com <code>for</code>. Arquivo soma; pasta precisa de outro <code>for</code> dentro; subpasta precisa de mais um:</p>
+<pre><code><span class="k">def</span> tamanho_ingenuo(pasta):
+    total = 0
+    <span class="k">for</span> nome, item <span class="k">in</span> pasta.items():
+        <span class="k">if</span> isinstance(item, int):
+            total += item
+        <span class="k">else</span>:                          <span class="c"># subpasta: mais um laço</span>
+            <span class="k">for</span> nome2, item2 <span class="k">in</span> item.items():
+                <span class="k">if</span> isinstance(item2, int):
+                    total += item2
+                <span class="k">else</span>:                  <span class="c"># sub-subpasta: mais um laço...</span>
+                    <span class="k">for</span> nome3, item3 <span class="k">in</span> item2.items():
+                        total += item3
+    <span class="k">return</span> total
+
+tamanho_ingenuo(disco)</code></pre>
+<pre><code>    total += item3
+<span class="e">TypeError</span>: unsupported operand type(s) for +=: 'int' and 'dict'</code></pre>
+  <p>Três laços cobrem até o nível 3. No nível 3 há a pasta <code>rascunhos</code>, e o terceiro laço tenta somar um dicionário como se fosse número. Dá para colar um quarto laço, mas amanhã alguém cria <code>rascunhos/velhos/</code> e quebra de novo.</p>
+</section>
+
+<!-- 3 WHY -->
+<section>
+  <div class="sh" style="--c:var(--amber)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</div>
+  <h2>O código tem profundidade fixa; os dados, não</h2>
+  <p>O número de laços aninhados é decidido quando você escreve o código. A profundidade das pastas só é conhecida quando o programa roda. Nenhum número fixo de laços serve para todas as pastas.</p>
+  <p>Mas repare no formato dos dados: <em>uma pasta contém arquivos e outras pastas</em>. A definição de pasta usa a própria palavra “pasta”. Então a pergunta “quanto ocupa <code>fotos</code>?” é a mesma pergunta “quanto ocupa <code>disco</code>?”, só que menor. Os três laços do código ingênuo são cópias da mesma lógica; o que falta é um jeito de reaproveitar essa lógica quantas vezes o dado pedir.</p>
+</section>
+
+<!-- 4 NAME -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg></span>O nome</div>
+  <h2>Isso é <strong>recursão</strong></h2>
+  <div class="key">
+    <h3>Ideia central</h3>
+    <p>Uma função recursiva resolve o problema chamando a si mesma para uma versão menor dele. Ela tem duas partes: o <strong>caso base</strong>, que devolve a resposta sem chamar mais ninguém, e o <strong>caso recursivo</strong> (ou passo de redução), que chama a função de novo com uma entrada que se aproxima do caso base.</p>
+  </div>
+  <p>Aqui, o caso base é o arquivo: o tamanho de um arquivo é o próprio número. O caso recursivo é a pasta: o tamanho de uma pasta é a soma do tamanho de cada coisa dentro dela. Cada chamada desce um nível, e no fundo de qualquer caminho sempre há um arquivo (ou uma pasta vazia, que não chama ninguém).</p>
+</section>
+
+<!-- 5 HOW IT SOLVES -->
+<section>
+  <div class="sh" style="--c:var(--green)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>Como resolve</div>
+  <h2>Uma função, qualquer profundidade</h2>
+<pre><code><span class="k">def</span> tamanho(item):
+    <span class="k">if</span> isinstance(item, int):          <span class="c"># caso base: arquivo</span>
+        <span class="k">return</span> item
+    total = 0
+    <span class="k">for</span> filho <span class="k">in</span> item.values():        <span class="c"># caso recursivo: pasta</span>
+        total += tamanho(filho)
+    <span class="k">return</span> total
+
+tamanho(disco)    <span class="c"># 875</span></code></pre>
+  <ul class="fix">
+    <li><strong>Tira o número fixo de laços.</strong> Existe um único <code>for</code>. Quando ele encontra uma pasta, em vez de abrir outro laço, chama <code>tamanho</code> de novo, que traz o seu próprio <code>for</code>. O número de “laços” vira o número de chamadas, decidido pelos dados.</li>
+    <li><strong>Tira a lógica duplicada.</strong> Somar arquivos e descer em pastas está escrito uma vez só.</li>
+  </ul>
+
+  <h3 class="sub">O que acontece em cada chamada</h3>
+  <p>Com um <code>print</code> na entrada e na saída de cada chamada (recuo = profundidade), a execução fica assim:</p>
+<pre><code>entra: ['notas.txt', 'fotos']
+  entra: 5
+  entra: ['praia.jpg', '2024']
+    entra: 300
+    entra: ['ferias.jpg', 'rascunhos']
+      entra: 450
+      entra: ['a.png']
+        entra: 120
+      devolve 120
+    devolve 570
+  devolve 870
+devolve 875</code></pre>
+  <p>Cada chamada fica esperando as chamadas de dentro terminarem. Quem guarda essa espera é a <strong>pilha de chamadas</strong>: cada chamada ganha um <em>frame</em> com suas próprias variáveis (<code>item</code>, <code>total</code>, onde parou no <code>for</code>). Uma chamada nova é empilhada no topo; quando ela dá <code>return</code>, é desempilhada e o valor volta para o frame de baixo, que continua de onde parou. Último a entrar, primeiro a sair: uma pilha, a mesma da aula 03.</p>
+<figure aria-label="Pilha de chamadas no momento mais fundo: seis frames">
+<svg viewBox="0 0 720 300" role="img">
+  <defs><marker id="as2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  <marker id="ab2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker></defs>
+  <text x="20" y="20" font-size="13" fill="#4A5D72">pilha de chamadas, no momento em que a.png é lido</text>
+  <g font-size="13" class="m">
+    <rect x="20" y="34" width="420" height="38" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/>
+    <text x="34" y="58" fill="#1B2632">tamanho(120)</text><text x="300" y="58" fill="#5B4630">return 120</text>
+    <rect x="20" y="78" width="420" height="38" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+    <text x="34" y="102" fill="#1B2632">tamanho(rascunhos)</text><text x="300" y="102" fill="#677A8E">total = 0</text>
+    <rect x="20" y="122" width="420" height="38" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+    <text x="34" y="146" fill="#1B2632">tamanho(2024)</text><text x="300" y="146" fill="#677A8E">total = 450</text>
+    <rect x="20" y="166" width="420" height="38" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+    <text x="34" y="190" fill="#1B2632">tamanho(fotos)</text><text x="300" y="190" fill="#677A8E">total = 300</text>
+    <rect x="20" y="210" width="420" height="38" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+    <text x="34" y="234" fill="#1B2632">tamanho(disco)</text><text x="300" y="234" fill="#677A8E">total = 5</text>
+    <rect x="20" y="254" width="420" height="38" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+    <text x="34" y="278" fill="#677A8E">&lt;módulo&gt;</text>
+  </g>
+  <path d="M440 53 L480 53 L480 92 L443 92" fill="none" stroke="#C9A96E" stroke-width="1.5" marker-end="url(#as2)"/>
+  <text x="492" y="77" font-size="13" fill="#5B4630">devolve 120 e sai</text>
+  <text x="492" y="95" font-size="13" fill="#5B4630">da pilha</text>
+  <line x1="600" y1="270" x2="600" y2="40" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab2)"/>
+  <text x="612" y="160" font-size="13" fill="#3767A8">cada chamada</text>
+  <text x="612" y="178" font-size="13" fill="#3767A8">empilha</text>
+</svg>
+</figure>
+
+  <h3 class="sub">O limite: <code>RecursionError</code></h3>
+  <p>Frames ocupam memória, e a pilha não é infinita. O Python impõe um teto, a <strong>recursion limit</strong>: a profundidade máxima da pilha do interpretador. A documentação explica que ele existe para impedir que uma recursão infinita estoure a pilha do C e derrube o Python. Passou do teto, o interpretador lança <code>RecursionError</code> (subclasse de <code>RuntimeError</code>).</p>
+<pre><code><span class="k">import</span> sys
+sys.getrecursionlimit()      <span class="c"># 1000</span>
+
+<span class="c"># uma pasta com 5000 subpastas, uma dentro da outra</span>
+funda = {<span class="o">"x.txt"</span>: 1}
+<span class="k">for</span> i <span class="k">in</span> range(5000):
+    funda = {<span class="o">"sub"</span>: funda}
+tamanho(funda)
+<span class="e">RecursionError</span>: maximum recursion depth exceeded while calling a Python object</code></pre>
+  <p>Testado no CPython 3.11.9: 997 níveis passam, 998 já estouram (os frames do próprio script também contam). Há duas causas típicas:</p>
+  <ul class="fix">
+    <li><strong>Dado fundo demais</strong>, como o exemplo acima. A recursão está certa, só não cabe.</li>
+    <li><strong>Recursão que nunca chega ao caso base.</strong> Por exemplo, um atalho que aponta para a própria pasta: <code>fotos["atalho"] = fotos</code>. A função entra em <code>fotos</code>, depois em <code>fotos</code> de novo, para sempre, até bater no teto com o mesmo <code>RecursionError</code>. A entrada não fica menor, então não converge.</li>
+  </ul>
+  <p><code>sys.setrecursionlimit()</code> sobe o teto, mas a documentação avisa: o máximo depende da plataforma e um valor alto demais pode derrubar o Python. Para dados fundos, o caminho seguro é trocar a pilha de chamadas por uma pilha sua, numa <code>list</code>:</p>
+<pre><code><span class="k">def</span> tamanho_pilha(raiz):
+    total = 0
+    pilha = [raiz]
+    <span class="k">while</span> pilha:
+        item = pilha.pop()            <span class="c"># o último que entrou</span>
+        <span class="k">if</span> isinstance(item, int):
+            total += item
+        <span class="k">else</span>:
+            pilha.extend(item.values())
+    <span class="k">return</span> total
+
+tamanho_pilha(disco)    <span class="c"># 875</span>
+tamanho_pilha(funda)    <span class="c"># 1, sem RecursionError</span></code></pre>
+  <p>É a mesma ideia, com a pilha às claras: ela cresce na memória comum, sem o teto de 1000. Essa troca vai voltar na aula de DFS.</p>
+</section>
+
+<!-- TERMS -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</div>
+  <dl class="terms">
+    <dt>recursão</dt><dd>Técnica em que uma função resolve um problema chamando a si mesma para uma instância menor do mesmo problema. <span class="avoid">Evite: “loop”, que é outra construção.</span></dd>
+    <dt>caso base</dt><dd>O ramo da função recursiva que devolve um valor sem fazer nenhuma nova chamada recursiva. <span class="avoid">Evite: “condição de parada”, que pode ser qualquer <code>if</code>.</span></dd>
+    <dt>caso recursivo</dt><dd>O ramo que chama a própria função com uma entrada mais próxima do caso base. <span class="avoid">Evite: “passo”, vago.</span></dd>
+    <dt>pilha de chamadas</dt><dd>A pilha onde o interpretador guarda um frame para cada chamada de função ainda não terminada. <span class="avoid">Evite: “memória da função”.</span></dd>
+    <dt>frame</dt><dd>O registro de uma chamada: suas variáveis locais e o ponto onde ela parou.</dd>
+    <dt>recursion limit</dt><dd>A profundidade máxima da pilha do interpretador Python, lida com <code>sys.getrecursionlimit()</code>.</dd>
+    <dt>RecursionError</dt><dd>Exceção lançada quando a profundidade máxima de recursão é ultrapassada. Deriva de <code>RuntimeError</code>. <span class="avoid">Evite: “stack overflow”, que é o travamento que o limite existe para evitar.</span></dd>
+  </dl>
+</section>
+
+<!-- CHECK -->
+<section>
+  <div class="sh" style="--c:var(--teal)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg></span>Verifique</div>
+
+  <div class="q">
+    <p>1. Um comentário pode ter respostas, e cada resposta pode ter respostas. Você quer contar todos os comentários de uma thread. Qual é o caso base?</p>
+    <button data-ok="0">Uma thread com mais de 1000 comentários</button>
+    <button data-ok="1">Um comentário sem respostas: conta 1 e não chama mais ninguém</button>
+    <button data-ok="0">O primeiro comentário da thread</button>
+    <p class="why">O caso base devolve a resposta sem nova chamada. Um comentário sem respostas vale 1; um com respostas vale 1 + a contagem de cada resposta (caso recursivo).</p>
+  </div>
+
+  <div class="q">
+    <p>2. <code>def conta(n): return n + conta(n - 1)</code>. O que acontece com <code>conta(3)</code>?</p>
+    <button data-ok="0">Devolve 6</button>
+    <button data-ok="1">RecursionError: não há caso base, então n desce para 0, -1, -2… até bater no limite</button>
+    <button data-ok="0">Devolve 3</button>
+    <p class="why">Sem um <code>if n == 0: return 0</code>, nenhuma chamada termina. Cada uma empilha mais um frame até passar da recursion limit.</p>
+  </div>
+
+  <div class="q">
+    <p>3. No desenho da pilha, <code>tamanho(2024)</code> está com <code>total = 450</code>. Quando <code>tamanho(rascunhos)</code> devolver 120, o que acontece?</p>
+    <button data-ok="1">O frame de rascunhos sai da pilha e tamanho(2024) continua o for com total = 570</button>
+    <button data-ok="0">A função recomeça do disco</button>
+    <button data-ok="0">Todos os frames saem de uma vez</button>
+    <p class="why">Cada frame guarda onde parou. O de cima sai, o valor volta para quem chamou, e esse continua: 450 + 120 = 570, como no rastreio.</p>
+  </div>
+
+  <div class="q">
+    <p>4. Você precisa percorrer uma árvore que pode ter 50 000 níveis (uma lista encadeada vista como árvore, por exemplo). Qual a melhor opção?</p>
+    <button data-ok="0">sys.setrecursionlimit(100000) e seguir com a recursão</button>
+    <button data-ok="1">Versão iterativa com uma pilha explícita numa list</button>
+    <button data-ok="0">Mais laços for aninhados</button>
+    <p class="why">Subir o limite pode derrubar o interpretador, segundo a própria documentação. A pilha explícita faz o mesmo trabalho sem depender da pilha de chamadas.</p>
+  </div>
+</section>
+
+<!-- SOURCES -->
+<section>
+  <div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</div>
+  <ol class="src">
+    <li><a href="https://introcs.cs.princeton.edu/java/23recursion/">2.3 Recursion</a>, Sedgewick &amp; Wayne, <em>Introduction to Programming in Java</em> (Princeton). <span class="next">leia a seguir</span><br>Caso base, passo de redução que converge para o caso base, armadilhas: caso base ausente, sem convergência, memória excessiva.</li>
+    <li><a href="https://docs.python.org/3/library/sys.html#sys.getrecursionlimit">sys.getrecursionlimit / sys.setrecursionlimit</a>, documentação oficial do Python.<br>Profundidade máxima da pilha do interpretador; por que existe; aviso sobre limites altos.</li>
+    <li><a href="https://docs.python.org/3/library/exceptions.html#RecursionError">RecursionError</a>, documentação oficial.<br>Deriva de <code>RuntimeError</code>, lançada ao exceder a profundidade máxima. Todos os códigos desta aula rodaram no CPython 3.11.9 (Windows, 64 bits).</li>
+  </ol>
+</section>
+
+<section>
+  <a class="nextlesson" href="../15-bfs/lesson.html"><span class="lbl">Próxima aula</span><strong>15 · BFS (busca em largura)</strong>: o menor número de passos entre dois pontos de um grafo.</a>
+</section>
+
+</main>
+<script>
+document.querySelectorAll('.q').forEach(function(q){
+  q.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click',function(){
+      q.querySelectorAll('button').forEach(function(x){x.classList.remove('right','wrong')});
+      b.classList.add(b.dataset.ok==='1'?'right':'wrong');
+      if(b.dataset.ok!=='1'){var r=q.querySelector('button[data-ok="1"]');r.classList.add('right');}
+      q.classList.add('done');
+    });
+  });
+});
+</script>
+</body>
+</html>

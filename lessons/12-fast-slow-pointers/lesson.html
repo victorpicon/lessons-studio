@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ponteiros rápido e lento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light;
+    --bg:#FFFFFF; --subtle:#F5F7F9;
+    --ink:#1B2632; --body:#263444; --muted:#4A5D72; --faint:#677A8E;
+    --line:#E3E8ED; --line2:#CBD3DB;
+    --sand-bg:#FCFAF7; --sand-bd:#E6D5C1; --sand-ink:#5B4630;
+    --terms:#5A4BD1; --terms-bg:#ECEAFB;
+    --ok:#2F8A5B; --ok-bg:#E3F3EA; --bad:#B83A31; --bad-bg:#FBE6E3;
+    --focus:#3767A8;
+    --blue:#3767A8; --amber:#B87A12; --purple:#5A4BD1; --green:#2F8A5B; --teal:#0E7C86; --sand:#8A6A3F;
+    --sans:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --head:"Oxanium","Onest",system-ui,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--body)}
+  body{font:16px/1.65 var(--sans)}
+  main{max-width:760px;margin:0 auto;padding:48px 16px 80px}
+  h1{font-size:clamp(24px,3.4vw,30px);font-weight:700;letter-spacing:-0.03em;color:var(--ink);margin:0 0 8px;text-wrap:balance;line-height:1.2}
+  .promise{color:var(--muted);font-size:17px;margin:0 0 20px}
+  h2{font-size:20px;font-weight:600;letter-spacing:-0.03em;color:var(--ink);margin:6px 0 10px;text-wrap:balance;line-height:1.3}
+  section{border-top:1px solid var(--line);padding:32px 0 8px}
+  .sh{display:flex;align-items:center;gap:10px;font:600 12px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--c)}
+  .sh .ic{width:26px;height:26px;border-radius:4px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent)}
+  .sh .ic svg{width:16px;height:16px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  p{margin:0 0 14px}
+  code{font-family:var(--mono);font-size:.9em;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink)}
+  pre{background:#0F161E;color:#D9DFE5;border-radius:4px;padding:14px 16px;overflow-x:auto;font:13.5px/1.6 var(--mono);margin:0 0 16px}
+  pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+  pre .c{color:#7F8EA0} pre .e{color:#F2A49C} pre .k{color:#9CC3F5} pre .o{color:#A9DDBF}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  figure{margin:8px 0 20px;border:1px solid var(--line);border-radius:4px;padding:14px;background:var(--bg)}
+  figure svg{display:block;width:100%;height:auto}
+  svg text{font-family:var(--sans)}
+  svg .m{font-family:var(--mono)}
+  .key{background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:16px 18px;margin:6px 0 20px}
+  .key h3{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--sand-ink)}
+  .key p{margin:0;color:var(--sand-ink)}
+  ul.fix{padding-left:20px;margin:0 0 16px} ul.fix li{margin-bottom:8px}
+  .tw{overflow-x:auto;margin:0 0 16px}
+  table{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:15px}
+  .tw table{margin:0}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  th{font-weight:500;color:var(--muted);font-size:13px}
+  td.r,th.r{text-align:right}
+  tr.hit td{background:var(--sand-bg);color:var(--sand-ink)}
+  dl.terms{margin:0}
+  dl.terms dt{color:var(--terms);font-weight:600;font-family:var(--mono);font-size:14.5px;margin-top:14px}
+  dl.terms dd{margin:2px 0 0}
+  dl.terms .avoid{color:var(--faint);font-size:14px}
+  .q{border:1px solid var(--line);border-radius:4px;padding:16px;margin:0 0 14px}
+  .q > p{font-weight:500;color:var(--ink)}
+  .q button{display:block;width:100%;text-align:left;font:inherit;color:var(--body);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:10px 12px;margin:0 0 8px;cursor:pointer}
+  .q button:hover{background:var(--subtle)}
+  .q button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  .q button.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+  .q button.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+  .q .why{display:none;margin:6px 0 0;color:var(--muted);font-size:15px}
+  .q.done .why{display:block}
+  ol.src{padding-left:20px} ol.src li{margin-bottom:10px}
+  .next{display:inline-block;font-size:12px;font-weight:500;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:0 6px;margin-left:6px}
+  a{color:var(--blue)}
+  .back{display:inline-block;font-size:14px;font-weight:500;color:var(--muted);text-decoration:none;margin:0 0 24px}
+  .back:hover{color:var(--blue)}
+  .prereq{background:#F5F7F9;border:1px solid #E3E8ED;border-radius:4px;padding:12px 14px;margin:0 0 24px;font-size:15px}
+  .prereq .lb{display:block;font:600 11px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px}
+  .prereq ul{margin:0;padding-left:18px} .prereq li{margin:2px 0}
+  .nextlesson{display:block;border:1px solid var(--line2);border-radius:4px;padding:14px 16px;text-decoration:none;color:var(--ink)}
+  .nextlesson:hover{background:var(--subtle)}
+  .nextlesson .lb{display:block;font:600 11px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 6px}
+  .nextlesson strong{font-weight:600}
+  @media print{
+    .q .why{display:block}
+    main{padding-top:0}
+    section{break-inside:avoid-page}
+  }
+</style>
+<link rel="stylesheet" href="../../assets/neo-pastel.css">
+</head>
+<body>
+<main>
+
+<a class="back" href="../../index.html">← Índice da série</a>
+
+<h1>Ponteiros rápido e lento: achar um ciclo sem lembrar por onde passou</h1>
+<p class="promise">Como dois ponteiros, um andando de um em um e outro de dois em dois, descobrem se uma lista encadeada dá voltas (e onde fica o meio dela) usando memória constante.</p>
+
+<div class="prereq">
+  <span class="lb">Pré-requisitos</span>
+  <ul>
+    <li><a href="../02-linked-list/lesson.html">02 · Linked list</a>: nós com <code>.prox</code> e percorrer até <code>None</code>.</li>
+    <li><a href="../08-two-pointers/lesson.html">08 · Two pointers</a>: dois índices andando pela mesma estrutura.</li>
+  </ul>
+</div>
+
+<!-- MAP -->
+<figure aria-label="Mapa: lista encadeada percorrida por dois ponteiros, que respondem se há ciclo e qual é o meio">
+<svg viewBox="0 0 720 200" role="img">
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="as" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="10" y="75" width="140" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="80" y="105" text-anchor="middle" font-size="14" fill="#1B2632">Lista encadeada</text>
+  <rect x="190" y="75" width="140" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="260" y="105" text-anchor="middle" font-size="14" fill="#1B2632" class="m">no = no.prox</text>
+  <line x1="150" y1="100" x2="187" y2="100" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+  <rect x="370" y="65" width="170" height="70" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/>
+  <text x="455" y="92" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600">lento: 1 passo</text>
+  <text x="455" y="115" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600">rápido: 2 passos</text>
+  <line x1="330" y1="100" x2="367" y2="100" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+  <rect x="580" y="25" width="130" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="645" y="55" text-anchor="middle" font-size="14" fill="#1B2632">Tem ciclo?</text>
+  <rect x="580" y="125" width="130" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="645" y="155" text-anchor="middle" font-size="14" fill="#1B2632">Nó do meio</text>
+  <path d="M540 90 L560 90 L560 50 L577 50" fill="none" stroke="#C9A96E" stroke-width="1.5" marker-end="url(#as)"/>
+  <path d="M540 110 L560 110 L560 150 L577 150" fill="none" stroke="#C9A96E" stroke-width="1.5" marker-end="url(#as)"/>
+</svg>
+</figure>
+
+<!-- 1 SCENARIO -->
+<section>
+  <div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/><circle cx="12" cy="12" r="3"/></svg></span>Cenário</div>
+  <h2>Uma playlist em que cada faixa aponta para a próxima</h2>
+  <p>Um player guarda a fila de reprodução como lista encadeada: cada nó tem o número da faixa e uma referência <code>prox</code> para a faixa seguinte. A última aponta para <code>None</code>.</p>
+<pre><code><span class="k">class</span> No:
+    <span class="k">def</span> __init__(self, val):
+        self.val = val
+        self.prox = <span class="k">None</span>
+
+<span class="k">def</span> listar(cabeca):
+    no = cabeca
+    <span class="k">while</span> no <span class="k">is not None</span>:
+        print(no.val)
+        no = no.prox</code></pre>
+  <p>Um recurso novo, “repetir a partir da faixa 3”, foi feito ligando a faixa 6 de volta à faixa 3. Ninguém avisou a função <code>listar</code>.</p>
+<figure aria-label="Lista 1 a 6 em que o nó 6 aponta de volta para o nó 3">
+<svg viewBox="0 0 720 170" role="img">
+  <defs>
+    <marker id="ab2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#B83A31"/></marker>
+  </defs>
+  <text x="20" y="24" font-size="13" fill="#4A5D72" class="m">cabeca</text>
+  <g font-size="15" class="m" text-anchor="middle" fill="#1B2632">
+    <rect x="20" y="40" width="80" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="60" y="65">1</text>
+    <rect x="135" y="40" width="80" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="175" y="65">2</text>
+    <rect x="250" y="40" width="80" height="40" rx="4" fill="#FCFAF7" stroke="#C9A96E"/><text x="290" y="65">3</text>
+    <rect x="365" y="40" width="80" height="40" rx="4" fill="#FCFAF7" stroke="#C9A96E"/><text x="405" y="65">4</text>
+    <rect x="480" y="40" width="80" height="40" rx="4" fill="#FCFAF7" stroke="#C9A96E"/><text x="520" y="65">5</text>
+    <rect x="595" y="40" width="80" height="40" rx="4" fill="#FCFAF7" stroke="#C9A96E"/><text x="635" y="65">6</text>
+  </g>
+  <g stroke="#3767A8" stroke-width="1.5">
+    <line x1="100" y1="60" x2="132" y2="60" marker-end="url(#ab2)"/>
+    <line x1="215" y1="60" x2="247" y2="60" marker-end="url(#ab2)"/>
+    <line x1="330" y1="60" x2="362" y2="60" marker-end="url(#ab2)"/>
+    <line x1="445" y1="60" x2="477" y2="60" marker-end="url(#ab2)"/>
+    <line x1="560" y1="60" x2="592" y2="60" marker-end="url(#ab2)"/>
+  </g>
+  <path d="M635 80 L635 115 L290 115 L290 84" fill="none" stroke="#B83A31" stroke-width="1.5" marker-end="url(#ar2)"/>
+  <text x="462" y="140" text-anchor="middle" font-size="12" fill="#B83A31" class="m">6.prox = 3</text>
+  <text x="20" y="160" font-size="12" fill="#677A8E">em areia: o ciclo 3 → 4 → 5 → 6 → 3</text>
+</svg>
+</figure>
+</section>
+
+<!-- 2 WHAT BREAKS -->
+<section>
+  <div class="sh" style="--c:var(--bad)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>O que quebra</div>
+  <h2>O laço nunca encontra <code>None</code></h2>
+  <p>Percorrendo a lista do desenho (cortado à força em 15 passos, porque sozinho ele não para):</p>
+<pre><code>[1, 2, 3, 4, 5, 6, 3, 4, 5, 6, 3, 4, 5, 6, 3] ... <span class="e">nunca termina</span></code></pre>
+  <p>A correção óbvia é anotar cada nó visitado num <code>set</code> e parar ao rever um deles:</p>
+<pre><code><span class="k">def</span> tem_ciclo_set(cabeca):
+    vistos = set()
+    no = cabeca
+    <span class="k">while</span> no <span class="k">is not None</span>:
+        <span class="k">if</span> no <span class="k">in</span> vistos:
+            <span class="k">return True</span>
+        vistos.add(no)
+        no = no.prox
+    <span class="k">return False</span></code></pre>
+  <p>Funciona, mas cobra caro. Numa fila de <span class="num">1 000 000</span> nós com ciclo começando no meio, medido com <code>tracemalloc</code>:</p>
+<pre><code>set:   True, pico de memória extra 50.3 MB, 0.12 s</code></pre>
+  <p>São 50 MB só para guardar “por onde já passei”, e o custo cresce com o tamanho da lista. Num dispositivo com pouca memória, ou com listas de dezenas de milhões de nós, isso deixa de ser opção.</p>
+</section>
+
+<!-- 3 WHY -->
+<section>
+  <div class="sh" style="--c:var(--amber)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</div>
+  <h2>Um único ponteiro só reconhece um ciclo se lembrar do passado</h2>
+  <p>Um ponteiro sozinho, olhando só o nó atual, não distingue “nó 3 pela primeira vez” de “nó 3 pela segunda vez”. Para perceber a repetição ele precisa de memória, e é essa memória que o <code>set</code> paga.</p>
+  <p>Mas há outra forma de notar que se está andando em círculos: pense numa pista de corrida. Se dois corredores largam juntos e um é mais rápido, numa reta o rápido some na frente e nunca mais é visto. Numa pista circular, o rápido acaba <em>alcançando</em> o lento por trás. O encontro é a prova de que a pista é circular, e nenhum dos dois precisou anotar nada.</p>
+</section>
+
+<!-- 4 NAME -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg></span>O nome</div>
+  <h2>Isso é o algoritmo de Floyd, a “tartaruga e a lebre”</h2>
+  <div class="key">
+    <h3>Ideia central</h3>
+    <p>Dois ponteiros partem da cabeça: o <strong>lento</strong> (tartaruga) anda um nó por passo, o <strong>rápido</strong> (lebre) anda dois. Se o rápido chega a <code>None</code>, não há ciclo. Se os dois caem no mesmo nó, há ciclo. Memória extra: só os dois ponteiros, O(1).</p>
+  </div>
+  <p>O padrão geral chama-se <em>fast &amp; slow pointers</em>. Knuth atribui o algoritmo a Robert W. Floyd, mas ele não aparece nos trabalhos publicados de Floyd, e a atribuição pode estar errada.</p>
+</section>
+
+<!-- 5 HOW IT SOLVES -->
+<section>
+  <div class="sh" style="--c:var(--green)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>Como resolve</div>
+  <h2>A lebre alcança a tartaruga dentro do ciclo</h2>
+<pre><code><span class="k">def</span> tem_ciclo(cabeca):
+    lento = rapido = cabeca
+    <span class="k">while</span> rapido <span class="k">is not None and</span> rapido.prox <span class="k">is not None</span>:
+        lento = lento.prox              <span class="c"># 1 passo</span>
+        rapido = rapido.prox.prox       <span class="c"># 2 passos</span>
+        <span class="k">if</span> lento <span class="k">is</span> rapido:              <span class="c"># mesmo nó, não só mesmo valor</span>
+            <span class="k">return True</span>
+    <span class="k">return False</span>                        <span class="c"># a lebre achou o fim</span></code></pre>
+  <p>Passo a passo na playlist (1 → … → 6 → 3):</p>
+  <div class="tw"><table>
+    <tr><th>Passo</th><th>lento</th><th>rápido</th><th>Distância (rápido à frente, no ciclo)</th></tr>
+    <tr><td class="num">0</td><td class="num">1</td><td class="num">1</td><td>ainda fora do ciclo</td></tr>
+    <tr><td class="num">1</td><td class="num">2</td><td class="num">3</td><td>rápido entrou no ciclo</td></tr>
+    <tr><td class="num">2</td><td class="num">3</td><td class="num">5</td><td class="num">2</td></tr>
+    <tr><td class="num">3</td><td class="num">4</td><td class="num">3</td><td class="num">3</td></tr>
+    <tr class="hit"><td class="num">4</td><td class="num">5</td><td class="num">5</td><td class="num">4 = volta completa → encontro</td></tr>
+  </table></div>
+  <ul class="fix">
+    <li><strong>Remove o laço infinito.</strong> Sem ciclo, o rápido chega ao <code>None</code> e a função devolve <code>False</code>. A condição testa <code>rapido</code> <em>e</em> <code>rapido.prox</code> porque ele vai pular dois nós.</li>
+    <li><strong>Garante o encontro.</strong> Quando os dois estão dentro do ciclo, a distância entre eles cresce exatamente 1 por passo. Uma hora ela vira múltiplo do tamanho do ciclo (aqui, 4), e nesse instante os dois estão no mesmo nó. Nunca há “pulo por cima”.</li>
+    <li><strong>Remove o <code>set</code>.</strong> Na mesma fila de 1 milhão de nós:
+<pre><code>set:    True, pico extra 50.3 MB, 0.12 s
+floyd:  True, pico extra 24 B,    0.04 s</code></pre></li>
+  </ul>
+  <p><strong>Bônus: onde o ciclo começa.</strong> Depois do encontro, volte o lento para a cabeça e ande com os dois de um em um. Eles se encontram no primeiro nó do ciclo. Na playlist: lento sai do 1, rápido do 5; depois 2 e 6; depois 3 e 3. A função devolve o nó 3.</p>
+<pre><code><span class="k">def</span> inicio_do_ciclo(cabeca):
+    lento = rapido = cabeca
+    <span class="k">while</span> rapido <span class="k">is not None and</span> rapido.prox <span class="k">is not None</span>:
+        lento, rapido = lento.prox, rapido.prox.prox
+        <span class="k">if</span> lento <span class="k">is</span> rapido:
+            <span class="k">break</span>
+    <span class="k">else</span>:
+        <span class="k">return None</span>                     <span class="c"># sem ciclo</span>
+    lento = cabeca
+    <span class="k">while</span> lento <span class="k">is not</span> rapido:
+        lento, rapido = lento.prox, rapido.prox
+    <span class="k">return</span> lento
+
+inicio_do_ciclo(playlist).val    <span class="c"># 3</span></code></pre>
+</section>
+
+<!-- MIDDLE -->
+<section>
+  <div class="sh" style="--c:var(--teal)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 8l-3 4 3 4M19 8l3 4-3 4"/></svg></span>Mesma ideia, outro problema</div>
+  <h2>Achar o nó do meio numa só passada</h2>
+  <p>Sem ciclo, a mesma dupla resolve outra pergunta comum: qual é o nó do meio? A lebre anda o dobro, então quando ela chega ao fim, a tartaruga está na metade. Não é preciso contar o tamanho antes.</p>
+<pre><code><span class="k">def</span> meio(cabeca):
+    lento = rapido = cabeca
+    <span class="k">while</span> rapido <span class="k">is not None and</span> rapido.prox <span class="k">is not None</span>:
+        lento = lento.prox
+        rapido = rapido.prox.prox
+    <span class="k">return</span> lento</code></pre>
+  <div class="tw"><table>
+    <tr><th>Lista 1 → 2 → 3 → 4 → 5</th><th>lento</th><th>rápido</th></tr>
+    <tr><td>início</td><td class="num">1</td><td class="num">1</td></tr>
+    <tr><td>passo 1</td><td class="num">2</td><td class="num">3</td></tr>
+    <tr class="hit"><td>passo 2: <code>rapido.prox</code> é <code>None</code>, para</td><td class="num">3</td><td class="num">5</td></tr>
+  </table></div>
+<pre><code>meio(1→2→3→4→5).val      <span class="c"># 3</span>
+meio(1→2→3→4→5→6).val    <span class="c"># 4  → com tamanho par, o segundo dos dois do meio</span>
+meio(7).val              <span class="c"># 7</span></code></pre>
+</section>
+
+<!-- COMPLEXITY / WHEN -->
+<section>
+  <div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Custo e quando usar</div>
+  <h2>Tempo linear, memória constante</h2>
+  <div class="tw"><table>
+    <tr><th>Abordagem</th><th>Tempo</th><th>Memória extra</th></tr>
+    <tr><td>Percorrer até <code>None</code></td><td>não termina se houver ciclo</td><td class="num">O(1)</td></tr>
+    <tr><td><code>set</code> de visitados</td><td class="num">O(n)</td><td class="num">O(n)</td></tr>
+    <tr><td>Floyd (rápido e lento)</td><td class="num">O(μ + λ)</td><td class="num">O(1)</td></tr>
+  </table></div>
+  <p>μ é quantos nós há antes do ciclo e λ o tamanho do ciclo. Na playlist, μ = 2 (nós 1 e 2) e λ = 4 (nós 3 a 6). Como μ + λ nunca passa do número de nós, isso é O(n).</p>
+  <ul class="fix">
+    <li><strong>Detectar ciclo</strong> em lista encadeada ou em qualquer sequência “próximo de x”, como <code>x = f(x)</code> repetido.</li>
+    <li><strong>Achar onde o ciclo começa</strong> e qual o seu tamanho, ainda em O(1) de memória.</li>
+    <li><strong>Achar o meio</strong> de uma lista encadeada numa passada, por exemplo para dividi-la ao meio.</li>
+    <li><strong>Prefira o <code>set</code></strong> quando memória não importa e você quer o código mais simples possível ou precisa saber todos os nós visitados.</li>
+  </ul>
+</section>
+
+<!-- TERMS -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</div>
+  <dl class="terms">
+    <dt>ciclo</dt><dd>Trecho de uma lista encadeada em que seguir <code>.prox</code> leva de volta a um nó já visitado, para sempre. <span class="avoid">Evite: “loop na lista”, que confunde com o laço do código.</span></dd>
+    <dt>fast &amp; slow pointers</dt><dd>Padrão com dois ponteiros na mesma estrutura, andando em velocidades diferentes. <span class="avoid">Evite: “two pointers”, que em geral são índices vindos de pontas opostas.</span></dd>
+    <dt>algoritmo de Floyd</dt><dd>Detecção de ciclo com um ponteiro de 1 passo e outro de 2 passos; há ciclo se e só se eles se encontram. Também chamado de “tartaruga e lebre”.</dd>
+    <dt>μ (mu)</dt><dd>Posição do primeiro nó do ciclo, ou seja, quantos nós vêm antes dele.</dd>
+    <dt>λ (lambda)</dt><dd>Quantidade de nós dentro do ciclo.</dd>
+    <dt>is</dt><dd>Operador que testa se duas referências apontam para o <em>mesmo objeto</em>. <span class="avoid">Evite usar <code>==</code> aqui: dois nós diferentes podem ter o mesmo valor.</span></dd>
+    <dt>memória O(1)</dt><dd>Memória extra que não cresce com o tamanho da entrada.</dd>
+  </dl>
+</section>
+
+<!-- CHECK -->
+<section>
+  <div class="sh" style="--c:var(--teal)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg></span>Verifique</div>
+
+  <div class="q">
+    <p>1. A lista é <code>1 → 2</code> e o nó 2 aponta para si mesmo. <code>tem_ciclo</code> detecta?</p>
+    <button data-ok="1">Sim: um ciclo de um nó só também é ciclo</button>
+    <button data-ok="0">Não: o rápido pula o nó 2 e nunca encontra o lento</button>
+    <button data-ok="0">Levanta AttributeError</button>
+    <p class="why">Testado: <code>True</code>. Dentro de um ciclo de tamanho 1, qualquer distância é múltiplo de 1, então eles se encontram no nó 2 assim que o lento chega lá.</p>
+  </div>
+
+  <div class="q">
+    <p>2. Por que não fazer os dois ponteiros andarem um nó por passo, com o rápido largando um nó à frente?</p>
+    <button data-ok="0">Funcionaria igual, só mais devagar</button>
+    <button data-ok="1">A distância entre eles nunca muda, então nunca se encontram</button>
+    <button data-ok="0">Daria IndexError</button>
+    <p class="why">O encontro depende de a distância crescer 1 a cada passo até virar múltiplo de λ. Com a mesma velocidade ela fica fixa. Testado na playlist com 1000 passos: nenhum encontro.</p>
+  </div>
+
+  <div class="q">
+    <p>3. <code>meio()</code> numa lista de 8 nós com valores 10, 20, …, 80. Qual valor sai?</p>
+    <button data-ok="0">40</button>
+    <button data-ok="1">50</button>
+    <button data-ok="0">Depende de haver ciclo</button>
+    <p class="why">Com tamanho par, a função devolve o segundo dos dois do meio, como no exemplo 1→…→6 que devolveu 4. Em 8 nós os do meio são 40 e 50, então sai 50.</p>
+  </div>
+
+  <div class="q">
+    <p>4. Um sistema embarcado tem 2 MB livres e precisa checar se uma lista de 5 milhões de nós tem ciclo. Qual abordagem?</p>
+    <button data-ok="0"><code>set</code> de visitados</button>
+    <button data-ok="1">Floyd, com dois ponteiros</button>
+    <button data-ok="0">Percorrer até <code>None</code> com um contador</button>
+    <p class="why">O <code>set</code> gastou ~50 MB para 1 milhão de nós. Floyd usa só duas referências. Percorrer até <code>None</code> nunca termina se houver ciclo.</p>
+  </div>
+</section>
+
+<!-- SOURCES -->
+<section>
+  <div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</div>
+  <ol class="src">
+    <li><a href="https://en.wikipedia.org/wiki/Cycle_detection#Floyd's_tortoise_and_hare">Cycle detection: Floyd's tortoise and hare</a>, Wikipedia. <span class="next">leia a seguir</span><br>Ponteiros de 1 e 2 passos, por que se encontram (distância cresce 1 por passo), como achar μ e λ, O(μ + λ) de tempo e O(1) de memória, nota sobre a atribuição a Floyd por Knuth.</li>
+    <li><a href="https://docs.python.org/3/library/tracemalloc.html">tracemalloc</a>, documentação oficial do Python.<br>Usado para medir o pico de memória do <code>set</code> e do Floyd.</li>
+  </ol>
+  <p>O uso para achar o meio da lista é consequência direta das velocidades 1 e 2; foi verificado rodando o código acima. Tempos e saídas medidos com CPython 3.11.9 (Windows, 64 bits).</p>
+</section>
+
+<section>
+  <a class="nextlesson" href="../13-monotonic-stack/lesson.html"><span class="lb">Próxima aula</span><strong>13 · Monotonic stack</strong>: “quantos dias até esquentar” em O(n) com uma pilha →</a>
+</section>
+
+</main>
+<script>
+document.querySelectorAll('.q').forEach(function(q){
+  q.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click',function(){
+      q.querySelectorAll('button').forEach(function(x){x.classList.remove('right','wrong')});
+      b.classList.add(b.dataset.ok==='1'?'right':'wrong');
+      if(b.dataset.ok!=='1'){var r=q.querySelector('button[data-ok="1"]');r.classList.add('right');}
+      q.classList.add('done');
+    });
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Programação dinâmica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light;
+    --bg:#FFFFFF; --subtle:#F5F7F9;
+    --ink:#1B2632; --body:#263444; --muted:#4A5D72; --faint:#677A8E;
+    --line:#E3E8ED; --line2:#CBD3DB;
+    --sand-bg:#FCFAF7; --sand-bd:#E6D5C1; --sand-ink:#5B4630;
+    --terms:#5A4BD1; --terms-bg:#ECEAFB;
+    --ok:#2F8A5B; --ok-bg:#E3F3EA; --bad:#B83A31; --bad-bg:#FBE6E3;
+    --focus:#3767A8;
+    --blue:#3767A8; --amber:#B87A12; --purple:#5A4BD1; --green:#2F8A5B; --teal:#0E7C86; --sand:#8A6A3F;
+    --sans:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --head:"Oxanium","Onest",system-ui,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--body)}
+  body{font:16px/1.65 var(--sans)}
+  main{max-width:760px;margin:0 auto;padding:48px 16px 80px}
+  h1{font-size:clamp(24px,3.4vw,30px);font-weight:700;letter-spacing:-0.03em;color:var(--ink);margin:0 0 8px;text-wrap:balance;line-height:1.2}
+  .promise{color:var(--muted);font-size:17px;margin:0 0 20px}
+  h2{font-size:20px;font-weight:600;letter-spacing:-0.03em;color:var(--ink);margin:6px 0 10px;text-wrap:balance;line-height:1.3}
+  h3.sub{font-size:16px;font-weight:600;color:var(--ink);margin:22px 0 8px}
+  section{border-top:1px solid var(--line);padding:32px 0 8px}
+  .sh{display:flex;align-items:center;gap:10px;font:600 12px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--c)}
+  .sh .ic{width:26px;height:26px;border-radius:4px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent)}
+  .sh .ic svg{width:16px;height:16px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  p{margin:0 0 14px}
+  code{font-family:var(--mono);font-size:.9em;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink)}
+  pre{background:#0F161E;color:#D9DFE5;border-radius:4px;padding:14px 16px;overflow-x:auto;font:13.5px/1.6 var(--mono);margin:0 0 16px}
+  pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+  pre .c{color:#7F8EA0} pre .e{color:#F2A49C} pre .k{color:#9CC3F5} pre .o{color:#A9DDBF}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  figure{margin:8px 0 20px;border:1px solid var(--line);border-radius:4px;padding:14px;background:var(--bg)}
+  figure svg{display:block;width:100%;height:auto}
+  svg text{font-family:var(--sans)}
+  svg .m{font-family:var(--mono)}
+  .key{background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:16px 18px;margin:6px 0 20px}
+  .key h3{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--sand-ink)}
+  .key p{margin:0;color:var(--sand-ink)}
+  ul.fix{padding-left:20px;margin:0 0 16px} ul.fix li{margin-bottom:8px}
+  table{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:15px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  th{font-weight:500;color:var(--muted);font-size:13px}
+  td.r{text-align:right}
+  .tw{overflow-x:auto}
+  dl.terms{margin:0}
+  dl.terms dt{color:var(--terms);font-weight:600;font-family:var(--mono);font-size:14.5px;margin-top:14px}
+  dl.terms dd{margin:2px 0 0}
+  dl.terms .avoid{color:var(--faint);font-size:14px}
+  .q{border:1px solid var(--line);border-radius:4px;padding:16px;margin:0 0 14px}
+  .q > p{font-weight:500;color:var(--ink)}
+  .q button{display:block;width:100%;text-align:left;font:inherit;color:var(--body);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:10px 12px;margin:0 0 8px;cursor:pointer}
+  .q button:hover{background:var(--subtle)}
+  .q button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  .q button.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+  .q button.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+  .q .why{display:none;margin:6px 0 0;color:var(--muted);font-size:15px}
+  .q.done .why{display:block}
+  ol.src{padding-left:20px} ol.src li{margin-bottom:10px}
+  .next{display:inline-block;font-size:12px;font-weight:500;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:0 6px;margin-left:6px}
+  a{color:var(--blue)}
+  .back{display:inline-block;font-size:13.5px;color:var(--muted);text-decoration:none;margin:0 0 18px}
+  .back:hover{color:var(--blue)}
+  .pre{background:#F5F7F9;border:1px solid #E3E8ED;border-radius:4px;padding:12px 14px;margin:0 0 24px;font-size:14.5px}
+  .pre .lbl{display:block;font:600 11px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px}
+  .pre ul{list-style:none;margin:0;padding:0}
+  .pre li{margin:0 0 4px} .pre li:last-child{margin:0}
+  .pre li span{color:var(--muted)}
+  .nextlesson{display:block;border:1px solid var(--line2);border-radius:4px;padding:14px 16px;text-decoration:none;color:var(--ink);margin:8px 0 0}
+  .nextlesson:hover{background:var(--subtle)}
+  .nextlesson .lbl{display:block;font:600 11px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 6px}
+  .nextlesson strong{font-weight:600}
+  @media print{
+    .q .why{display:block}
+    main{padding-top:0}
+    section{break-inside:avoid-page}
+  }
+</style>
+<link rel="stylesheet" href="../../assets/neo-pastel.css">
+</head>
+<body>
+<main>
+<a class="back" href="../../index.html">← Índice da série</a>
+
+<h1>Programação dinâmica: resolver cada subproblema uma vez só</h1>
+<p class="promise">Por que calcular o troco mínimo de 40 centavos fez 313 milhões de chamadas recursivas, e como um dicionário ou uma tabela derrubam isso para 41 subproblemas.</p>
+
+<div class="pre">
+  <span class="lbl">Pré-requisitos</span>
+  <ul>
+    <li><a href="../14-recursion/lesson.html">14 · Recursão</a> <span>— escrever a resposta em termos de entradas menores, com caso base</span></li>
+    <li><a href="../04-hash-table/lesson.html">04 · Hash table</a> <span>— dicionário com busca O(1), que vira o cache (memo)</span></li>
+    <li><a href="../01-array/lesson.html">01 · Array</a> <span>— lista indexada por posição, que vira a tabela</span></li>
+  </ul>
+</div>
+
+<!-- MAP -->
+<figure aria-label="Mapa: troco de 40 centavos por recursão ingênua ou por programação dinâmica">
+<svg viewBox="0 0 720 210" role="img">
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#CBD3DB"/></marker>
+  </defs>
+  <rect x="10" y="80" width="130" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="75" y="102" text-anchor="middle" font-size="14" fill="#1B2632">Troco de 40 ¢</text>
+  <text x="75" y="120" text-anchor="middle" font-size="12" fill="#4A5D72" class="m">moedas 1, 3, 4</text>
+  <line x1="140" y1="105" x2="177" y2="105" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+  <rect x="180" y="80" width="120" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="240" y="102" text-anchor="middle" font-size="14" fill="#1B2632">Recorrência</text>
+  <text x="240" y="120" text-anchor="middle" font-size="12" fill="#4A5D72">1 + melhor(v − m)</text>
+  <path d="M300 95 L320 95 L320 45 L347 45" fill="none" stroke="#CBD3DB" stroke-width="1.5" marker-end="url(#ag)"/>
+  <rect x="350" y="20" width="170" height="50" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+  <text x="435" y="50" text-anchor="middle" font-size="14" fill="#677A8E">recursão ingênua</text>
+  <line x1="520" y1="45" x2="557" y2="45" stroke="#CBD3DB" stroke-width="1.5" marker-end="url(#ag)"/>
+  <rect x="560" y="20" width="150" height="50" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+  <text x="635" y="50" text-anchor="middle" font-size="13" fill="#677A8E" class="m">313 mi chamadas</text>
+  <path d="M300 115 L320 115 L320 165 L347 165" fill="none" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+  <rect x="350" y="140" width="170" height="50" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/>
+  <text x="435" y="161" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600">programação dinâmica</text>
+  <text x="435" y="180" text-anchor="middle" font-size="12" fill="#5B4630">memo ou tabela</text>
+  <line x1="520" y1="165" x2="557" y2="165" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+  <rect x="560" y="140" width="150" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="635" y="170" text-anchor="middle" font-size="13" fill="#1B2632" class="m">41 subproblemas</text>
+</svg>
+</figure>
+
+<!-- 1 SCENARIO -->
+<section>
+  <div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></span>Cenário</div>
+  <h2>Uma máquina de troco com moedas de 1, 3 e 4</h2>
+  <p>Uma máquina de um fliperama devolve troco em fichas de <span class="num">1</span>, <span class="num">3</span> e <span class="num">4</span> centavos e quer usar o <strong>menor número de fichas</strong> possível.</p>
+  <p>O instinto é pegar sempre a maior que cabe. Para 6 centavos isso dá <code>[4, 1, 1]</code>, 3 fichas. Mas <code>[3, 3]</code> usa só 2. O atalho guloso erra, então é preciso considerar todas as opções.</p>
+  <p>A forma correta de pensar: a primeira ficha é 1, 3 ou 4. Depois dela sobra um troco menor, que é o mesmo problema. Logo:</p>
+<pre><code>min_moedas(v) = 1 + min( min_moedas(v - 1), min_moedas(v - 3), min_moedas(v - 4) )
+min_moedas(0) = 0</code></pre>
+</section>
+
+<!-- 2 WHAT BREAKS -->
+<section>
+  <div class="sh" style="--c:var(--bad)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>O que quebra</div>
+  <h2>A fórmula está certa, mas a máquina trava</h2>
+  <p>Traduzindo a fórmula direto para Python, com um contador de chamadas:</p>
+<pre><code>MOEDAS = (1, 3, 4)
+chamadas = 0
+
+<span class="k">def</span> min_moedas(v):
+    <span class="k">global</span> chamadas
+    chamadas += 1
+    <span class="k">if</span> v == 0:
+        <span class="k">return</span> 0
+    melhor = float(<span class="o">'inf'</span>)
+    <span class="k">for</span> m <span class="k">in</span> MOEDAS:
+        <span class="k">if</span> m <= v:
+            melhor = min(melhor, 1 + min_moedas(v - m))
+    <span class="k">return</span> melhor</code></pre>
+  <div class="tw"><table>
+    <tr><th>Troco</th><th class="r">Resposta</th><th class="r">Chamadas</th><th class="r">Tempo</th></tr>
+    <tr><td class="num">6</td><td class="r num">2</td><td class="r num">24</td><td class="r num">0,00 s</td></tr>
+    <tr><td class="num">20</td><td class="r num">5</td><td class="r num">20 736</td><td class="r num">0,01 s</td></tr>
+    <tr><td class="num">30</td><td class="r num">8</td><td class="r num">2 550 408</td><td class="r num">1,30 s</td></tr>
+    <tr><td class="num">35</td><td class="r num">9</td><td class="r num">28 284 464</td><td class="r num">14,72 s</td></tr>
+    <tr><td class="num">40</td><td class="r num">10</td><td class="r num">313 679 521</td><td class="r num">161,21 s</td></tr>
+  </table></div>
+  <p>Cada 5 centavos a mais multiplicam o trabalho por cerca de 11. Um troco de 40 centavos levou quase 3 minutos (medido no CPython 3.11.9). Um de 100 centavos não termina em tempo útil.</p>
+</section>
+
+<!-- 3 WHY -->
+<section>
+  <div class="sh" style="--c:var(--amber)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</div>
+  <h2>A mesma pergunta é respondida de novo, e de novo</h2>
+  <p>Abrindo as primeiras chamadas de <code>min_moedas(6)</code>: o número em cada caixa é o troco que aquela chamada calcula.</p>
+<figure aria-label="Árvore de chamadas de min_moedas(6) com subproblemas repetidos">
+<svg viewBox="0 0 720 240" role="img">
+  <g fill="none" stroke="#3767A8" stroke-width="1.3">
+    <line x1="360" y1="38" x2="250" y2="70"/><line x1="360" y1="38" x2="510" y2="70"/><line x1="360" y1="38" x2="640" y2="70"/>
+    <line x1="250" y1="98" x2="100" y2="130"/><line x1="250" y1="98" x2="250" y2="130"/><line x1="250" y1="98" x2="340" y2="130"/>
+    <line x1="510" y1="98" x2="470" y2="130"/><line x1="510" y1="98" x2="550" y2="130"/>
+    <line x1="640" y1="98" x2="640" y2="130"/>
+    <line x1="100" y1="158" x2="40" y2="190"/><line x1="100" y1="158" x2="100" y2="190"/><line x1="100" y1="158" x2="160" y2="190"/>
+    <line x1="250" y1="158" x2="250" y2="190"/><line x1="340" y1="158" x2="340" y2="190"/>
+    <line x1="470" y1="158" x2="470" y2="190"/><line x1="640" y1="158" x2="640" y2="190"/>
+  </g>
+  <g font-size="13" class="m" text-anchor="middle">
+    <rect x="338" y="10" width="44" height="28" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="360" y="29" fill="#1B2632">6</text>
+    <rect x="228" y="70" width="44" height="28" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="250" y="89" fill="#1B2632">5</text>
+    <rect x="488" y="70" width="44" height="28" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="510" y="89" fill="#1B2632">3</text>
+    <rect x="618" y="70" width="44" height="28" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="640" y="89" fill="#B83A31">2</text>
+    <rect x="78" y="130" width="44" height="28" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="100" y="149" fill="#1B2632">4</text>
+    <rect x="228" y="130" width="44" height="28" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="250" y="149" fill="#B83A31">2</text>
+    <rect x="318" y="130" width="44" height="28" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="340" y="149" fill="#1B2632">1</text>
+    <rect x="448" y="130" width="44" height="28" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="470" y="149" fill="#B83A31">2</text>
+    <rect x="528" y="130" width="44" height="28" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="550" y="149" fill="#1B2632">0</text>
+    <rect x="618" y="130" width="44" height="28" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="640" y="149" fill="#1B2632">1</text>
+    <rect x="18" y="190" width="44" height="28" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="40" y="209" fill="#1B2632">3</text>
+    <rect x="78" y="190" width="44" height="28" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="100" y="209" fill="#1B2632">1</text>
+    <rect x="138" y="190" width="44" height="28" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="160" y="209" fill="#1B2632">0</text>
+    <rect x="228" y="190" width="44" height="28" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="250" y="209" fill="#1B2632">1</text>
+    <rect x="318" y="190" width="44" height="28" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="340" y="209" fill="#1B2632">0</text>
+    <rect x="448" y="190" width="44" height="28" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="470" y="209" fill="#1B2632">1</text>
+    <rect x="618" y="190" width="44" height="28" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="640" y="209" fill="#1B2632">0</text>
+  </g>
+  <text x="40" y="234" font-size="12" fill="#677A8E" text-anchor="middle">…</text>
+  <text x="250" y="234" font-size="12" fill="#677A8E" text-anchor="middle">…</text>
+  <text x="470" y="234" font-size="12" fill="#677A8E" text-anchor="middle">…</text>
+</svg>
+</figure>
+  <p><code>min_moedas(2)</code> aparece três vezes só nesses níveis, e cada vez recalcula tudo abaixo dele. Contando a árvore inteira das 24 chamadas:</p>
+  <div class="tw"><table>
+    <tr><th>Troco calculado</th><td class="num">6</td><td class="num">5</td><td class="num">4</td><td class="num">3</td><td class="num">2</td><td class="num">1</td><td class="num">0</td></tr>
+    <tr><th>Vezes</th><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">2</td><td class="num">4</td><td class="num">6</td><td class="num">9</td></tr>
+  </table></div>
+  <p>Só existem 7 perguntas diferentes (troco 0 a 6), mas foram feitas 24 chamadas. Em <code>min_moedas(30)</code>, a pergunta “troco de 10?” foi respondida <span class="num">7 921</span> vezes, e “troco de 1?”, <span class="num">602 070</span> vezes. Sempre com a mesma resposta. A árvore cresce exponencialmente porque cada nó abre até 3 filhos, mas a quantidade de perguntas <em>distintas</em> cresce só de 1 em 1.</p>
+</section>
+
+<!-- 4 NAME -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg></span>O nome</div>
+  <h2>Isso é <em>programação dinâmica</em></h2>
+  <div class="key">
+    <h3>Ideia central</h3>
+    <p>Programação dinâmica resolve um problema quebrando-o em subproblemas que <strong>se repetem</strong>, e resolve cada subproblema distinto <strong>uma vez só</strong>, guardando a resposta para reusar.</p>
+  </div>
+  <p>O método foi desenvolvido por Richard Bellman nos anos 1950. Ele funciona quando o problema tem duas propriedades:</p>
+  <ul class="fix">
+    <li><strong>Subestrutura ótima:</strong> a melhor resposta é montada a partir das melhores respostas dos subproblemas. Aqui: o melhor troco para 6 é uma ficha mais o melhor troco para o que sobra.</li>
+    <li><strong>Subproblemas sobrepostos:</strong> os mesmos subproblemas aparecem muitas vezes, como o <code>min_moedas(2)</code> da árvore. É isso que separa programação dinâmica de dividir e conquistar: no <a href="../20-merge-quick-sort/lesson.html">merge sort</a>, as duas metades nunca se repetem.</li>
+  </ul>
+  <p>Há dois jeitos de aplicar: <strong>de cima para baixo</strong> (top-down, com <em>memoização</em>) e <strong>de baixo para cima</strong> (bottom-up, com <em>tabela</em>).</p>
+</section>
+
+<!-- 5 HOW IT SOLVES -->
+<section>
+  <div class="sh" style="--c:var(--green)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>Como resolve</div>
+  <h2>Top-down: a mesma recursão, com um cache na frente</h2>
+  <p>Memoização: antes de calcular, olha se a resposta já está guardada; depois de calcular, guarda. O Python já traz isso pronto em <code>functools.cache</code>, que a documentação descreve como um cache sem limite, “às vezes chamado de memoize”, implementado como uma consulta a um dicionário com os argumentos da função como chave:</p>
+<pre><code><span class="k">from</span> functools <span class="k">import</span> cache
+
+MOEDAS = (1, 3, 4)
+
+<span class="o">@cache</span>
+<span class="k">def</span> min_moedas(v):
+    <span class="k">if</span> v == 0:
+        <span class="k">return</span> 0
+    <span class="k">return</span> min(1 + min_moedas(v - m) <span class="k">for</span> m <span class="k">in</span> MOEDAS <span class="k">if</span> m <= v)
+
+min_moedas(40)             <span class="c"># 10, em 0,095 ms</span>
+min_moedas.cache_info()
+<span class="c"># CacheInfo(hits=75, misses=41, maxsize=None, currsize=41)</span></code></pre>
+  <p>O <code>cache_info()</code> conta a história: <span class="num">41</span> <em>misses</em> (os trocos 0 a 40, cada um calculado uma vez) e <span class="num">75</span> <em>hits</em> (perguntas repetidas respondidas pelo dicionário). As 313 milhões de chamadas e os 161 s viraram 116 consultas e menos de um décimo de milissegundo.</p>
+  <ul class="fix">
+    <li><strong>Tira a repetição.</strong> Cada subproblema distinto é calculado uma vez. O custo passa a ser (nº de subproblemas) × (trabalho por subproblema) = <span class="num">valor × 3</span>.</li>
+    <li><strong>Custo que fica: a pilha.</strong> Ainda é recursão, e a primeira chamada desce até o 0. Com <code>min_moedas(5000)</code> deu <code>RecursionError</code>, porque o limite padrão do Python é 1 000 níveis.</li>
+    <li><strong>Requisito:</strong> os argumentos precisam ser hashable, porque viram chave de dicionário. Lista como argumento não funciona; tupla sim.</li>
+  </ul>
+
+  <h2>Bottom-up: preencher a tabela do 0 para cima</h2>
+  <p>Se a resposta de <code>v</code> só depende de valores menores, dá para calcular na ordem 0, 1, 2… numa lista, sem recursão nenhuma. Quando chega a vez de <code>dp[v]</code>, tudo de que ele precisa já está pronto.</p>
+<figure aria-label="Tabela dp de 0 a 6 e como dp[6] é calculado">
+<svg viewBox="0 0 720 190" role="img">
+  <defs><marker id="ms" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker></defs>
+  <g fill="none" stroke="#C9A96E" stroke-width="1.5">
+    <path d="M535 78 C 545 50, 585 50, 590 76" marker-end="url(#ms)"/>
+    <path d="M415 78 C 440 22, 575 22, 595 76" marker-end="url(#ms)"/>
+    <path d="M355 78 C 380 0, 590 0, 600 76" marker-end="url(#ms)"/>
+  </g>
+  <g class="m" font-size="12" fill="#677A8E" text-anchor="middle">
+    <text x="235" y="132">0</text><text x="295" y="132">1</text><text x="355" y="132">2</text><text x="415" y="132">3</text><text x="475" y="132">4</text><text x="535" y="132">5</text><text x="595" y="132">6</text>
+  </g>
+  <text x="195" y="104" font-size="13" fill="#4A5D72" class="m" text-anchor="end">dp</text>
+  <text x="195" y="132" font-size="12" fill="#677A8E" text-anchor="end">troco</text>
+  <g font-size="15" class="m" text-anchor="middle">
+    <rect x="205" y="80" width="60" height="38" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="235" y="104" fill="#1B2632">0</text>
+    <rect x="265" y="80" width="60" height="38" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="295" y="104" fill="#1B2632">1</text>
+    <rect x="325" y="80" width="60" height="38" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="355" y="104" fill="#1B2632">2</text>
+    <rect x="385" y="80" width="60" height="38" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="415" y="104" fill="#1B2632">1</text>
+    <rect x="445" y="80" width="60" height="38" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="475" y="104" fill="#1B2632">1</text>
+    <rect x="505" y="80" width="60" height="38" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="535" y="104" fill="#1B2632">2</text>
+    <rect x="565" y="80" width="60" height="38" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><text x="595" y="104" fill="#5B4630" font-weight="500">2</text>
+  </g>
+  <g font-size="12" fill="#5B4630" class="m">
+    <text x="205" y="160">dp[6] = 1 + min( dp[5], dp[3], dp[2] ) = 1 + min(2, 1, 2) = 2</text>
+    <text x="205" y="180" fill="#677A8E">       ficha 1   ficha 3  ficha 4   → a ficha 3 vence: [3, 3]</text>
+  </g>
+</svg>
+</figure>
+<pre><code>MOEDAS = (1, 3, 4)
+
+<span class="k">def</span> min_moedas_tabela(valor):
+    dp = [0] + [float(<span class="o">'inf'</span>)] * valor     <span class="c"># dp[v] = menor nº de fichas para v</span>
+    <span class="k">for</span> v <span class="k">in</span> range(1, valor + 1):
+        <span class="k">for</span> m <span class="k">in</span> MOEDAS:
+            <span class="k">if</span> m <= v:
+                dp[v] = min(dp[v], 1 + dp[v - m])
+    <span class="k">return</span> dp[valor]
+
+<span class="c"># dp para 0..6: [0, 1, 2, 1, 1, 2, 2]</span>
+min_moedas_tabela(40)          <span class="c"># 10</span>
+min_moedas_tabela(1_000_000)   <span class="c"># 250000, em 0,68 s</span></code></pre>
+  <ul class="fix">
+    <li><strong>Tira a pilha de recursão.</strong> É só um laço. Um milhão de centavos, que a versão recursiva nem alcança, sai em 0,68 s.</li>
+    <li><strong>Mantém o mesmo custo.</strong> <span class="num">O(valor × nº de moedas)</span> de tempo e <span class="num">O(valor)</span> de memória para a lista.</li>
+    <li><strong>Exige pensar na ordem.</strong> Você precisa saber de antemão que <code>dp[v]</code> depende só de índices menores. No top-down, a recursão descobre a ordem sozinha.</li>
+  </ul>
+
+  <h3 class="sub">Comparando as três versões (troco de 40)</h3>
+  <div class="tw"><table>
+    <tr><th>Versão</th><th class="r">Trabalho</th><th class="r">Tempo medido</th><th>Limite</th></tr>
+    <tr><td>Recursão ingênua</td><td class="r num">313 679 521 chamadas</td><td class="r num">161,21 s</td><td>exponencial</td></tr>
+    <tr><td><code>@cache</code> (top-down)</td><td class="r num">41 cálculos + 75 hits</td><td class="r num">0,095 ms</td><td>profundidade da recursão</td></tr>
+    <tr><td>Tabela (bottom-up)</td><td class="r num">40 × 3 passos</td><td class="r num">&lt; 0,1 ms</td><td>memória da tabela</td></tr>
+  </table></div>
+
+  <h3 class="sub">Receita</h3>
+  <ol>
+    <li>Defina o subproblema em palavras: “<code>dp[v]</code> = menor nº de fichas para o troco <code>v</code>”.</li>
+    <li>Escreva a recorrência: como <code>dp[v]</code> sai de subproblemas menores, e o caso base.</li>
+    <li>Escreva a recursão e ponha <code>@cache</code>. Já está correto e rápido.</li>
+    <li>Se a profundidade for um problema, troque por um laço que preenche a tabela do menor para o maior.</li>
+  </ol>
+
+  <h3 class="sub">Quando usar</h3>
+  <ul class="fix">
+    <li>O problema pede um <strong>mínimo, máximo ou contagem</strong> (“menor nº de fichas”, “quantas maneiras de subir a escada”) e a resposta sai de respostas de entradas menores.</li>
+    <li>A árvore de recursão ingênua tem <strong>nós repetidos</strong>. Se não tem (como no merge sort), cache não ajuda.</li>
+    <li>Se o problema pede <strong>listar todas</strong> as soluções, a saída já é exponencial: aí é backtracking.</li>
+  </ul>
+</section>
+
+<!-- TERMS -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</div>
+  <dl class="terms">
+    <dt>programação dinâmica</dt><dd>Técnica que resolve um problema a partir de subproblemas que se repetem, calculando cada subproblema distinto uma única vez. <span class="avoid">Evite: “recursão com cache”, que é só uma das duas formas.</span></dd>
+    <dt>subproblema</dt><dd>A mesma pergunta do problema original, feita para uma entrada menor (troco de 5 em vez de 6).</dd>
+    <dt>recorrência</dt><dd>Fórmula que define a resposta de uma entrada em função das respostas de entradas menores, mais o caso base.</dd>
+    <dt>subestrutura ótima</dt><dd>Propriedade de um problema cuja melhor resposta é montada a partir das melhores respostas dos subproblemas.</dd>
+    <dt>subproblemas sobrepostos</dt><dd>Propriedade de um problema em que os mesmos subproblemas aparecem muitas vezes na recursão.</dd>
+    <dt>memoização</dt><dd>Guardar o resultado de cada chamada pelos seus argumentos e devolvê-lo nas chamadas repetidas. <span class="avoid">Evite: “memorização”.</span></dd>
+    <dt>functools.cache</dt><dd>Decorador do Python que memoiza uma função num dicionário sem limite de tamanho; equivale a <code>lru_cache(maxsize=None)</code>.</dd>
+    <dt>top-down</dt><dd>Forma de programação dinâmica que parte do problema grande e desce por recursão, com memoização.</dd>
+    <dt>bottom-up</dt><dd>Forma de programação dinâmica que preenche uma tabela dos menores subproblemas para os maiores, sem recursão. <span class="avoid">Evite: “iterativo”, que não diz a ordem.</span></dd>
+  </dl>
+</section>
+
+<!-- CHECK -->
+<section>
+  <div class="sh" style="--c:var(--teal)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg></span>Verifique</div>
+
+  <div class="q">
+    <p>1. Uma escada tem n degraus e você sobe 1 ou 2 por vez. <code>maneiras(n) = maneiras(n-1) + maneiras(n-2)</code>. Com <code>@cache</code>, quantos cálculos distintos (misses) <code>maneiras(50)</code> faz, com casos base 0 e 1?</p>
+    <button data-ok="0">Cerca de 2⁵⁰</button>
+    <button data-ok="1">51, um para cada n de 0 a 50</button>
+    <button data-ok="0">2, só os casos base</button>
+    <p class="why">Cada subproblema distinto é calculado uma vez. Os distintos são n = 0, 1, …, 50. O resto vira hit.</p>
+  </div>
+
+  <div class="q">
+    <p>2. Com fichas de 1, 3 e 4 e a tabela <code>dp = [0, 1, 2, 1, 1, 2, 2]</code>, quanto vale <code>dp[7]</code>?</p>
+    <button data-ok="1">2</button>
+    <button data-ok="0">3</button>
+    <button data-ok="0">1</button>
+    <p class="why"><code>1 + min(dp[6], dp[4], dp[3]) = 1 + min(2, 1, 1) = 2</code>. De fato, 7 = 3 + 4.</p>
+  </div>
+
+  <div class="q">
+    <p>3. Você põe <code>@cache</code> no <code>merge_sort</code> da aula 20 esperando acelerar. O que acontece?</p>
+    <button data-ok="0">Fica muito mais rápido, como no troco</button>
+    <button data-ok="1">Não funciona: o argumento é uma <code>list</code>, que não é hashable, e de todo jeito as metades não se repetem</button>
+    <button data-ok="0">Fica exponencial</button>
+    <p class="why">O cache usa os argumentos como chave de dicionário, então lista dá <code>TypeError: unhashable type: 'list'</code>. E mesmo com tupla não haveria ganho: dividir e conquistar não tem subproblemas sobrepostos.</p>
+  </div>
+
+  <div class="q">
+    <p>4. Seu <code>@cache</code> funciona para <code>valor = 500</code> mas quebra em <code>valor = 50 000</code> com <code>RecursionError</code>. Qual a correção mais limpa?</p>
+    <button data-ok="0">Trocar <code>@cache</code> por <code>@lru_cache(maxsize=128)</code></button>
+    <button data-ok="1">Reescrever bottom-up, preenchendo <code>dp</code> de 0 até <code>valor</code> num laço</button>
+    <button data-ok="0">Voltar para a recursão sem cache</button>
+    <p class="why">O problema é a profundidade da pilha, não o cache. A tabela bottom-up não usa recursão; foi assim que o troco de 1 000 000 saiu em 0,68 s.</p>
+  </div>
+</section>
+
+<!-- SOURCES -->
+<section>
+  <div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</div>
+  <ol class="src">
+    <li><a href="https://en.wikipedia.org/wiki/Dynamic_programming">Dynamic programming</a>, Wikipedia. <span class="next">leia a seguir</span><br>Bellman nos anos 1950, subestrutura ótima, subproblemas sobrepostos (e o contraste com mergesort), top-down com memoização vs bottom-up com tabela.</li>
+    <li><a href="https://docs.python.org/3/library/functools.html#functools.cache">functools.cache e functools.lru_cache</a>, documentação oficial do Python.<br>“Simple lightweight unbounded function cache. Sometimes called ‘memoize’.”, equivalência com <code>lru_cache(maxsize=None)</code>, argumentos hashable, <code>cache_info()</code>. Os tempos e contagens desta aula foram medidos no CPython 3.11.9 (Windows, 64 bits).</li>
+  </ol>
+  <a class="nextlesson" href="../23-union-find/lesson.html"><span class="lbl">Próxima aula</span><strong>23 · Union-Find</strong> — saber rápido se dois itens estão no mesmo grupo</a>
+</section>
+
+</main>
+<script>
+document.querySelectorAll('.q').forEach(function(q){
+  q.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click',function(){
+      q.querySelectorAll('button').forEach(function(x){x.classList.remove('right','wrong')});
+      b.classList.add(b.dataset.ok==='1'?'right':'wrong');
+      if(b.dataset.ok!=='1'){var r=q.querySelector('button[data-ok="1"]');r.classList.add('right');}
+      q.classList.add('done');
+    });
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Janela deslizante</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light;
+    --bg:#FFFFFF; --subtle:#F5F7F9;
+    --ink:#1B2632; --body:#263444; --muted:#4A5D72; --faint:#677A8E;
+    --line:#E3E8ED; --line2:#CBD3DB;
+    --sand-bg:#FCFAF7; --sand-bd:#E6D5C1; --sand-ink:#5B4630;
+    --terms:#5A4BD1; --terms-bg:#ECEAFB;
+    --ok:#2F8A5B; --ok-bg:#E3F3EA; --bad:#B83A31; --bad-bg:#FBE6E3;
+    --focus:#3767A8;
+    --blue:#3767A8; --amber:#B87A12; --purple:#5A4BD1; --green:#2F8A5B; --teal:#0E7C86; --sand:#8A6A3F;
+    --sans:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --head:"Oxanium","Onest",system-ui,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--body)}
+  body{font:16px/1.65 var(--sans)}
+  main{max-width:760px;margin:0 auto;padding:48px 16px 80px}
+  h1{font-size:clamp(24px,3.4vw,30px);font-weight:700;letter-spacing:-0.03em;color:var(--ink);margin:0 0 8px;text-wrap:balance;line-height:1.2}
+  .promise{color:var(--muted);font-size:17px;margin:0 0 20px}
+  h2{font-size:20px;font-weight:600;letter-spacing:-0.03em;color:var(--ink);margin:6px 0 10px;text-wrap:balance;line-height:1.3}
+  h3.sub{font-size:16px;font-weight:600;color:var(--ink);margin:22px 0 8px}
+  section{border-top:1px solid var(--line);padding:32px 0 8px}
+  .sh{display:flex;align-items:center;gap:10px;font:600 12px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--c)}
+  .sh .ic{width:26px;height:26px;border-radius:4px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent)}
+  .sh .ic svg{width:16px;height:16px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  p{margin:0 0 14px}
+  code{font-family:var(--mono);font-size:.9em;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink)}
+  pre{background:#0F161E;color:#D9DFE5;border-radius:4px;padding:14px 16px;overflow-x:auto;font:13.5px/1.6 var(--mono);margin:0 0 16px}
+  pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+  pre .c{color:#7F8EA0} pre .e{color:#F2A49C} pre .k{color:#9CC3F5} pre .o{color:#A9DDBF}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  figure{margin:8px 0 20px;border:1px solid var(--line);border-radius:4px;padding:14px;background:var(--bg)}
+  figure svg{display:block;width:100%;height:auto}
+  svg text{font-family:var(--sans)}
+  svg .m{font-family:var(--mono)}
+  .key{background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:16px 18px;margin:6px 0 20px}
+  .key h3{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--sand-ink)}
+  .key p{margin:0;color:var(--sand-ink)}
+  ul.fix{padding-left:20px;margin:0 0 16px} ul.fix li{margin-bottom:8px}
+  .tw{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:15px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  th{font-weight:500;color:var(--muted);font-size:13px}
+  td.r{text-align:right}
+  dl.terms{margin:0}
+  dl.terms dt{color:var(--terms);font-weight:600;font-family:var(--mono);font-size:14.5px;margin-top:14px}
+  dl.terms dd{margin:2px 0 0}
+  dl.terms .avoid{color:var(--faint);font-size:14px}
+  .q{border:1px solid var(--line);border-radius:4px;padding:16px;margin:0 0 14px}
+  .q > p{font-weight:500;color:var(--ink)}
+  .q button{display:block;width:100%;text-align:left;font:inherit;color:var(--body);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:10px 12px;margin:0 0 8px;cursor:pointer}
+  .q button:hover{background:var(--subtle)}
+  .q button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  .q button.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+  .q button.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+  .q .why{display:none;margin:6px 0 0;color:var(--muted);font-size:15px}
+  .q.done .why{display:block}
+  ol.src{padding-left:20px} ol.src li{margin-bottom:10px}
+  .next{display:inline-block;font-size:12px;font-weight:500;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:0 6px;margin-left:6px}
+  a{color:var(--blue)}
+  .back{display:inline-block;font-size:14px;font-weight:500;text-decoration:none;margin:0 0 24px}
+  .back:hover{text-decoration:underline}
+  .prereq{background:#F5F7F9;border:1px solid #E3E8ED;border-radius:4px;padding:12px 16px;margin:0 0 24px}
+  .prereq .lbl{font:600 11px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px}
+  .prereq ul{margin:0;padding-left:18px;font-size:15px}
+  .prereq li{margin:2px 0}
+  .prereq li span{color:var(--muted)}
+  a.nextlesson{display:block;border:1px solid var(--line2);border-radius:4px;padding:14px 16px;margin:28px 0 0;text-decoration:none;color:var(--ink)}
+  a.nextlesson:hover{background:var(--subtle)}
+  a.nextlesson:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  a.nextlesson .lbl{display:block;font:600 11px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 6px}
+  a.nextlesson .t{font-weight:600;font-size:17px}
+  @media print{
+    .q .why{display:block}
+    main{padding-top:0}
+    section{break-inside:avoid-page}
+  }
+</style>
+<link rel="stylesheet" href="../../assets/neo-pastel.css">
+</head>
+<body>
+<main>
+
+<a class="back" href="../../index.html">← Índice da série</a>
+
+<h1>Janela deslizante: reaproveitar a conta do trecho anterior</h1>
+<p class="promise">Por que somar cada bloco de 1 000 dias do zero leva 5,4 s e deslizar a janela leva 23 ms, e como a mesma ideia acha o maior trecho sem letras repetidas.</p>
+
+<div class="prereq">
+  <p class="lbl">Pré-requisitos</p>
+  <ul>
+    <li><a href="../01-array/lesson.html">01 · Array</a> <span>— acesso por índice e fatias como <code>v[i:j]</code></span></li>
+    <li><a href="../08-two-pointers/lesson.html">08 · Dois ponteiros</a> <span>— dois índices <code>esq</code>/<code>dir</code> e a regra que decide quem anda</span></li>
+    <li><a href="../04-hash-table/lesson.html">04 · Tabela hash</a> <span>— <code>dict</code> para contar ocorrências em O(1) (só na janela variável)</span></li>
+  </ul>
+</div>
+
+<!-- MAP -->
+<figure aria-label="Mapa: dados diários, janela entre esq e dir, soma ou contagem corrente, melhor resposta">
+<svg viewBox="0 0 720 210" role="img">
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="as" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="10" y="80" width="130" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="75" y="110" text-anchor="middle" font-size="14" fill="#1B2632">Sequência</text>
+  <rect x="190" y="80" width="170" height="50" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/>
+  <text x="275" y="110" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600">Janela esq..dir</text>
+  <line x1="140" y1="105" x2="187" y2="105" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+  <rect x="410" y="20" width="150" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="485" y="50" text-anchor="middle" font-size="14" fill="#1B2632">Soma corrente</text>
+  <rect x="410" y="140" width="150" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="485" y="170" text-anchor="middle" font-size="14" fill="#1B2632" class="m">dict contagem</text>
+  <path d="M360 95 L385 95 L385 45 L407 45" fill="none" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+  <path d="M360 115 L385 115 L385 165 L407 165" fill="none" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+  <rect x="600" y="80" width="110" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="655" y="110" text-anchor="middle" font-size="14" fill="#1B2632">Melhor</text>
+  <path d="M560 45 L580 45 L580 95 L597 95" fill="none" stroke="#C9A96E" stroke-width="1.5" marker-end="url(#as)"/>
+  <path d="M560 165 L580 165 L580 115 L597 115" fill="none" stroke="#C9A96E" stroke-width="1.5" marker-end="url(#as)"/>
+</svg>
+</figure>
+
+<!-- 1 SCENARIO -->
+<section>
+  <div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/><circle cx="12" cy="12" r="3"/></svg></span>Cenário</div>
+  <h2>Os 3 dias seguidos que mais venderam</h2>
+  <p>Uma padaria anota as vendas de cada dia e quer saber qual sequência de <span class="num">k = 3</span> dias consecutivos vendeu mais, para repetir a promoção daquela semana:</p>
+<pre><code>vendas = [40, 12, 35, 60, 18, 75, 22, 50]
+k = 3</code></pre>
+  <p>A resposta é <span class="num">35 + 60 + 18 = 113</span>? Não: é <span class="num">60 + 18 + 75 = 153</span>, nos dias 3 a 5. Para descobrir, é preciso olhar todos os trechos de 3 dias.</p>
+</section>
+
+<!-- 2 WHAT BREAKS -->
+<section>
+  <div class="sh" style="--c:var(--bad)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>O que quebra</div>
+  <h2>Somar cada trecho do zero</h2>
+<pre><code><span class="k">def</span> max_ingenuo(vendas, k):
+    melhor = None
+    <span class="k">for</span> i <span class="k">in</span> range(len(vendas) - k + 1):
+        s = 0
+        <span class="k">for</span> j <span class="k">in</span> range(i, i + k):    <span class="c"># k somas por trecho</span>
+            s += vendas[j]
+        <span class="k">if</span> melhor <span class="k">is</span> None <span class="k">or</span> s &gt; melhor:
+            melhor = s
+    <span class="k">return</span> melhor</code></pre>
+  <p>Com 8 dias e k = 3 são 6 trechos × 3 = <span class="num">18</span> somas. São <span class="num">(n−k+1)·k</span> somas no total. Medido aqui com <span class="num">100 000</span> dias e <span class="num">k = 1 000</span>:</p>
+  <div class="tw"><table>
+    <tr><th>Método</th><th class="r">Somas/subtrações</th><th class="r">Tempo</th></tr>
+    <tr><td>Do zero a cada trecho</td><td class="r num">99 001 000</td><td class="r num">5,45 s</td></tr>
+    <tr><td>Janela deslizante</td><td class="r num">199 000</td><td class="r num">22,9 ms</td></tr>
+  </table></div>
+</section>
+
+<!-- 3 WHY -->
+<section>
+  <div class="sh" style="--c:var(--amber)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</div>
+  <h2>Dois trechos vizinhos têm quase tudo em comum</h2>
+  <p>O trecho dos dias 0..2 é <span class="num">40 + 12 + 35</span>. O trecho 1..3 é <span class="num">12 + 35 + 60</span>. Os dois compartilham <span class="num">12 + 35</span>. O ingênuo joga fora a soma anterior e soma <span class="num">12 + 35</span> de novo. Com k = 1 000, cada trecho repete <span class="num">999</span> das <span class="num">1 000</span> somas do trecho anterior.</p>
+  <p>De um trecho para o próximo só mudam duas coisas: <strong>um dia entra</strong> pela direita e <strong>um dia sai</strong> pela esquerda.</p>
+</section>
+
+<!-- 4 NAME -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg></span>O nome</div>
+  <h2>Isso é uma <em>janela deslizante</em> (sliding window)</h2>
+  <div class="key">
+    <h3>Ideia central</h3>
+    <p>A janela é o trecho contíguo entre dois índices, <code>esq</code> e <code>dir</code>, que só andam para a direita. Junto com ela se guarda um resumo do trecho (a soma, ou uma contagem). Quando a janela anda, o resumo é <em>atualizado</em> com o que entrou e o que saiu, em vez de recalculado.</p>
+  </div>
+  <p>É a variante “mesma direção” dos dois ponteiros da aula anterior. Ela aparece em dois sabores:</p>
+  <ul class="fix">
+    <li><strong>Tamanho fixo:</strong> a janela sempre tem k itens. <code>esq</code> e <code>dir</code> andam juntos.</li>
+    <li><strong>Tamanho variável:</strong> <code>dir</code> cresce a janela; <code>esq</code> a encolhe só quando ela fica inválida.</li>
+  </ul>
+</section>
+
+<!-- 5 HOW IT SOLVES: fixed -->
+<section>
+  <div class="sh" style="--c:var(--green)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>Como resolve · janela fixa</div>
+  <h2>Soma nova = soma velha + quem entra − quem sai</h2>
+  <ul class="fix">
+    <li><strong>Remove a soma repetida:</strong> a primeira janela custa k somas; cada uma das seguintes custa 2 operações, não k.</li>
+    <li><strong>Mantém só um número:</strong> a soma corrente, em O(1) de memória extra.</li>
+  </ul>
+  <h3 class="sub">Passo a passo com k = 3</h3>
+<figure aria-label="A janela de 3 dias em cada uma das 6 posições, com o dia que sai e o que entra">
+<svg viewBox="0 0 720 340" role="img">
+<text x="207" y="14" text-anchor="middle" font-size="11" fill="#677A8E" class="m">dia 0</text>
+<text x="273" y="14" text-anchor="middle" font-size="11" fill="#677A8E" class="m">dia 1</text>
+<text x="339" y="14" text-anchor="middle" font-size="11" fill="#677A8E" class="m">dia 2</text>
+<text x="405" y="14" text-anchor="middle" font-size="11" fill="#677A8E" class="m">dia 3</text>
+<text x="471" y="14" text-anchor="middle" font-size="11" fill="#677A8E" class="m">dia 4</text>
+<text x="537" y="14" text-anchor="middle" font-size="11" fill="#677A8E" class="m">dia 5</text>
+<text x="603" y="14" text-anchor="middle" font-size="11" fill="#677A8E" class="m">dia 6</text>
+<text x="669" y="14" text-anchor="middle" font-size="11" fill="#677A8E" class="m">dia 7</text>
+<text x="0" y="41" font-size="12" fill="#4A5D72" class="m">janela 0..2</text>
+<text x="0" y="58" font-size="12" fill="#1B2632" class="m">soma 87</text>
+<rect x="176" y="24" width="62" height="40" rx="4" fill="#EAF0F8" stroke="#3767A8" stroke-width="2"/>
+<text x="207" y="49" text-anchor="middle" font-size="14" fill="#1B2632" class="m">40</text>
+<rect x="242" y="24" width="62" height="40" rx="4" fill="#EAF0F8" stroke="#3767A8" stroke-width="2"/>
+<text x="273" y="49" text-anchor="middle" font-size="14" fill="#1B2632" class="m">12</text>
+<rect x="308" y="24" width="62" height="40" rx="4" fill="#EAF0F8" stroke="#3767A8" stroke-width="2"/>
+<text x="339" y="49" text-anchor="middle" font-size="14" fill="#1B2632" class="m">35</text>
+<rect x="374" y="24" width="62" height="40" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+<text x="405" y="49" text-anchor="middle" font-size="14" fill="#677A8E" class="m">60</text>
+<rect x="440" y="24" width="62" height="40" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+<text x="471" y="49" text-anchor="middle" font-size="14" fill="#677A8E" class="m">18</text>
+<rect x="506" y="24" width="62" height="40" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+<text x="537" y="49" text-anchor="middle" font-size="14" fill="#677A8E" class="m">75</text>
+<rect x="572" y="24" width="62" height="40" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+<text x="603" y="49" text-anchor="middle" font-size="14" fill="#677A8E" class="m">22</text>
+<rect x="638" y="24" width="62" height="40" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+<text x="669" y="49" text-anchor="middle" font-size="14" fill="#677A8E" class="m">50</text>
+<text x="0" y="93" font-size="12" fill="#4A5D72" class="m">janela 1..3</text>
+<text x="0" y="110" font-size="12" fill="#1B2632" class="m">87 +60 −40 = 107</text>
+<rect x="176" y="76" width="62" height="40" rx="4" fill="#FBE6E3" stroke="#B83A31" stroke-width="2"/>
+<text x="207" y="93" text-anchor="middle" font-size="14" fill="#B83A31" class="m">40</text>
+<text x="207" y="109" text-anchor="middle" font-size="11" fill="#B83A31" class="m">sai</text>
+<rect x="242" y="76" width="62" height="40" rx="4" fill="#EAF0F8" stroke="#3767A8" stroke-width="2"/>
+<text x="273" y="101" text-anchor="middle" font-size="14" fill="#1B2632" class="m">12</text>
+<rect x="308" y="76" width="62" height="40" rx="4" fill="#EAF0F8" stroke="#3767A8" stroke-width="2"/>
+<text x="339" y="101" text-anchor="middle" font-size="14" fill="#1B2632" class="m">35</text>
+<rect x="374" y="76" width="62" height="40" rx="4" fill="#EAF0F8" stroke="#3767A8" stroke-width="2"/>
+<text x="405" y="93" text-anchor="middle" font-size="14" fill="#1B2632" class="m">60</text>
+<text x="405" y="109" text-anchor="middle" font-size="11" fill="#1B2632" class="m">entra</text>
+<rect x="440" y="76" width="62" height="40" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+<text x="471" y="101" text-anchor="middle" font-size="14" fill="#677A8E" class="m">18</text>
+<rect x="506" y="76" width="62" height="40" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+<text x="537" y="101" text-anchor="middle" font-size="14" fill="#677A8E" class="m">75</text>
+<rect x="572" y="76" width="62" height="40" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+<text x="603" y="101" text-anchor="middle" font-size="14" fill="#677A8E" class="m">22</text>
+<rect x="638" y="76" width="62" height="40" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+<text x="669" y="101" text-anchor="middle" font-size="14" fill="#677A8E" class="m">50</text>
+<text x="0" y="145" font-size="12" fill="#4A5D72" class="m">janela 2..4</text>
+<text x="0" y="162" font-size="12" fill="#1B2632" class="m">107 +18 −12 = 113</text>
+<rect x="176" y="128" width="62" height="40" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+<text x="207" y="153" text-anchor="middle" font-size="14" fill="#677A8E" class="m">40</text>
+<rect x="242" y="128" width="62" height="40" rx="4" fill="#FBE6E3" stroke="#B83A31" stroke-width="2"/>
+<text x="273" y="145" text-anchor="middle" font-size="14" fill="#B83A31" class="m">12</text>
+<text x="273" y="161" text-anchor="middle" font-size="11" fill="#B83A31" class="m">sai</text>
+<rect x="308" y="128" width="62" height="40" rx="4" fill="#EAF0F8" stroke="#3767A8" stroke-width="2"/>
+<text x="339" y="153" text-anchor="middle" font-size="14" fill="#1B2632" class="m">35</text>
+<rect x="374" y="128" width="62" height="40" rx="4" fill="#EAF0F8" stroke="#3767A8" stroke-width="2"/>
+<text x="405" y="153" text-anchor="middle" font-size="14" fill="#1B2632" class="m">60</text>
+<rect x="440" y="128" width="62" height="40" rx="4" fill="#EAF0F8" stroke="#3767A8" stroke-width="2"/>
+<text x="471" y="145" text-anchor="middle" font-size="14" fill="#1B2632" class="m">18</text>
+<text x="471" y="161" text-anchor="middle" font-size="11" fill="#1B2632" class="m">entra</text>
+<rect x="506" y="128" width="62" height="40" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+<text x="537" y="153" text-anchor="middle" font-size="14" fill="#677A8E" class="m">75</text>
+<rect x="572" y="128" width="62" height="40" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+<text x="603" y="153" text-anchor="middle" font-size="14" fill="#677A8E" class="m">22</text>
+<rect x="638" y="128" width="62" height="40" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+<text x="669" y="153" text-anchor="middle" font-size="14" fill="#677A8E" class="m">50</text>
+<text x="0" y="197" font-size="12" fill="#4A5D72" class="m">janela 3..5</text>
+<text x="0" y="214" font-size="12" fill="#5B4630" class="m">113 +75 −35 = 153</text>
+<rect x="176" y="180" width="62" height="40" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+<text x="207" y="205" text-anchor="middle" font-size="14" fill="#677A8E" class="m">40</text>
+<rect x="242" y="180" width="62" height="40" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+<text x="273" y="205" text-anchor="middle" font-size="14" fill="#677A8E" class="m">12</text>
+<rect x="308" y="180" width="62" height="40" rx="4" fill="#FBE6E3" stroke="#B83A31" stroke-width="2"/>
+<text x="339" y="197" text-anchor="middle" font-size="14" fill="#B83A31" class="m">35</text>
+<text x="339" y="213" text-anchor="middle" font-size="11" fill="#B83A31" class="m">sai</text>
+<rect x="374" y="180" width="62" height="40" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/>
+<text x="405" y="205" text-anchor="middle" font-size="14" fill="#5B4630" class="m">60</text>
+<rect x="440" y="180" width="62" height="40" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/>
+<text x="471" y="205" text-anchor="middle" font-size="14" fill="#5B4630" class="m">18</text>
+<rect x="506" y="180" width="62" height="40" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/>
+<text x="537" y="197" text-anchor="middle" font-size="14" fill="#5B4630" class="m">75</text>
+<text x="537" y="213" text-anchor="middle" font-size="11" fill="#5B4630" class="m">entra</text>
+<rect x="572" y="180" width="62" height="40" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+<text x="603" y="205" text-anchor="middle" font-size="14" fill="#677A8E" class="m">22</text>
+<rect x="638" y="180" width="62" height="40" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+<text x="669" y="205" text-anchor="middle" font-size="14" fill="#677A8E" class="m">50</text>
+<text x="0" y="249" font-size="12" fill="#4A5D72" class="m">janela 4..6</text>
+<text x="0" y="266" font-size="12" fill="#1B2632" class="m">153 +22 −60 = 115</text>
+<rect x="176" y="232" width="62" height="40" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+<text x="207" y="257" text-anchor="middle" font-size="14" fill="#677A8E" class="m">40</text>
+<rect x="242" y="232" width="62" height="40" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+<text x="273" y="257" text-anchor="middle" font-size="14" fill="#677A8E" class="m">12</text>
+<rect x="308" y="232" width="62" height="40" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+<text x="339" y="257" text-anchor="middle" font-size="14" fill="#677A8E" class="m">35</text>
+<rect x="374" y="232" width="62" height="40" rx="4" fill="#FBE6E3" stroke="#B83A31" stroke-width="2"/>
+<text x="405" y="249" text-anchor="middle" font-size="14" fill="#B83A31" class="m">60</text>
+<text x="405" y="265" text-anchor="middle" font-size="11" fill="#B83A31" class="m">sai</text>
+<rect x="440" y="232" width="62" height="40" rx="4" fill="#EAF0F8" stroke="#3767A8" stroke-width="2"/>
+<text x="471" y="257" text-anchor="middle" font-size="14" fill="#1B2632" class="m">18</text>
+<rect x="506" y="232" width="62" height="40" rx="4" fill="#EAF0F8" stroke="#3767A8" stroke-width="2"/>
+<text x="537" y="257" text-anchor="middle" font-size="14" fill="#1B2632" class="m">75</text>
+<rect x="572" y="232" width="62" height="40" rx="4" fill="#EAF0F8" stroke="#3767A8" stroke-width="2"/>
+<text x="603" y="249" text-anchor="middle" font-size="14" fill="#1B2632" class="m">22</text>
+<text x="603" y="265" text-anchor="middle" font-size="11" fill="#1B2632" class="m">entra</text>
+<rect x="638" y="232" width="62" height="40" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+<text x="669" y="257" text-anchor="middle" font-size="14" fill="#677A8E" class="m">50</text>
+<text x="0" y="301" font-size="12" fill="#4A5D72" class="m">janela 5..7</text>
+<text x="0" y="318" font-size="12" fill="#1B2632" class="m">115 +50 −18 = 147</text>
+<rect x="176" y="284" width="62" height="40" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+<text x="207" y="309" text-anchor="middle" font-size="14" fill="#677A8E" class="m">40</text>
+<rect x="242" y="284" width="62" height="40" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+<text x="273" y="309" text-anchor="middle" font-size="14" fill="#677A8E" class="m">12</text>
+<rect x="308" y="284" width="62" height="40" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+<text x="339" y="309" text-anchor="middle" font-size="14" fill="#677A8E" class="m">35</text>
+<rect x="374" y="284" width="62" height="40" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+<text x="405" y="309" text-anchor="middle" font-size="14" fill="#677A8E" class="m">60</text>
+<rect x="440" y="284" width="62" height="40" rx="4" fill="#FBE6E3" stroke="#B83A31" stroke-width="2"/>
+<text x="471" y="301" text-anchor="middle" font-size="14" fill="#B83A31" class="m">18</text>
+<text x="471" y="317" text-anchor="middle" font-size="11" fill="#B83A31" class="m">sai</text>
+<rect x="506" y="284" width="62" height="40" rx="4" fill="#EAF0F8" stroke="#3767A8" stroke-width="2"/>
+<text x="537" y="309" text-anchor="middle" font-size="14" fill="#1B2632" class="m">75</text>
+<rect x="572" y="284" width="62" height="40" rx="4" fill="#EAF0F8" stroke="#3767A8" stroke-width="2"/>
+<text x="603" y="309" text-anchor="middle" font-size="14" fill="#1B2632" class="m">22</text>
+<rect x="638" y="284" width="62" height="40" rx="4" fill="#EAF0F8" stroke="#3767A8" stroke-width="2"/>
+<text x="669" y="301" text-anchor="middle" font-size="14" fill="#1B2632" class="m">50</text>
+<text x="669" y="317" text-anchor="middle" font-size="11" fill="#1B2632" class="m">entra</text>
+</svg>
+</figure>
+  <p>Saída real, com um <code>print</code> por posição:</p>
+<pre><code>janela [0..2] soma=87
+janela [1..3] +60 -40 soma=107
+janela [2..4] +18 -12 soma=113
+janela [3..5] +75 -35 soma=153
+janela [4..6] +22 -60 soma=115
+janela [5..7] +50 -18 soma=147</code></pre>
+  <p>Foram 3 somas iniciais + 5 × 2 = <span class="num">13</span> operações, contra 18. Com k = 1 000 a diferença virou de 99 milhões para 199 mil.</p>
+<pre><code><span class="k">def</span> maior_soma_k(vendas, k):
+    soma = sum(vendas[:k])           <span class="c"># primeira janela</span>
+    melhor = soma
+    <span class="k">for</span> dir <span class="k">in</span> range(k, len(vendas)):
+        soma += vendas[dir] - vendas[dir - k]   <span class="c"># entra um, sai um</span>
+        melhor = max(melhor, soma)
+    <span class="k">return</span> melhor
+
+print(maior_soma_k([40, 12, 35, 60, 18, 75, 22, 50], 3))   <span class="c"># 153</span></code></pre>
+</section>
+
+<!-- 5b HOW IT SOLVES: variable -->
+<section>
+  <div class="sh" style="--c:var(--green)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>Como resolve · janela variável</div>
+  <h2>O maior trecho sem caracteres repetidos</h2>
+  <p>Agora o tamanho não é dado. Em <code>"abcabcbb"</code>, qual o maior trecho contíguo sem letra repetida? É <code>"abc"</code>, de tamanho 3. O mesmo problema aparece como “maior sequência de músicas de uma playlist sem repetir nenhuma”.</p>
+  <p><strong>O ingênuo</strong> testa toda substring <code>s[i:j]</code> com um <code>set</code>: 36 substrings em 8 letras. Medido numa string aleatória de <span class="num">2 000</span> letras: <span class="num">2 001 000</span> substrings, <span class="num">10,58 s</span>. A janela variável deu a mesma resposta (20) em <span class="num">0,93 ms</span>.</p>
+  <p><strong>A regra da janela:</strong></p>
+  <ul class="fix">
+    <li><code>dir</code> anda sempre uma casa e põe a letra nova na janela, somando 1 em <code>contagem[c]</code> (um <code>dict</code>).</li>
+    <li>Se <code>contagem[c] &gt; 1</code>, a janela ficou inválida: <code>esq</code> anda, tirando letras da contagem, até a repetida sair. Isso remove o trabalho de recomeçar do zero a cada início.</li>
+    <li>Com a janela válida de novo, compara o tamanho <code>dir − esq + 1</code> com o melhor.</li>
+  </ul>
+  <h3 class="sub">Passo a passo em "abcabcbb"</h3>
+  <div class="tw"><table>
+    <tr><th>dir</th><th>entra</th><th>esq</th><th>janela</th><th class="r">melhor</th></tr>
+    <tr><td class="num">0</td><td class="num">a</td><td class="num">0</td><td class="num">a</td><td class="r num">1</td></tr>
+    <tr><td class="num">1</td><td class="num">b</td><td class="num">0</td><td class="num">ab</td><td class="r num">2</td></tr>
+    <tr><td class="num">2</td><td class="num">c</td><td class="num">0</td><td class="num">abc</td><td class="r num">3</td></tr>
+    <tr><td class="num">3</td><td class="num">a</td><td class="num">1</td><td class="num">bca</td><td class="r num">3</td></tr>
+    <tr><td class="num">4</td><td class="num">b</td><td class="num">2</td><td class="num">cab</td><td class="r num">3</td></tr>
+    <tr><td class="num">5</td><td class="num">c</td><td class="num">3</td><td class="num">abc</td><td class="r num">3</td></tr>
+    <tr><td class="num">6</td><td class="num">b</td><td class="num">5</td><td class="num">cb</td><td class="r num">3</td></tr>
+    <tr><td class="num">7</td><td class="num">b</td><td class="num">7</td><td class="num">b</td><td class="r num">3</td></tr>
+  </table></div>
+  <p>Na linha 6, o <code>b</code> novo repete o <code>b</code> do índice 4; <code>esq</code> pula de 3 para 5, tirando <code>a</code> e <code>b</code>. Em nenhum momento <code>esq</code> volta para trás.</p>
+<pre><code><span class="k">def</span> maior_sem_repetir(s):
+    contagem = {}                    <span class="c"># caractere -&gt; vezes na janela</span>
+    esq = 0
+    melhor = 0
+    <span class="k">for</span> dir, c <span class="k">in</span> enumerate(s):
+        contagem[c] = contagem.get(c, 0) + 1
+        <span class="k">while</span> contagem[c] &gt; 1:       <span class="c"># janela inválida: encolhe</span>
+            contagem[s[esq]] -= 1
+            esq += 1
+        melhor = max(melhor, dir - esq + 1)
+    <span class="k">return</span> melhor
+
+print(maior_sem_repetir(<span class="o">"abcabcbb"</span>))   <span class="c"># 3</span>
+print(maior_sem_repetir(<span class="o">"bbbbb"</span>))      <span class="c"># 1</span>
+print(maior_sem_repetir(<span class="o">""</span>))           <span class="c"># 0</span></code></pre>
+
+  <h3 class="sub">Custo</h3>
+  <p>O <code>while</code> dentro do <code>for</code> engana: ele não faz o custo virar quadrático. <code>dir</code> anda no máximo n vezes e <code>esq</code> também, porque nenhum dos dois volta. São no máximo 2n movimentos no total.</p>
+  <div class="tw"><table>
+    <tr><th></th><th>Ingênuo</th><th>Janela</th><th>Memória extra</th></tr>
+    <tr><td>Fixa, tamanho k</td><td class="num">O(n·k)</td><td class="num">O(n)</td><td class="num">O(1)</td></tr>
+    <tr><td>Variável, sem repetir</td><td class="num">O(n³)</td><td class="num">O(n)</td><td>O(letras distintas)</td></tr>
+  </table></div>
+  <p>O O(n³) do ingênuo vem de O(n²) substrings, cada uma montada e conferida em até O(n).</p>
+
+  <h3 class="sub">Quando usar</h3>
+  <ul class="fix">
+    <li>O enunciado fala em <strong>subarray, substring, trecho ou dias consecutivos</strong>: contíguo, não subconjunto qualquer.</li>
+    <li>Pede o <strong>maior, menor ou melhor</strong> trecho, ou “k itens seguidos”.</li>
+    <li>O resumo do trecho dá para <strong>atualizar</strong> com quem entra e quem sai (soma, contagem de cada item).</li>
+    <li>Na variável: se a janela [esq..dir] é inválida, alargá-la não a conserta. Só encolher pela esquerda.</li>
+  </ul>
+</section>
+
+<!-- TERMS -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</div>
+  <dl class="terms">
+    <dt>janela deslizante</dt><dd>Trecho contíguo entre <code>esq</code> e <code>dir</code> que se move para a direita, com um resumo atualizado a cada movimento. <span class="avoid">Evite: “buffer”, que sugere armazenamento.</span></dd>
+    <dt>janela fixa</dt><dd>Janela de tamanho k constante: a cada passo entra um item e sai um.</dd>
+    <dt>janela variável</dt><dd>Janela que cresce por <code>dir</code> e encolhe por <code>esq</code> conforme uma condição de validade.</dd>
+    <dt>contíguo</dt><dd>Itens em posições seguidas, sem buracos. <span class="avoid">Evite: “subsequência”, que permite pular itens.</span></dd>
+    <dt>soma corrente</dt><dd>A soma da janela atual, mantida por atualização e não recalculada.</dd>
+    <dt>contagem (dict)</dt><dd>Dicionário item → quantas vezes ele está na janela; consulta e atualização em O(1) em média.</dd>
+    <dt>O(n·k)</dt><dd>Trabalho que cresce com o tamanho da entrada vezes o tamanho da janela.</dd>
+  </dl>
+</section>
+
+<!-- CHECK -->
+<section>
+  <div class="sh" style="--c:var(--teal)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg></span>Verifique</div>
+
+  <div class="q">
+    <p>1. Temperaturas <code>[20, 25, 22, 30, 28]</code>, janela k = 2. A soma da janela [1..2] é 47. Qual a soma de [2..3]?</p>
+    <button data-ok="0">47 + 30 = 77</button>
+    <button data-ok="1">47 + 30 − 25 = 52</button>
+    <button data-ok="0">47 − 22 + 30 = 55</button>
+    <p class="why">Entra o 30 (índice 3) e sai o 25 (índice 1, o da esquerda). O 22 continua na janela.</p>
+  </div>
+
+  <div class="q">
+    <p>2. Pede-se o maior <em>subconjunto</em> qualquer de números com soma ≤ 100, podendo pular itens. Janela deslizante serve?</p>
+    <button data-ok="0">Sim, janela variável</button>
+    <button data-ok="1">Não: a janela só cobre trechos contíguos</button>
+    <button data-ok="0">Sim, janela fixa de tamanho 100</button>
+    <p class="why">A janela é sempre o bloco esq..dir sem buracos. Escolher itens soltos é outro problema (tem cara de programação dinâmica, aula 22).</p>
+  </div>
+
+  <div class="q">
+    <p>3. No <code>maior_sem_repetir</code> com uma string de 10 000 letras, quantas vezes no máximo a linha <code>esq += 1</code> roda, somando todas as voltas do <code>for</code>?</p>
+    <button data-ok="1">10 000</button>
+    <button data-ok="0">50 milhões</button>
+    <button data-ok="0">100 milhões</button>
+    <p class="why"><code>esq</code> nunca volta e nunca passa de <code>dir</code>, então anda no máximo n vezes no total. Por isso o algoritmo é O(n) apesar do <code>while</code> aninhado.</p>
+  </div>
+
+  <div class="q">
+    <p>4. Em <code>"pwwkew"</code>, qual o maior trecho sem repetir?</p>
+    <button data-ok="0">"pwke", tamanho 4</button>
+    <button data-ok="1">"wke", tamanho 3</button>
+    <button data-ok="0">"pw", tamanho 2</button>
+    <p class="why">"pwke" pula o segundo w, então não é contíguo. Testado: <code>maior_sem_repetir("pwwkew")</code> devolve 3.</p>
+  </div>
+</section>
+
+<!-- SOURCES -->
+<section>
+  <div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</div>
+  <ol class="src">
+    <li><a href="https://usaco.guide/silver/two-pointers">Two Pointers</a>, USACO Guide (Silver). <span class="next">leia a seguir</span><br>A janela como os dois ponteiros na mesma direção; no exemplo Books, “since both pointers will move at most N times, the overall time complexity is O(N)”.</li>
+    <li><a href="https://usaco.guide/gold/sliding-window">Sliding Window</a>, USACO Guide (Gold).<br>Definição da janela fixa (“a constant-size subarray that moves from left to right”), e janela de tamanho variável no problema Playlist: estende a direita até achar uma música repetida, depois avança a esquerda.</li>
+    <li><a href="https://docs.python.org/3/tutorial/datastructures.html">Data Structures</a>, tutorial oficial do Python.<br><code>dict.get(chave, padrão)</code> evita o <code>KeyError</code> de uma chave ausente, como no <code>contagem.get(c, 0)</code>.</li>
+  </ol>
+  <p>Contagens e tempos medidos com os próprios scripts desta aula no CPython 3.11.9 (Windows, 64 bits).</p>
+  <a class="nextlesson" href="../10-prefix-sum/lesson.html"><span class="lbl">Próxima aula</span><span class="t">10 · Soma de prefixos →</span></a>
+</section>
+
+</main>
+<script>
+document.querySelectorAll('.q').forEach(function(q){
+  q.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click',function(){
+      q.querySelectorAll('button').forEach(function(x){x.classList.remove('right','wrong')});
+      b.classList.add(b.dataset.ok==='1'?'right':'wrong');
+      if(b.dataset.ok!=='1'){var r=q.querySelector('button[data-ok="1"]');r.classList.add('right');}
+      q.classList.add('done');
+    });
+  });
+});
+</script>
+</body>
+</html>

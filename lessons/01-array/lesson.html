@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Array (list em Python)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light;
+    --bg:#FFFFFF; --subtle:#F5F7F9;
+    --ink:#1B2632; --body:#263444; --muted:#4A5D72; --faint:#677A8E;
+    --line:#E3E8ED; --line2:#CBD3DB;
+    --sand-bg:#FCFAF7; --sand-bd:#E6D5C1; --sand-ink:#5B4630;
+    --terms:#5A4BD1; --terms-bg:#ECEAFB;
+    --ok:#2F8A5B; --ok-bg:#E3F3EA; --bad:#B83A31; --bad-bg:#FBE6E3;
+    --focus:#3767A8;
+    --blue:#3767A8; --amber:#B87A12; --purple:#5A4BD1; --green:#2F8A5B; --teal:#0E7C86; --sand:#8A6A3F;
+    --sans:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --head:"Oxanium","Onest",system-ui,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--body)}
+  body{font:16px/1.65 var(--sans)}
+  main{max-width:760px;margin:0 auto;padding:48px 16px 80px}
+  h1{font-size:clamp(24px,3.4vw,30px);font-weight:700;letter-spacing:-0.03em;color:var(--ink);margin:0 0 8px;text-wrap:balance;line-height:1.2}
+  .promise{color:var(--muted);font-size:17px;margin:0 0 20px}
+  h2{font-size:20px;font-weight:600;letter-spacing:-0.03em;color:var(--ink);margin:6px 0 10px;text-wrap:balance;line-height:1.3}
+  h3.op{font-size:17px;font-weight:600;letter-spacing:-0.02em;color:var(--ink);margin:30px 0 8px;line-height:1.3}
+  section{border-top:1px solid var(--line);padding:32px 0 8px}
+  .sh{display:flex;align-items:center;gap:10px;font:600 12px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--c)}
+  .sh .ic{width:26px;height:26px;border-radius:4px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent)}
+  .sh .ic svg{width:16px;height:16px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  p{margin:0 0 14px}
+  code{font-family:var(--mono);font-size:.9em;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink)}
+  pre{background:#0F161E;color:#D9DFE5;border-radius:4px;padding:14px 16px;overflow-x:auto;font:13.5px/1.6 var(--mono);margin:0 0 16px}
+  pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+  pre .c{color:#7F8EA0} pre .e{color:#F2A49C} pre .k{color:#9CC3F5} pre .o{color:#A9DDBF}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  figure{margin:8px 0 20px;border:1px solid var(--line);border-radius:4px;padding:14px;background:var(--bg)}
+  figure svg{display:block;width:100%;height:auto}
+  svg text{font-family:var(--sans)}
+  svg .m{font-family:var(--mono)}
+  .key{background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:16px 18px;margin:6px 0 20px}
+  .key h3{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--sand-ink)}
+  .key p{margin:0;color:var(--sand-ink)}
+  ul.fix{padding-left:20px;margin:0 0 16px} ul.fix li{margin-bottom:8px}
+  table{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:15px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  th{font-weight:500;color:var(--muted);font-size:13px}
+  td.r{text-align:right}
+  dl.terms{margin:0}
+  dl.terms dt{color:var(--terms);font-weight:600;font-family:var(--mono);font-size:14.5px;margin-top:14px}
+  dl.terms dd{margin:2px 0 0}
+  dl.terms .avoid{color:var(--faint);font-size:14px}
+  .q{border:1px solid var(--line);border-radius:4px;padding:16px;margin:0 0 14px}
+  .q > p{font-weight:500;color:var(--ink)}
+  .q button{display:block;width:100%;text-align:left;font:inherit;color:var(--body);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:10px 12px;margin:0 0 8px;cursor:pointer}
+  .q button:hover{background:var(--subtle)}
+  .q button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  .q button.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+  .q button.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+  .q .why{display:none;margin:6px 0 0;color:var(--muted);font-size:15px}
+  .q.done .why{display:block}
+  ol.src{padding-left:20px} ol.src li{margin-bottom:10px}
+  .next{display:inline-block;font-size:12px;font-weight:500;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:0 6px;margin-left:6px}
+  a{color:var(--blue)}
+  .back{display:inline-block;font-size:14px;font-weight:500;text-decoration:none;margin:0 0 22px}
+  .back:hover{text-decoration:underline}
+  .prereq{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:10px 14px;margin:0 0 24px;font-size:15px}
+  .prereq .lb{font:600 12px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .cost{font-size:15px;color:var(--muted);margin:0 0 14px}
+  .cost b{font-weight:500;color:var(--ink);font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .nextl{display:block;border:1px solid var(--line2);border-radius:4px;padding:14px 16px;text-decoration:none;color:var(--ink);font-weight:500}
+  .nextl:hover{background:var(--subtle)}
+  .nextl span{display:block;font:600 12px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:8px}
+  @media print{
+    .q .why{display:block}
+    main{padding-top:0}
+    section{break-inside:avoid-page}
+  }
+</style>
+<link rel="stylesheet" href="../../assets/neo-pastel.css">
+</head>
+<body>
+<main>
+
+<a class="back" href="../../index.html">← Índice da série</a>
+
+<h1>Array (list em Python): itens numerados, lado a lado na memória</h1>
+<p class="promise">Por que <code>lista[2]</code> custa o mesmo numa lista de 4 nomes ou de um milhão, e por que colocar alguém no começo da fila não custa.</p>
+
+<div class="prereq"><span class="lb">Pré-requisitos</span><span>Nenhum</span></div>
+
+<!-- MAP -->
+<figure aria-label="Mapa: o programa guarda o nome convidados, que aponta para um cabeçalho de list, que aponta para um bloco contíguo de referências, que apontam para objetos str">
+<svg viewBox="0 0 720 200" role="img">
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="40" width="120" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="70" y="70" text-anchor="middle" font-size="14" fill="#1B2632">Programa</text>
+  <rect x="170" y="40" width="150" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="245" y="61" text-anchor="middle" font-size="13" fill="#1B2632" class="m">list</text>
+  <text x="245" y="79" text-anchor="middle" font-size="12" fill="#677A8E">tamanho + ponteiro</text>
+  <line x1="130" y1="65" x2="167" y2="65" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+  <!-- highlighted contiguous block -->
+  <rect x="360" y="30" width="350" height="70" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/>
+  <text x="535" y="50" text-anchor="middle" font-size="13" fill="#5B4630" font-weight="600">Array: bloco contíguo de referências</text>
+  <g font-size="12" class="m" text-anchor="middle" fill="#263444">
+    <rect x="375" y="60" width="80" height="30" rx="4" fill="#FFFFFF" stroke="#C9A96E"/><text x="415" y="80">[0]</text>
+    <rect x="455" y="60" width="80" height="30" rx="4" fill="#FFFFFF" stroke="#C9A96E"/><text x="495" y="80">[1]</text>
+    <rect x="535" y="60" width="80" height="30" rx="4" fill="#FFFFFF" stroke="#C9A96E"/><text x="575" y="80">[2]</text>
+    <rect x="615" y="60" width="80" height="30" rx="4" fill="#FFFFFF" stroke="#C9A96E"/><text x="655" y="80">[3]</text>
+  </g>
+  <line x1="320" y1="65" x2="357" y2="65" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+  <g font-size="12" class="m" text-anchor="middle" fill="#1B2632">
+    <rect x="375" y="150" width="80" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="415" y="172">'Ana'</text>
+    <rect x="455" y="150" width="80" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="495" y="172">'Bruno'</text>
+    <rect x="535" y="150" width="80" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="575" y="172">'Carla'</text>
+    <rect x="615" y="150" width="80" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="655" y="172">'Davi'</text>
+  </g>
+  <g stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)">
+    <line x1="415" y1="100" x2="415" y2="147"/><line x1="495" y1="100" x2="495" y2="147"/>
+    <line x1="575" y1="100" x2="575" y2="147"/><line x1="655" y1="100" x2="655" y2="147"/>
+  </g>
+  <text x="365" y="130" font-size="12" fill="#677A8E" text-anchor="end">objetos str</text>
+</svg>
+</figure>
+
+<!-- 1 SCENARIO -->
+<section>
+  <div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/><circle cx="12" cy="12" r="3"/></svg></span>Cenário</div>
+  <h2>A lista de espera de um restaurante</h2>
+  <p>Numa noite cheia, a recepcionista anota quem chega: Ana, Bruno, Carla, Davi. Ela precisa de três coisas: anotar quem chega no fim, saber “quem é o terceiro?” na hora, e passar pela lista inteira para chamar todo mundo.</p>
+</section>
+
+<!-- 2 WHAT BREAKS -->
+<section>
+  <div class="sh" style="--c:var(--bad)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>O que quebra</div>
+  <h2>Uma variável por cliente não escala</h2>
+  <p>A primeira ideia é dar um nome a cada um:</p>
+<pre><code>cliente1 = <span class="o">"Ana"</span>
+cliente2 = <span class="o">"Bruno"</span>
+cliente3 = <span class="o">"Carla"</span>
+cliente4 = <span class="o">"Davi"</span>
+<span class="c"># chegou a Elisa: precisa de uma linha nova de código, cliente5</span>
+<span class="c"># "quem é o n-ésimo?" com n vindo do teclado: não dá para escrever cliente{n}</span>
+<span class="c"># chamar todo mundo: não existe um for sobre cliente1..cliente4</span></code></pre>
+  <p>Com 4 clientes já incomoda. Com 200 numa noite de sábado, o programa simplesmente não tem como funcionar.</p>
+</section>
+
+<!-- 3 WHY -->
+<section>
+  <div class="sh" style="--c:var(--amber)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</div>
+  <h2>Os nomes não têm posição, nem um lugar comum</h2>
+  <p>Cada variável é uma caixa isolada. Nada diz que <code>cliente3</code> vem depois de <code>cliente2</code>, e o programa não tem como <em>calcular</em> onde está o cliente número <span class="num">n</span>. Falta uma estrutura que guarde todos num lugar só, em ordem, onde a posição seja um número.</p>
+</section>
+
+<!-- 4 NAME -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg></span>O nome</div>
+  <h2>Isso é um array. Em Python, uma <code>list</code></h2>
+  <div class="key">
+    <h3>Ideia central</h3>
+    <p>Um <strong>array</strong> guarda os itens em posições consecutivas da memória, numeradas a partir de 0. A <code>list</code> do CPython é um array <em>de tamanho variável</em>: um bloco contíguo de referências para objetos, mais o tamanho atual, guardados num cabeçalho.</p>
+  </div>
+<pre><code>convidados = [<span class="o">"Ana"</span>, <span class="o">"Bruno"</span>, <span class="o">"Carla"</span>, <span class="o">"Davi"</span>]
+convidados[0], convidados[3], len(convidados)
+<span class="c"># ('Ana', 'Davi', 4)</span></code></pre>
+  <p>O Design FAQ do Python diz isso com todas as letras: listas no CPython “são arrays de tamanho variável, não listas encadeadas ao estilo Lisp”.</p>
+</section>
+
+<!-- 5 HOW IT SOLVES -->
+<section>
+  <div class="sh" style="--c:var(--green)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>Como resolve</div>
+  <h2>Uma posição numerada para cada cliente, e um preço a pagar</h2>
+  <ul class="fix">
+    <li><strong>Tira o “não dá para calcular onde está”.</strong> Como as referências ficam lado a lado, <code>convidados[n]</code> vai direto à posição n. O FAQ garante que o custo de <code>a[i]</code> independe do tamanho da lista e do valor do índice: <span class="num">O(1)</span>.</li>
+    <li><strong>Tira o “precisa de código novo para a Elisa”.</strong> <code>append</code> põe no fim. Quando o bloco enche, o CPython aloca um bloco maior com espaço sobrando, para os próximos <code>append</code> não precisarem redimensionar. Por isso o custo é <span class="num">O(1)</span> <em>amortizado</em>.</li>
+    <li><strong>Tira o “não dá para passar por todos”.</strong> Um <code>for</code> anda de 0 até o fim.</li>
+  </ul>
+  <p>O preço: o bloco é contíguo, então não existe “espaço vazio” no começo. Colocar alguém na posição 0 obriga a deslocar todos os outros uma casa para a direita; tirar a posição 0 obriga a deslocar todos para a esquerda. A tabela oficial de complexidade dá <code>insert(k, x)</code> e <code>pop(k)</code> como <span class="num">O(n − k)</span>: o pior caso é k = 0. Medi aqui (CPython 3.11.9, Windows), 1000 repetições de cada par:</p>
+  <table>
+    <tr><th>Tamanho da lista</th><th class="r">insert(0) + pop(0)</th><th class="r">append + pop()</th></tr>
+    <tr><td class="num">100 000</td><td class="r num">53,7 µs</td><td class="r num">0,11 µs</td></tr>
+    <tr><td class="num">1 000 000</td><td class="r num">1256,5 µs</td><td class="r num">0,14 µs</td></tr>
+  </table>
+  <p>No fim, o tempo quase não muda. No começo, ele cresce junto com a lista. Guarde isso: a aula de <a href="../03-stack-queue/lesson.html">Stack e Queue</a> resolve exatamente esse caso.</p>
+</section>
+
+<!-- OPERATIONS -->
+<section>
+  <div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></span>Operações</div>
+  <h2>As operações do dia a dia, na lista de espera</h2>
+  <p>Todos os exemplos partem de <code>convidados = ["Ana", "Bruno", "Carla", "Davi"]</code>. Os custos vêm da tabela <em>Time complexity of operations on built-in types</em>, onde n é o tamanho da lista e k é o índice.</p>
+
+  <h3 class="op">Inserir um item</h3>
+<pre><code>convidados.append(<span class="o">"Elisa"</span>)       <span class="c"># no fim</span>
+<span class="c"># ['Ana', 'Bruno', 'Carla', 'Davi', 'Elisa']</span>
+convidados.insert(1, <span class="o">"Bia"</span>)      <span class="c"># antes da posição 1</span>
+<span class="c"># ['Ana', 'Bia', 'Bruno', 'Carla', 'Davi', 'Elisa']</span></code></pre>
+<figure aria-label="insert(1, Bia): Bruno, Carla e Davi deslocam uma casa para a direita">
+<svg viewBox="0 0 720 170" role="img">
+  <defs><marker id="i1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker></defs>
+  <text x="20" y="55" font-size="13" fill="#4A5D72">antes</text>
+  <text x="20" y="135" font-size="13" fill="#4A5D72">depois</text>
+  <g font-size="13" class="m" text-anchor="middle" fill="#1B2632">
+    <rect x="110" y="30" width="90" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="155" y="55">Ana</text>
+    <rect x="200" y="30" width="90" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="245" y="55">Bruno</text>
+    <rect x="290" y="30" width="90" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="335" y="55">Carla</text>
+    <rect x="380" y="30" width="90" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="425" y="55">Davi</text>
+    <rect x="110" y="110" width="90" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="155" y="135">Ana</text>
+    <rect x="200" y="110" width="90" height="40" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><text x="245" y="135" fill="#5B4630">Bia</text>
+    <rect x="290" y="110" width="90" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="335" y="135">Bruno</text>
+    <rect x="380" y="110" width="90" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="425" y="135">Carla</text>
+    <rect x="470" y="110" width="90" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="515" y="135">Davi</text>
+  </g>
+  <g font-size="11" class="m" fill="#677A8E" text-anchor="middle"><text x="155" y="22">0</text><text x="245" y="22">1</text><text x="335" y="22">2</text><text x="425" y="22">3</text></g>
+  <g stroke="#3767A8" stroke-width="1.5" marker-end="url(#i1)">
+    <line x1="245" y1="72" x2="333" y2="107"/><line x1="335" y1="72" x2="423" y2="107"/><line x1="425" y1="72" x2="513" y2="107"/>
+  </g>
+  <text x="580" y="135" font-size="12" fill="#677A8E">3 itens movidos</text>
+</svg>
+</figure>
+  <p class="cost">Custo: <code>append</code> <b>O(1)</b> amortizado · <code>insert(k, x)</code> <b>O(n − k)</b>, porque desloca tudo da posição k em diante.</p>
+
+  <h3 class="op">Remover um item</h3>
+<pre><code>convidados.remove(<span class="o">"Bruno"</span>)   <span class="c"># pelo valor (a 1ª ocorrência)</span>
+<span class="c"># ['Ana', 'Carla', 'Davi']</span>
+ultimo = convidados.pop()       <span class="c"># o último: 'Davi'  → ['Ana', 'Carla']</span>
+primeiro = convidados.pop(0)    <span class="c"># pela posição: 'Ana' → ['Carla']</span></code></pre>
+<figure aria-label="remove(Bruno): Carla e Davi deslocam uma casa para a esquerda">
+<svg viewBox="0 0 720 160" role="img">
+  <defs><marker id="r1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker></defs>
+  <text x="20" y="45" font-size="13" fill="#4A5D72">antes</text>
+  <text x="20" y="125" font-size="13" fill="#4A5D72">depois</text>
+  <g font-size="13" class="m" text-anchor="middle" fill="#1B2632">
+    <rect x="110" y="20" width="90" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="155" y="45">Ana</text>
+    <rect x="200" y="20" width="90" height="40" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="245" y="45" fill="#B83A31">Bruno</text>
+    <rect x="290" y="20" width="90" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="335" y="45">Carla</text>
+    <rect x="380" y="20" width="90" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="425" y="45">Davi</text>
+    <rect x="110" y="100" width="90" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="155" y="125">Ana</text>
+    <rect x="200" y="100" width="90" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="245" y="125">Carla</text>
+    <rect x="290" y="100" width="90" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="335" y="125">Davi</text>
+  </g>
+  <g stroke="#3767A8" stroke-width="1.5" marker-end="url(#r1)">
+    <line x1="335" y1="62" x2="247" y2="97"/><line x1="425" y1="62" x2="337" y2="97"/>
+  </g>
+  <text x="490" y="125" font-size="12" fill="#677A8E">2 itens movidos para fechar o buraco</text>
+</svg>
+</figure>
+  <p class="cost">Custo: <code>pop()</code> <b>O(1)</b> · <code>pop(k)</code> e <code>del l[k]</code> <b>O(n − k)</b> · <code>remove(x)</code> <b>O(n)</b>: primeiro procura o valor, depois desloca o resto.</p>
+
+  <h3 class="op">Atualizar um item</h3>
+<pre><code>convidados[1] = <span class="o">"Beto"</span>
+<span class="c"># ['Ana', 'Beto', 'Carla', 'Davi']</span></code></pre>
+  <p class="cost">Custo: <b>O(1)</b> (<em>set item</em>). Só troca a referência da posição 1, ninguém se mexe.</p>
+
+  <h3 class="op">Encontrar um item</h3>
+<pre><code><span class="o">"Carla"</span> <span class="k">in</span> convidados        <span class="c"># True</span>
+convidados.index(<span class="o">"Carla"</span>)     <span class="c"># 2</span>
+convidados.index(<span class="o">"Zeca"</span>)      <span class="c"># </span><span class="e">ValueError</span><span class="c">: 'Zeca' is not in list</span></code></pre>
+  <p class="cost">Custo: <code>x in l</code> <b>O(n)</b>. A lista não sabe onde está “Carla”; ela compara da posição 0 em diante. Achar pela <em>posição</em> é O(1); achar pelo <em>valor</em> é O(n).</p>
+
+  <h3 class="op">Percorrer o array</h3>
+<pre><code><span class="k">for</span> i, nome <span class="k">in</span> enumerate(convidados):
+    print(i, nome)
+<span class="c"># 0 Ana</span>
+<span class="c"># 1 Bruno</span>
+<span class="c"># 2 Carla</span>
+<span class="c"># 3 Davi</span></code></pre>
+  <p class="cost">Custo: <b>O(n)</b> (<em>iteration</em>).</p>
+
+  <h3 class="op">Copiar um array</h3>
+<pre><code>mesmo = convidados            <span class="c"># NÃO copia: é outro nome para a mesma lista</span>
+copia = convidados.copy()     <span class="c"># lista nova (o mesmo que convidados[:])</span>
+convidados.append(<span class="o">"Elisa"</span>)
+print(mesmo)   <span class="c"># ['Ana', 'Bruno', 'Carla', 'Davi', 'Elisa']</span>
+print(copia)   <span class="c"># ['Ana', 'Bruno', 'Carla', 'Davi']</span></code></pre>
+<figure aria-label="convidados e mesmo apontam para a mesma lista; copia aponta para uma lista separada">
+<svg viewBox="0 0 720 180" role="img">
+  <defs><marker id="c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker></defs>
+  <g font-size="13" class="m" text-anchor="middle" fill="#1B2632">
+    <rect x="10" y="15" width="120" height="36" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="70" y="38">convidados</text>
+    <rect x="10" y="70" width="120" height="36" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="70" y="93">mesmo</text>
+    <rect x="10" y="130" width="120" height="36" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><text x="70" y="153" fill="#5B4630">copia</text>
+  </g>
+  <g font-size="12.5" class="m" fill="#1B2632">
+    <rect x="230" y="38" width="480" height="44" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="245" y="65">['Ana', 'Bruno', 'Carla', 'Davi', 'Elisa']</text>
+    <rect x="230" y="126" width="480" height="44" rx="4" fill="#FFFFFF" stroke="#C9A96E"/><text x="245" y="153">['Ana', 'Bruno', 'Carla', 'Davi']</text>
+  </g>
+  <g fill="none" stroke="#3767A8" stroke-width="1.5" marker-end="url(#c1)">
+    <path d="M130 33 L180 33 L180 52 L227 52"/>
+    <path d="M130 88 L180 88 L180 68 L227 68"/>
+    <path d="M130 148 L227 148"/>
+  </g>
+</svg>
+</figure>
+  <p class="cost">Custo: <code>copy()</code> <b>O(n)</b>. A cópia é <em>rasa</em>: a lista é nova, mas as referências apontam para os mesmos objetos.</p>
+
+  <h3 class="op">Copiar parte de um array (slice)</h3>
+<pre><code>convidados[1:3]    <span class="c"># ['Bruno', 'Carla']  → da posição 1 até antes da 3</span>
+convidados[:2]     <span class="c"># ['Ana', 'Bruno']</span>
+convidados[-2:]    <span class="c"># ['Carla', 'Davi']</span>
+fatia = convidados[1:3]
+fatia[0] = <span class="o">"Beto"</span>
+print(convidados)  <span class="c"># ['Ana', 'Bruno', 'Carla', 'Davi']  → original intacto</span></code></pre>
+<figure aria-label="convidados[1:3] copia as posições 1 e 2 para uma lista nova">
+<svg viewBox="0 0 720 150" role="img">
+  <defs><marker id="s1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker></defs>
+  <text x="20" y="50" font-size="13" fill="#4A5D72" class="m">convidados</text>
+  <text x="20" y="125" font-size="13" fill="#4A5D72" class="m">[1:3]</text>
+  <g font-size="13" class="m" text-anchor="middle" fill="#1B2632">
+    <rect x="130" y="25" width="90" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="175" y="50">Ana</text>
+    <rect x="220" y="25" width="90" height="40" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><text x="265" y="50">Bruno</text>
+    <rect x="310" y="25" width="90" height="40" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><text x="355" y="50">Carla</text>
+    <rect x="400" y="25" width="90" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="445" y="50">Davi</text>
+    <rect x="220" y="100" width="90" height="40" rx="4" fill="#FCFAF7" stroke="#C9A96E"/><text x="265" y="125">Bruno</text>
+    <rect x="310" y="100" width="90" height="40" rx="4" fill="#FCFAF7" stroke="#C9A96E"/><text x="355" y="125">Carla</text>
+  </g>
+  <g font-size="11" class="m" fill="#677A8E" text-anchor="middle"><text x="175" y="17">0</text><text x="265" y="17">1</text><text x="355" y="17">2</text><text x="445" y="17">3</text></g>
+  <g stroke="#3767A8" stroke-width="1.5" marker-end="url(#s1)"><line x1="265" y1="67" x2="265" y2="97"/><line x1="355" y1="67" x2="355" y2="97"/></g>
+  <text x="510" y="125" font-size="12" fill="#677A8E">lista nova, 2 itens</text>
+</svg>
+</figure>
+  <p class="cost">Custo: <code>l[i:j]</code> <b>O(j − i)</b>: paga só pelo pedaço copiado.</p>
+
+  <h3 class="op">Ordenar</h3>
+<pre><code>nomes = [<span class="o">"Davi"</span>, <span class="o">"ana"</span>, <span class="o">"Carla"</span>, <span class="o">"Bruno"</span>]
+sorted(nomes)                  <span class="c"># ['Bruno', 'Carla', 'Davi', 'ana']  → maiúsculas vêm antes</span>
+sorted(nomes, key=str.lower)   <span class="c"># ['ana', 'Bruno', 'Carla', 'Davi']  → lista nova</span>
+nomes.sort(key=str.lower, reverse=True)   <span class="c"># no lugar, não devolve nada</span>
+<span class="c"># ['Davi', 'Carla', 'Bruno', 'ana']</span></code></pre>
+  <p class="cost">Custo: <code>sort()</code> <b>O(n log n)</b> no pior caso. A ordenação é adaptativa: entrada já ordenada (ou ao contrário) leva só O(n) comparações.</p>
+
+  <h3 class="op">Inverter</h3>
+<pre><code>convidados[::-1]       <span class="c"># ['Davi', 'Carla', 'Bruno', 'Ana']  → lista nova</span>
+convidados.reverse()   <span class="c"># inverte no lugar, a mesma lista muda</span>
+<span class="c"># ['Davi', 'Carla', 'Bruno', 'Ana']</span></code></pre>
+  <p class="cost">Custo: <b>O(n)</b>. A tabela oficial não lista <code>reverse</code>; medi aqui: 0,03 ms com 100 mil itens e 0,30 ms com 1 milhão. Dez vezes mais itens, dez vezes mais tempo.</p>
+
+  <h3 class="op">Trocar dois itens (swap)</h3>
+<pre><code>convidados[0], convidados[3] = convidados[3], convidados[0]
+<span class="c"># ['Davi', 'Bruno', 'Carla', 'Ana']</span></code></pre>
+<figure aria-label="Swap: Ana e Davi trocam de posição, os do meio ficam parados">
+<svg viewBox="0 0 720 150" role="img">
+  <defs><marker id="w1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker></defs>
+  <text x="20" y="45" font-size="13" fill="#4A5D72">antes</text>
+  <text x="20" y="125" font-size="13" fill="#4A5D72">depois</text>
+  <g font-size="13" class="m" text-anchor="middle" fill="#1B2632">
+    <rect x="110" y="20" width="90" height="40" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><text x="155" y="45">Ana</text>
+    <rect x="200" y="20" width="90" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="245" y="45">Bruno</text>
+    <rect x="290" y="20" width="90" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="335" y="45">Carla</text>
+    <rect x="380" y="20" width="90" height="40" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><text x="425" y="45">Davi</text>
+    <rect x="110" y="100" width="90" height="40" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><text x="155" y="125">Davi</text>
+    <rect x="200" y="100" width="90" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="245" y="125">Bruno</text>
+    <rect x="290" y="100" width="90" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="335" y="125">Carla</text>
+    <rect x="380" y="100" width="90" height="40" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><text x="425" y="125">Ana</text>
+  </g>
+  <g stroke="#3767A8" stroke-width="1.5" marker-end="url(#w1)"><line x1="160" y1="62" x2="420" y2="97"/><line x1="420" y1="62" x2="160" y2="97"/></g>
+  <text x="490" y="125" font-size="12" fill="#677A8E">só 2 posições mudam</text>
+</svg>
+</figure>
+  <p class="cost">Custo: <b>O(1)</b>: duas leituras e duas escritas por índice, cada uma O(1).</p>
+
+  <h3 class="op">Filtrar</h3>
+<pre><code>curtos = [n <span class="k">for</span> n <span class="k">in</span> convidados <span class="k">if</span> len(n) &lt;= 4]
+<span class="c"># ['Ana', 'Davi']  → lista nova; convidados não muda</span></code></pre>
+  <p class="cost">Custo: <b>O(n)</b>: passa uma vez por todos. Para tirar vários itens, montar uma lista nova assim é melhor que chamar <code>remove</code> várias vezes, porque cada <code>remove</code> já é O(n).</p>
+</section>
+
+<!-- TERMS -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</div>
+  <dl class="terms">
+    <dt>array</dt><dd>Estrutura que guarda itens em posições consecutivas da memória, acessadas por um índice numérico. <span class="avoid">Evite: “vetor” sem dizer que é contíguo.</span></dd>
+    <dt>array dinâmico</dt><dd>Array que aumenta sozinho, trocando o bloco por um maior quando enche. É o que a <code>list</code> do Python é. <span class="avoid">Evite: “lista encadeada”, que ela não é.</span></dd>
+    <dt>list</dt><dd>Tipo do Python que implementa um array dinâmico de referências para objetos de qualquer tipo.</dd>
+    <dt>índice</dt><dd>Número da posição de um item, começando em 0; índices negativos contam a partir do fim.</dd>
+    <dt>contíguo</dt><dd>Lado a lado na memória, sem buraco entre um item e o seguinte.</dd>
+    <dt>referência</dt><dd>Endereço de um objeto. É o que cada posição da <code>list</code> guarda. <span class="avoid">Evite: “o valor”.</span></dd>
+    <dt>O(1), O(n)</dt><dd>Notação Big-O: como o custo cresce com o tamanho n. O(1) não cresce; O(n) cresce na mesma proporção que n.</dd>
+    <dt>amortizado</dt><dd>Custo médio por operação numa sequência longa: uma operação isolada pode ser cara (redimensionar), mas o custo se dilui nas demais.</dd>
+    <dt>slice</dt><dd>Fatia <code>l[i:j]</code>: lista nova com os itens da posição i até antes de j.</dd>
+    <dt>cópia rasa</dt><dd>Lista nova cujas referências apontam para os mesmos objetos da original. <span class="avoid">Evite: “clone completo”.</span></dd>
+    <dt>alias</dt><dd>Segundo nome para o mesmo objeto, criado por <code>b = a</code>. Não copia nada.</dd>
+  </dl>
+</section>
+
+<!-- CHECK -->
+<section>
+  <div class="sh" style="--c:var(--teal)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg></span>Verifique</div>
+
+  <div class="q">
+    <p>1. Uma impressora guarda 1 milhão de trabalhos numa <code>list</code> e sempre atende com <code>trabalhos.pop(0)</code>. O que acontece com o tempo de cada atendimento?</p>
+    <button data-ok="0">É O(1), porque pop é sempre rápido</button>
+    <button data-ok="1">É O(n): cada pop(0) desloca todos os trabalhos restantes uma casa</button>
+    <button data-ok="0">Fica mais rápido conforme a lista cresce</button>
+    <p class="why"><code>pop(k)</code> custa O(n − k); com k = 0, o resto inteiro se move. Medimos ~1,2 ms por par insert/pop no começo com 1 milhão de itens, contra 0,14 µs no fim.</p>
+  </div>
+
+  <div class="q">
+    <p>2. Um placar tem 1 milhão de pontuações. Ler <code>placar[999_999]</code> demora quanto, comparado com <code>placar[0]</code>?</p>
+    <button data-ok="1">O mesmo: indexar é O(1), independe do índice</button>
+    <button data-ok="0">Um milhão de vezes mais, porque precisa andar até lá</button>
+    <button data-ok="0">Depende de quantas vezes já foi lido</button>
+    <p class="why">As referências ficam num bloco contíguo; o FAQ diz que o custo de <code>a[i]</code> independe do tamanho e do índice. Andar item por item é o que acontece numa linked list, a próxima aula.</p>
+  </div>
+
+  <div class="q">
+    <p>3. <code>a = [3, 1, 2]</code>, depois <code>b = a</code> e <code>b.sort()</code>. Quanto vale <code>a</code>?</p>
+    <button data-ok="0">[3, 1, 2], porque só b foi ordenada</button>
+    <button data-ok="1">[1, 2, 3], porque a e b são a mesma lista</button>
+    <button data-ok="0">None, porque sort devolve None</button>
+    <p class="why"><code>b = a</code> cria um alias, não uma cópia. Para ordenar sem mexer em <code>a</code>, use <code>b = sorted(a)</code> ou <code>b = a.copy()</code>.</p>
+  </div>
+
+  <div class="q">
+    <p>4. Você precisa tirar de uma lista de 100 mil e-mails todos os que terminam em <code>@spam.com</code>. Qual abordagem escala melhor?</p>
+    <button data-ok="0">Para cada e-mail de spam, chamar lista.remove(email)</button>
+    <button data-ok="1">Montar uma lista nova: [e for e in lista if not e.endswith("@spam.com")]</button>
+    <button data-ok="0">Ordenar a lista e depois remover</button>
+    <p class="why">Cada <code>remove</code> procura e desloca: O(n). Fazer isso k vezes custa O(k·n). A compreensão passa uma vez só: O(n).</p>
+  </div>
+</section>
+
+<!-- SOURCES -->
+<section>
+  <div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</div>
+  <ol class="src">
+    <li><a href="https://docs.python.org/3/faq/design.html#how-are-lists-implemented-in-cpython">How are lists implemented in CPython?</a>, Design and History FAQ. <span class="next">leia a seguir</span><br>Array de tamanho variável, bloco contíguo de referências, indexação independente do tamanho, sobra de espaço ao crescer.</li>
+    <li><a href="https://docs.python.org/3/builtins/time-complexity.html">Time complexity of operations on built-in types</a>, documentação oficial.<br>Todos os custos da seção Operações, incluindo a nota sobre deslocamento em <code>insert</code>/<code>pop</code> e sobre a ordenação adaptativa.</li>
+    <li><a href="https://docs.python.org/3/tutorial/datastructures.html">Tutorial, 5. Data Structures</a>.<br>Métodos de <code>list</code>, <code>copy()</code> como cópia rasa, compreensões de lista para filtrar. Saídas e tempos desta aula medidos no CPython 3.11.9 (Windows, 64 bits).</li>
+    <li>Leitura extra da série: <a href="../python-arrays/lesson.html">Arrays em Python</a>, sobre o módulo <code>array</code>, que guarda números crus em vez de referências.</li>
+  </ol>
+</section>
+
+<section>
+  <a class="practice" href="../../exercicios.html#01-array"><span>Pratique</span>11 exercícios de Array →</a>
+  <a class="nextl" href="../02-linked-list/lesson.html"><span>Próxima aula</span>02 · Linked list →</a>
+</section>
+
+</main>
+<script>
+document.querySelectorAll('.q').forEach(function(q){
+  q.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click',function(){
+      q.querySelectorAll('button').forEach(function(x){x.classList.remove('right','wrong')});
+      b.classList.add(b.dataset.ok==='1'?'right':'wrong');
+      if(b.dataset.ok!=='1'){var r=q.querySelector('button[data-ok="1"]');r.classList.add('right');}
+      q.classList.add('done');
+    });
+  });
+});
+</script>
+</body>
+</html>

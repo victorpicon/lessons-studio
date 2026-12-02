@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heap em Python</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light;
+    --bg:#FFFFFF; --subtle:#F5F7F9;
+    --ink:#1B2632; --body:#263444; --muted:#4A5D72; --faint:#677A8E;
+    --line:#E3E8ED; --line2:#CBD3DB;
+    --sand-bg:#FCFAF7; --sand-bd:#E6D5C1; --sand-ink:#5B4630;
+    --terms:#5A4BD1; --terms-bg:#ECEAFB;
+    --ok:#2F8A5B; --ok-bg:#E3F3EA; --bad:#B83A31; --bad-bg:#FBE6E3;
+    --focus:#3767A8;
+    --blue:#3767A8; --amber:#B87A12; --purple:#5A4BD1; --green:#2F8A5B; --teal:#0E7C86; --sand:#8A6A3F;
+    --sans:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --head:"Oxanium","Onest",system-ui,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--body)}
+  body{font:16px/1.65 var(--sans)}
+  main{max-width:760px;margin:0 auto;padding:48px 16px 80px}
+  h1{font-size:clamp(24px,3.4vw,30px);font-weight:700;letter-spacing:-0.03em;color:var(--ink);margin:0 0 8px;text-wrap:balance;line-height:1.2}
+  .promise{color:var(--muted);font-size:17px;margin:0 0 20px}
+  h2{font-size:20px;font-weight:600;letter-spacing:-0.03em;color:var(--ink);margin:6px 0 10px;text-wrap:balance;line-height:1.3}
+  h3{font-size:17px;font-weight:600;letter-spacing:-0.02em;color:var(--ink);margin:28px 0 8px;line-height:1.3}
+  section{border-top:1px solid var(--line);padding:32px 0 8px}
+  .sh{display:flex;align-items:center;gap:10px;font:600 12px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--c)}
+  .sh .ic{width:26px;height:26px;border-radius:4px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent)}
+  .sh .ic svg{width:16px;height:16px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  p{margin:0 0 14px}
+  code{font-family:var(--mono);font-size:.9em;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink)}
+  pre{background:#0F161E;color:#D9DFE5;border-radius:4px;padding:14px 16px;overflow-x:auto;font:13.5px/1.6 var(--mono);margin:0 0 16px}
+  pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+  pre .c{color:#7F8EA0} pre .e{color:#F2A49C} pre .k{color:#9CC3F5} pre .o{color:#A9DDBF}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  figure{margin:8px 0 20px;border:1px solid var(--line);border-radius:4px;padding:14px;background:var(--bg)}
+  figure svg{display:block;width:100%;height:auto}
+  svg text{font-family:var(--sans)}
+  svg .m{font-family:var(--mono)}
+  .key{background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:16px 18px;margin:6px 0 20px}
+  .key h3{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--sand-ink)}
+  .key p{margin:0;color:var(--sand-ink)}
+  ul.fix{padding-left:20px;margin:0 0 16px} ul.fix li{margin-bottom:8px}
+  table{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:15px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  th{font-weight:500;color:var(--muted);font-size:13px}
+  td.r{text-align:right}
+  .tw{overflow-x:auto}
+  dl.terms{margin:0}
+  dl.terms dt{color:var(--terms);font-weight:600;font-family:var(--mono);font-size:14.5px;margin-top:14px}
+  dl.terms dd{margin:2px 0 0}
+  dl.terms .avoid{color:var(--faint);font-size:14px}
+  .q{border:1px solid var(--line);border-radius:4px;padding:16px;margin:0 0 14px}
+  .q > p{font-weight:500;color:var(--ink)}
+  .q button{display:block;width:100%;text-align:left;font:inherit;color:var(--body);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:10px 12px;margin:0 0 8px;cursor:pointer}
+  .q button:hover{background:var(--subtle)}
+  .q button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  .q button.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+  .q button.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+  .q .why{display:none;margin:6px 0 0;color:var(--muted);font-size:15px}
+  .q.done .why{display:block}
+  ol.src{padding-left:20px} ol.src li{margin-bottom:10px}
+  .next{display:inline-block;font-size:12px;font-weight:500;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:0 6px;margin-left:6px}
+  a{color:var(--blue)}
+  .crumb{display:inline-block;font-size:14px;margin:0 0 20px;text-decoration:none}
+  .crumb:hover{text-decoration:underline}
+  .prereq{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;background:#F5F7F9;border:1px solid #E3E8ED;border-radius:4px;padding:10px 14px;margin:0 0 22px;font-size:15px}
+  .prereq .lbl,.nextl .lbl{font:600 12px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .bigo{display:inline-block;font:500 13px/1.5 var(--mono);color:var(--ink);background:var(--subtle);border:1px solid var(--line2);border-radius:4px;padding:2px 8px;margin:0 0 14px}
+  .nextl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;border:1px solid var(--line2);border-radius:4px;padding:14px 16px;margin:28px 0 0}
+  .nextl a{font-weight:500;font-size:16px}
+  @media print{
+    .q .why{display:block}
+    main{padding-top:0}
+    section{break-inside:avoid-page}
+  }
+</style>
+<link rel="stylesheet" href="../../assets/neo-pastel.css">
+</head>
+<body>
+<main>
+
+<a class="crumb" href="../../index.html">← Índice da série</a>
+
+<h1>Heap (heapq em Python): o mais urgente sempre na posição 0</h1>
+<p class="promise">Como um pronto-socorro chama sempre o paciente mais grave sem ordenar a fila inteira a cada chegada.</p>
+
+<div class="prereq"><span class="lbl">Pré-requisitos</span><a href="../01-array/lesson.html">01 · Array</a><a href="../06-tree-bst/lesson.html">06 · Árvore e BST</a></div>
+
+<!-- MAP -->
+<figure aria-label="Mapa: pacientes chegam, recebem prioridade, entram no heap, o médico chama o topo">
+<svg viewBox="0 0 720 150" role="img">
+  <defs>
+    <marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ms" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="10" y="50" width="120" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="70" y="80" text-anchor="middle" font-size="14" fill="#1B2632">Recepção</text>
+  <rect x="170" y="50" width="150" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="245" y="72" text-anchor="middle" font-size="14" fill="#1B2632">Classificação</text>
+  <text x="245" y="90" text-anchor="middle" font-size="12" fill="#677A8E">prioridade 1 a 5</text>
+  <rect x="360" y="40" width="190" height="70" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/>
+  <text x="455" y="70" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600">Fila de triagem</text>
+  <text x="455" y="90" text-anchor="middle" font-size="13" fill="#5B4630" class="m">heap (list)</text>
+  <rect x="590" y="50" width="120" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="650" y="80" text-anchor="middle" font-size="14" fill="#1B2632">Médico</text>
+  <line x1="130" y1="75" x2="167" y2="75" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mb)"/>
+  <line x1="320" y1="75" x2="357" y2="75" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mb)"/>
+  <text x="338" y="30" text-anchor="middle" font-size="12" fill="#3767A8" class="m">heappush</text>
+  <line x1="550" y1="75" x2="587" y2="75" stroke="#C9A96E" stroke-width="1.5" marker-end="url(#ms)"/>
+  <text x="570" y="30" text-anchor="middle" font-size="12" fill="#8A6A3F" class="m">heappop</text>
+  <text x="455" y="135" text-anchor="middle" font-size="12" fill="#677A8E">o mais urgente fica sempre em heap[0]</text>
+</svg>
+</figure>
+
+<!-- 1 SCENARIO -->
+<section>
+  <div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/><circle cx="12" cy="12" r="3"/></svg></span>Cenário</div>
+  <h2>Um pronto-socorro chama o paciente mais grave primeiro</h2>
+  <p>Na recepção, cada paciente recebe uma prioridade de 1 (mais urgente) a 5 (menos urgente). O médico, quando fica livre, chama sempre quem tem o menor número. Pacientes não param de chegar enquanto o médico atende.</p>
+<pre><code>chegadas = [(3, <span class="o">"Ana"</span>), (1, <span class="o">"Bruno"</span>), (4, <span class="o">"Carla"</span>),
+            (2, <span class="o">"Davi"</span>), (5, <span class="o">"Eva"</span>), (2, <span class="o">"Fabio"</span>)]</code></pre>
+  <p>Com seis pacientes, qualquer coisa funciona. Num hospital grande, ou num sistema que agenda tarefas, a fila tem dezenas de milhares de itens, e as duas operações (<em>alguém chegou</em> e <em>quem é o próximo?</em>) acontecem o tempo todo.</p>
+</section>
+
+<!-- 2 WHAT BREAKS -->
+<section>
+  <div class="sh" style="--c:var(--bad)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>O que quebra</div>
+  <h2>As duas soluções óbvias custam O(n) por paciente</h2>
+  <p><strong>Ideia 1: lista solta, procura o mínimo a cada chamada.</strong> Chegar é barato (<code>append</code>), mas cada chamada percorre a lista inteira:</p>
+<pre><code>fila = [(3, <span class="o">"Ana"</span>), (1, <span class="o">"Bruno"</span>), (4, <span class="o">"Carla"</span>), (2, <span class="o">"Davi"</span>)]
+min(fila)          <span class="c"># (1, 'Bruno')  → olha os 4 para achar 1</span></code></pre>
+  <p><strong>Ideia 2: lista sempre ordenada.</strong> Chamar é fácil (o primeiro), mas cada chegada precisa encontrar o lugar certo e empurrar quem está depois:</p>
+<pre><code><span class="k">import</span> bisect
+ordenada = sorted(fila)
+bisect.insort(ordenada, (2, <span class="o">"Eva"</span>))
+<span class="c"># [(1, 'Bruno'), (2, 'Davi'), (2, 'Eva'), (3, 'Ana'), (4, 'Carla')]</span>
+ordenada.pop(0)    <span class="c"># (1, 'Bruno')  → e todo o resto anda uma casa</span></code></pre>
+  <div class="tw"><table>
+    <tr><th>Abordagem</th><th>Chegada</th><th>Chamar o próximo</th></tr>
+    <tr><td>Lista solta + <code>min</code></td><td class="num">O(1)</td><td class="num">O(n) para <code>min</code> + O(n) para remover</td></tr>
+    <tr><td>Lista ordenada + <code>insort</code></td><td class="num">O(n)</td><td class="num">O(n) com <code>pop(0)</code></td></tr>
+  </table></div>
+  <p>A documentação do <code>bisect</code> avisa que em <code>insort</code> “a busca O(log n) é dominada pelo passo lento de inserção O(n)”, e a tabela de complexidade do CPython dá <code>pop(k)</code> e <code>insert(k, x)</code> como O(n − k): no índice 0, a lista inteira se move. Medido aqui (CPython 3.11, prioridades aleatórias de 1 a 5):</p>
+<pre><code>lista ordenada (insort + pop(0)), 100000 pacientes: 1.49 s
+heap (heappush + heappop),      100000 pacientes: 0.09 s
+lista + min() a cada vez,        20000 pacientes: 5.92 s   <span class="c"># 5× menos pacientes!</span></code></pre>
+</section>
+
+<!-- 3 WHY -->
+<section>
+  <div class="sh" style="--c:var(--amber)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</div>
+  <h2>Uma guarda ordem nenhuma, a outra guarda ordem demais</h2>
+  <p>A lista solta não sabe nada sobre quem é mais urgente, então toda pergunta começa do zero e olha todo mundo.</p>
+  <p>A lista ordenada sabe <em>tudo</em>: que Carla (4) vem antes de Eva (5), que Ana (3) vem antes de Carla. Mas o médico só pergunta uma coisa: <em>quem é o primeiro?</em> Manter a ordem completa de todos os outros é trabalho que ninguém usa, e é justamente esse trabalho (empurrar elementos para abrir espaço) que custa O(n).</p>
+  <p>O que falta é um meio-termo: uma organização que garanta só o necessário (<em>o menor está num lugar conhecido</em>) e que se conserte com pouco trabalho quando alguém entra ou sai.</p>
+</section>
+
+<!-- 4 NAME -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg></span>O nome</div>
+  <h2>Isso é um <em>heap</em> (min-heap), e o Python o implementa no módulo <code>heapq</code></h2>
+  <div class="key">
+    <h3>Ideia central</h3>
+    <p>Um min-heap é uma árvore binária em que todo pai é menor ou igual a qualquer um dos filhos: a <strong>invariante do heap</strong>. Não importa a ordem entre irmãos nem entre primos. Só isso já basta para o menor ficar sempre na raiz.</p>
+  </div>
+  <p>O <code>heapq</code> não cria uma classe nova: o heap é uma <code>list</code> comum. A árvore fica implícita nos índices. Nas palavras da documentação, a lista satisfaz <code>heap[k] &lt;= heap[2*k+1]</code> e <code>heap[k] &lt;= heap[2*k+2]</code> para todo <code>k</code> em que os elementos existem, contando a partir de zero, e o menor elemento é sempre a raiz, <code>heap[0]</code>.</p>
+<figure aria-label="O heap da triagem como árvore e como lista">
+<svg viewBox="0 0 720 230" role="img">
+<defs><marker id="na" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker></defs>
+<text x="10" y="16" font-size="12" fill="#4A5D72">árvore (como pensamos)</text>
+<line x1="190" y1="55.0" x2="100" y2="95.0" stroke="#CBD3DB" stroke-width="1.5"/>
+<line x1="190" y1="55.0" x2="280" y2="95.0" stroke="#CBD3DB" stroke-width="1.5"/>
+<line x1="100" y1="125.0" x2="50" y2="165.0" stroke="#CBD3DB" stroke-width="1.5"/>
+<line x1="100" y1="125.0" x2="150" y2="165.0" stroke="#CBD3DB" stroke-width="1.5"/>
+<line x1="280" y1="125.0" x2="240" y2="165.0" stroke="#CBD3DB" stroke-width="1.5"/>
+<rect x="152.0" y="25.0" width="76" height="30" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/>
+<text x="190" y="44.5" text-anchor="middle" font-size="13" fill="#5B4630" class="m">1·Bruno</text>
+<rect x="62.0" y="95.0" width="76" height="30" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/>
+<text x="100" y="114.5" text-anchor="middle" font-size="13" fill="#1B2632" class="m">2·Davi</text>
+<rect x="242.0" y="95.0" width="76" height="30" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/>
+<text x="280" y="114.5" text-anchor="middle" font-size="13" fill="#1B2632" class="m">2·Fabio</text>
+<rect x="12.0" y="165.0" width="76" height="30" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/>
+<text x="50" y="184.5" text-anchor="middle" font-size="13" fill="#1B2632" class="m">3·Ana</text>
+<rect x="112.0" y="165.0" width="76" height="30" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/>
+<text x="150" y="184.5" text-anchor="middle" font-size="13" fill="#1B2632" class="m">5·Eva</text>
+<rect x="202.0" y="165.0" width="76" height="30" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/>
+<text x="240" y="184.5" text-anchor="middle" font-size="13" fill="#1B2632" class="m">4·Carla</text>
+<text x="400" y="16" font-size="12" fill="#4A5D72">lista (como o Python guarda)</text>
+<text x="426.0" y="84" text-anchor="middle" font-size="11" fill="#677A8E" class="m">[0]</text>
+<rect x="400" y="92" width="52" height="44" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/>
+<text x="426.0" y="111" text-anchor="middle" font-size="14" fill="#5B4630" class="m">1</text>
+<text x="426.0" y="128" text-anchor="middle" font-size="10.5" fill="#5B4630">Bruno</text>
+<text x="478.0" y="84" text-anchor="middle" font-size="11" fill="#677A8E" class="m">[1]</text>
+<rect x="452" y="92" width="52" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/>
+<text x="478.0" y="111" text-anchor="middle" font-size="14" fill="#1B2632" class="m">2</text>
+<text x="478.0" y="128" text-anchor="middle" font-size="10.5" fill="#1B2632">Davi</text>
+<text x="530.0" y="84" text-anchor="middle" font-size="11" fill="#677A8E" class="m">[2]</text>
+<rect x="504" y="92" width="52" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/>
+<text x="530.0" y="111" text-anchor="middle" font-size="14" fill="#1B2632" class="m">2</text>
+<text x="530.0" y="128" text-anchor="middle" font-size="10.5" fill="#1B2632">Fabio</text>
+<text x="582.0" y="84" text-anchor="middle" font-size="11" fill="#677A8E" class="m">[3]</text>
+<rect x="556" y="92" width="52" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/>
+<text x="582.0" y="111" text-anchor="middle" font-size="14" fill="#1B2632" class="m">3</text>
+<text x="582.0" y="128" text-anchor="middle" font-size="10.5" fill="#1B2632">Ana</text>
+<text x="634.0" y="84" text-anchor="middle" font-size="11" fill="#677A8E" class="m">[4]</text>
+<rect x="608" y="92" width="52" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/>
+<text x="634.0" y="111" text-anchor="middle" font-size="14" fill="#1B2632" class="m">5</text>
+<text x="634.0" y="128" text-anchor="middle" font-size="10.5" fill="#1B2632">Eva</text>
+<text x="686.0" y="84" text-anchor="middle" font-size="11" fill="#677A8E" class="m">[5]</text>
+<rect x="660" y="92" width="52" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/>
+<text x="686.0" y="111" text-anchor="middle" font-size="14" fill="#1B2632" class="m">4</text>
+<text x="686.0" y="128" text-anchor="middle" font-size="10.5" fill="#1B2632">Carla</text>
+<path d="M426.0 138 C426.0 165 478.0 165 478.0 140" fill="none" stroke="#3767A8" stroke-width="1.3" marker-end="url(#na)"/>
+<path d="M426.0 138 C426.0 174 530.0 174 530.0 140" fill="none" stroke="#3767A8" stroke-width="1.3" marker-end="url(#na)"/>
+<text x="400" y="192" font-size="12" fill="#4A5D72" class="m">filhos de [k] ficam em [2k+1] e [2k+2]</text>
+</svg>
+</figure>
+  <p>Os seis pacientes, depois de entrarem com <code>heappush</code>, ficam nessa lista. Repare: ela <em>não</em> está ordenada (Ana 3 vem depois de Fabio 2, Carla 4 vem depois de Eva 5), mas todo pai é ≤ seus filhos. Conferido no código:</p>
+<pre><code>all(heap[k] &lt;= heap[c] <span class="k">for</span> k <span class="k">in</span> range(len(heap))
+    <span class="k">for</span> c <span class="k">in</span> (2*k+1, 2*k+2) <span class="k">if</span> c &lt; len(heap))   <span class="c"># True</span></code></pre>
+  <p>Como a árvore é preenchida nível por nível, da esquerda para a direita (uma árvore binária <em>completa</em>), ela não tem buracos e cabe certinha numa lista. Ao contrário da BST da aula anterior, um heap não serve para buscar um valor qualquer: ele só sabe onde está o menor.</p>
+</section>
+
+<!-- 5 HOW IT SOLVES -->
+<section>
+  <div class="sh" style="--c:var(--green)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>Como resolve</div>
+  <h2>Consertar um caminho, não a lista inteira</h2>
+  <ul class="fix">
+    <li><strong>Tira a varredura da ideia 1.</strong> O mais urgente está sempre em <code>heap[0]</code>. Olhar para ele é ler uma posição da lista: O(1).</li>
+    <li><strong>Tira o empurra-empurra da ideia 2.</strong> Quem chega entra no fim da lista (uma folha) e sobe trocando de lugar com o pai enquanto for menor. Quem sai do topo é substituído pelo último item, que desce trocando com o filho menor. Em ambos os casos só um caminho da raiz até uma folha é tocado, e a documentação do <code>heapq</code> descreve esse custo como “claramente logarítmico no número total de itens da árvore”.</li>
+    <li><strong>Garante só a ordem que é usada.</strong> Irmãos e primos ficam fora de ordem, e por isso não há nada para manter entre eles.</li>
+  </ul>
+  <p>Para ver o “logarítmico” acontecer, contei comparações com uma classe que incrementa um contador em <code>__lt__</code>. O pior caso de <code>heappush</code> é um novo mínimo, que sobe até a raiz:</p>
+<pre><code>N=    1,000: heappush do novo minimo = 9 comparacoes, heappop = 10 comparacoes
+N=1,000,000: heappush do novo minimo = 19 comparacoes, heappop = 20 comparacoes</code></pre>
+  <p>Mil vezes mais pacientes, só umas 10 comparações a mais: log₂(1 000 000) ≈ 20.</p>
+</section>
+
+<!-- OPERATIONS -->
+<section>
+  <div class="sh" style="--c:var(--teal)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/></svg></span>Operações</div>
+  <h2>As operações do heap, na fila de triagem</h2>
+  <p>Em todos os exemplos o item do heap é uma tupla <code>(prioridade, ordem_de_chegada, nome)</code>. O motivo do número do meio aparece em “Inserir um item”.</p>
+
+  <h3>Inserir um item: <code>heappush</code></h3>
+<pre><code><span class="k">import</span> heapq, itertools
+
+heap = []
+contador = itertools.count()
+<span class="k">for</span> prioridade, nome <span class="k">in</span> chegadas:
+    heapq.heappush(heap, (prioridade, next(contador), nome))
+
+<span class="c"># lista depois de cada push (prioridade + inicial):</span>
+<span class="c"># ['3A']</span>
+<span class="c"># ['1B', '3A']</span>
+<span class="c"># ['1B', '3A', '4C']</span>
+<span class="c"># ['1B', '2D', '4C', '3A']</span>
+<span class="c"># ['1B', '2D', '4C', '3A', '5E']</span>
+<span class="c"># ['1B', '2D', '2F', '3A', '5E', '4C']</span></code></pre>
+  <p>O último passo, de perto: Fabio (2) entra no fim, posição 5. O pai dele é a posição <code>(5−1)//2 = 2</code>, Carla (4). Como 2 &lt; 4, eles trocam. Agora Fabio está na posição 2, cujo pai é Bruno (1). Como 2 não é menor que 1, para.</p>
+<figure aria-label="Fabio entra no fim e troca com Carla">
+<svg viewBox="0 0 720 230" role="img">
+<defs><marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker></defs>
+<text x="10" y="16" font-size="12" fill="#4A5D72">árvore (como pensamos)</text>
+<line x1="190" y1="55.0" x2="100" y2="95.0" stroke="#CBD3DB" stroke-width="1.5"/>
+<line x1="190" y1="55.0" x2="280" y2="95.0" stroke="#CBD3DB" stroke-width="1.5"/>
+<line x1="100" y1="125.0" x2="50" y2="165.0" stroke="#CBD3DB" stroke-width="1.5"/>
+<line x1="100" y1="125.0" x2="150" y2="165.0" stroke="#CBD3DB" stroke-width="1.5"/>
+<line x1="280" y1="127.0" x2="240" y2="163.0" stroke="#3767A8" stroke-width="2" marker-start="url(#pa)" marker-end="url(#pa)"/>
+<rect x="152.0" y="25.0" width="76" height="30" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/>
+<text x="190" y="44.5" text-anchor="middle" font-size="13" fill="#1B2632" class="m">1·Bruno</text>
+<rect x="62.0" y="95.0" width="76" height="30" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/>
+<text x="100" y="114.5" text-anchor="middle" font-size="13" fill="#1B2632" class="m">2·Davi</text>
+<rect x="242.0" y="95.0" width="76" height="30" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/>
+<text x="280" y="114.5" text-anchor="middle" font-size="13" fill="#1B2632" class="m">4·Carla</text>
+<rect x="12.0" y="165.0" width="76" height="30" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/>
+<text x="50" y="184.5" text-anchor="middle" font-size="13" fill="#1B2632" class="m">3·Ana</text>
+<rect x="112.0" y="165.0" width="76" height="30" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/>
+<text x="150" y="184.5" text-anchor="middle" font-size="13" fill="#1B2632" class="m">5·Eva</text>
+<rect x="202.0" y="165.0" width="76" height="30" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/>
+<text x="240" y="184.5" text-anchor="middle" font-size="13" fill="#5B4630" class="m">2·Fabio</text>
+<text x="300" y="150" font-size="12" fill="#3767A8">2 &lt; 4: troca</text>
+<text x="400" y="16" font-size="12" fill="#4A5D72">lista (como o Python guarda)</text>
+<text x="426.0" y="84" text-anchor="middle" font-size="11" fill="#677A8E" class="m">[0]</text>
+<rect x="400" y="92" width="52" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/>
+<text x="426.0" y="111" text-anchor="middle" font-size="14" fill="#1B2632" class="m">1</text>
+<text x="426.0" y="128" text-anchor="middle" font-size="10.5" fill="#1B2632">Bruno</text>
+<text x="478.0" y="84" text-anchor="middle" font-size="11" fill="#677A8E" class="m">[1]</text>
+<rect x="452" y="92" width="52" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/>
+<text x="478.0" y="111" text-anchor="middle" font-size="14" fill="#1B2632" class="m">2</text>
+<text x="478.0" y="128" text-anchor="middle" font-size="10.5" fill="#1B2632">Davi</text>
+<text x="530.0" y="84" text-anchor="middle" font-size="11" fill="#677A8E" class="m">[2]</text>
+<rect x="504" y="92" width="52" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/>
+<text x="530.0" y="111" text-anchor="middle" font-size="14" fill="#1B2632" class="m">4</text>
+<text x="530.0" y="128" text-anchor="middle" font-size="10.5" fill="#1B2632">Carla</text>
+<text x="582.0" y="84" text-anchor="middle" font-size="11" fill="#677A8E" class="m">[3]</text>
+<rect x="556" y="92" width="52" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/>
+<text x="582.0" y="111" text-anchor="middle" font-size="14" fill="#1B2632" class="m">3</text>
+<text x="582.0" y="128" text-anchor="middle" font-size="10.5" fill="#1B2632">Ana</text>
+<text x="634.0" y="84" text-anchor="middle" font-size="11" fill="#677A8E" class="m">[4]</text>
+<rect x="608" y="92" width="52" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/>
+<text x="634.0" y="111" text-anchor="middle" font-size="14" fill="#1B2632" class="m">5</text>
+<text x="634.0" y="128" text-anchor="middle" font-size="10.5" fill="#1B2632">Eva</text>
+<text x="686.0" y="84" text-anchor="middle" font-size="11" fill="#677A8E" class="m">[5]</text>
+<rect x="660" y="92" width="52" height="44" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/>
+<text x="686.0" y="111" text-anchor="middle" font-size="14" fill="#5B4630" class="m">2</text>
+<text x="686.0" y="128" text-anchor="middle" font-size="10.5" fill="#5B4630">Fabio</text>
+</svg>
+</figure>
+  <p>Por que o contador? Sem ele, dois pacientes com a mesma prioridade obrigam o Python a comparar o segundo campo da tupla. Se esse campo for um objeto sem ordem definida, dá erro:</p>
+<pre><code><span class="k">class</span> Paciente:
+    <span class="k">def</span> __init__(self, nome): self.nome = nome
+
+h = []
+heapq.heappush(h, (2, Paciente(<span class="o">"Davi"</span>)))
+heapq.heappush(h, (2, Paciente(<span class="o">"Fabio"</span>)))
+<span class="e">TypeError</span>: '&lt;' not supported between instances of 'Paciente' and 'Paciente'</code></pre>
+  <p>A documentação recomenda exatamente o contador: como dois números de ordem nunca são iguais, a comparação nunca chega ao terceiro campo, e empates saem na ordem de chegada (Davi antes de Fabio).</p>
+  <p class="bigo">heappush: O(log n)</p>
+  <p>Se você já tem todos os itens numa lista, <code>heapq.heapify(lista)</code> transforma a lista em heap no lugar, “em tempo linear” (O(n)), mais barato do que n chamadas de <code>heappush</code>:</p>
+<pre><code>lista = [(3, 0, <span class="o">"Ana"</span>), (1, 1, <span class="o">"Bruno"</span>), (4, 2, <span class="o">"Carla"</span>),
+         (2, 3, <span class="o">"Davi"</span>), (5, 4, <span class="o">"Eva"</span>), (2, 5, <span class="o">"Fabio"</span>)]
+heapq.heapify(lista)   <span class="c"># ['1B', '2D', '2F', '3A', '5E', '4C']</span></code></pre>
+
+  <h3>Pop do item do topo: <code>heappop</code></h3>
+<pre><code>heapq.heappop(heap)   <span class="c"># (1, 1, 'Bruno')</span>
+<span class="c"># heap agora: ['2D', '3A', '2F', '4C', '5E']</span>
+heapq.heappop(heap)   <span class="c"># (2, 3, 'Davi')</span>
+heapq.heappop(heap)   <span class="c"># (2, 5, 'Fabio')  → empate desfeito pela ordem de chegada</span></code></pre>
+  <p>Bruno sai da raiz. Um item do fim da lista vai para o buraco e desce trocando com o filho menor até a invariante valer de novo. Resultado:</p>
+<figure aria-label="Depois do pop: Davi na raiz">
+<svg viewBox="0 0 720 230" role="img">
+<defs><marker id="qa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker></defs>
+<text x="10" y="16" font-size="12" fill="#4A5D72">árvore (como pensamos)</text>
+<line x1="190" y1="55.0" x2="100" y2="95.0" stroke="#CBD3DB" stroke-width="1.5"/>
+<line x1="190" y1="55.0" x2="280" y2="95.0" stroke="#CBD3DB" stroke-width="1.5"/>
+<line x1="100" y1="125.0" x2="50" y2="165.0" stroke="#CBD3DB" stroke-width="1.5"/>
+<line x1="100" y1="125.0" x2="150" y2="165.0" stroke="#CBD3DB" stroke-width="1.5"/>
+<rect x="152.0" y="25.0" width="76" height="30" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/>
+<text x="190" y="44.5" text-anchor="middle" font-size="13" fill="#5B4630" class="m">2·Davi</text>
+<rect x="62.0" y="95.0" width="76" height="30" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/>
+<text x="100" y="114.5" text-anchor="middle" font-size="13" fill="#1B2632" class="m">3·Ana</text>
+<rect x="242.0" y="95.0" width="76" height="30" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/>
+<text x="280" y="114.5" text-anchor="middle" font-size="13" fill="#1B2632" class="m">2·Fabio</text>
+<rect x="12.0" y="165.0" width="76" height="30" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/>
+<text x="50" y="184.5" text-anchor="middle" font-size="13" fill="#1B2632" class="m">4·Carla</text>
+<rect x="112.0" y="165.0" width="76" height="30" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/>
+<text x="150" y="184.5" text-anchor="middle" font-size="13" fill="#1B2632" class="m">5·Eva</text>
+<rect x="250" y="25" width="120" height="30" rx="4" fill="#FCFAF7" stroke="#C9A96E"/><text x="310" y="44.5" text-anchor="middle" font-size="12" fill="#5B4630" class="m">saiu: 1·Bruno</text>
+<text x="400" y="16" font-size="12" fill="#4A5D72">lista (como o Python guarda)</text>
+<text x="426.0" y="84" text-anchor="middle" font-size="11" fill="#677A8E" class="m">[0]</text>
+<rect x="400" y="92" width="52" height="44" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/>
+<text x="426.0" y="111" text-anchor="middle" font-size="14" fill="#5B4630" class="m">2</text>
+<text x="426.0" y="128" text-anchor="middle" font-size="10.5" fill="#5B4630">Davi</text>
+<text x="478.0" y="84" text-anchor="middle" font-size="11" fill="#677A8E" class="m">[1]</text>
+<rect x="452" y="92" width="52" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/>
+<text x="478.0" y="111" text-anchor="middle" font-size="14" fill="#1B2632" class="m">3</text>
+<text x="478.0" y="128" text-anchor="middle" font-size="10.5" fill="#1B2632">Ana</text>
+<text x="530.0" y="84" text-anchor="middle" font-size="11" fill="#677A8E" class="m">[2]</text>
+<rect x="504" y="92" width="52" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/>
+<text x="530.0" y="111" text-anchor="middle" font-size="14" fill="#1B2632" class="m">2</text>
+<text x="530.0" y="128" text-anchor="middle" font-size="10.5" fill="#1B2632">Fabio</text>
+<text x="582.0" y="84" text-anchor="middle" font-size="11" fill="#677A8E" class="m">[3]</text>
+<rect x="556" y="92" width="52" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/>
+<text x="582.0" y="111" text-anchor="middle" font-size="14" fill="#1B2632" class="m">4</text>
+<text x="582.0" y="128" text-anchor="middle" font-size="10.5" fill="#1B2632">Carla</text>
+<text x="634.0" y="84" text-anchor="middle" font-size="11" fill="#677A8E" class="m">[4]</text>
+<rect x="608" y="92" width="52" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/>
+<text x="634.0" y="111" text-anchor="middle" font-size="14" fill="#1B2632" class="m">5</text>
+<text x="634.0" y="128" text-anchor="middle" font-size="10.5" fill="#1B2632">Eva</text>
+</svg>
+</figure>
+  <p>Num heap vazio, <code>heappop</code> levanta <code>IndexError</code>. Se você precisa inserir e tirar em seguida, <code>heappushpop</code> e <code>heapreplace</code> fazem as duas coisas num passo só, com menos trabalho do que as duas chamadas separadas.</p>
+  <p class="bigo">heappop: O(log n)</p>
+
+  <h3>Peek do item do topo: <code>heap[0]</code></h3>
+<pre><code>heap[0]   <span class="c"># (1, 1, 'Bruno')  → quem é o próximo, sem tirar da fila</span></code></pre>
+  <p>Não existe função para isso: a documentação manda ler <code>heap[0]</code> direto. É um acesso por índice numa lista.</p>
+  <p class="bigo">peek: O(1)</p>
+
+  <h3>Remover um item qualquer</h3>
+  <p>Davi desistiu e foi embora. Ele não está no topo, e tirar um item do meio quebra a invariante. A documentação sugere não tirar: <strong>marcar como removido</strong> e deixar que o pop pule a marca depois (remoção preguiçosa). Um <code>dict</code> acha a entrada do paciente sem varrer o heap:</p>
+<pre><code>fila = []                      <span class="c"># o heap</span>
+entrada_de = {}                <span class="c"># nome -> entrada [prioridade, ordem, nome]</span>
+REMOVIDO = <span class="o">"&lt;removido&gt;"</span>
+contador = itertools.count()
+
+<span class="k">def</span> adicionar(nome, prioridade):
+    <span class="k">if</span> nome <span class="k">in</span> entrada_de:
+        remover(nome)
+    entrada = [prioridade, next(contador), nome]   <span class="c"># lista, não tupla: precisa mudar</span>
+    entrada_de[nome] = entrada
+    heapq.heappush(fila, entrada)
+
+<span class="k">def</span> remover(nome):
+    entrada = entrada_de.pop(nome)
+    entrada[-1] = REMOVIDO                          <span class="c"># marca, não mexe no heap</span>
+
+<span class="k">def</span> atender():
+    <span class="k">while</span> fila:
+        prioridade, ordem, nome = heapq.heappop(fila)
+        <span class="k">if</span> nome <span class="k">is not</span> REMOVIDO:
+            <span class="k">del</span> entrada_de[nome]
+            <span class="k">return</span> nome
+    <span class="k">raise</span> KeyError(<span class="o">"fila vazia"</span>)
+
+remover(<span class="o">"Davi"</span>)
+<span class="c"># [[1, 1, 'Bruno'], [2, 3, '&lt;removido&gt;'], [2, 5, 'Fabio'],</span>
+<span class="c">#  [3, 0, 'Ana'], [5, 4, 'Eva'], [4, 2, 'Carla']]</span></code></pre>
+  <p class="bigo">remover (marcar): O(1) em média, pelo dict</p>
+  <p><strong>Alternativa</strong>, quando a remoção precisa ser imediata: achar o índice, cobrir com o último item e reconstruir o heap. Funciona só com a API pública, mas custa O(n):</p>
+<pre><code>i = heap.index((2, <span class="o">'Davi'</span>))   <span class="c"># O(n) para achar</span>
+heap[i] = heap[-1]            <span class="c"># cobre com o último</span>
+heap.pop()                    <span class="c"># O(1)</span>
+heapq.heapify(heap)           <span class="c"># O(n) para restaurar a invariante</span>
+<span class="c"># [(1, 'Bruno'), (3, 'Ana'), (2, 'Fabio'), (4, 'Carla'), (5, 'Eva')]</span></code></pre>
+
+  <h3>Atualizar um item (mudar a prioridade)</h3>
+  <p>Eva piorou: de 5 passou a 1. Mudar o número dentro da entrada quebraria a invariante sem ninguém perceber. A mesma receita da documentação resolve: <code>adicionar</code> já marca a entrada antiga como removida e insere uma nova com a prioridade revisada.</p>
+<pre><code>adicionar(<span class="o">"Eva"</span>, 1)
+<span class="c"># [[1, 1, 'Bruno'], [2, 3, '&lt;removido&gt;'], [1, 6, 'Eva'], [3, 0, 'Ana'],</span>
+<span class="c">#  [5, 4, '&lt;removido&gt;'], [4, 2, 'Carla'], [2, 5, 'Fabio']]</span>
+
+[atender() <span class="k">for</span> _ <span class="k">in</span> range(len(entrada_de))]
+<span class="c"># ['Bruno', 'Eva', 'Fabio', 'Ana', 'Carla']</span>
+fila
+<span class="c"># [[5, 4, '&lt;removido&gt;']]   → a marca antiga de Eva ainda ocupa espaço</span></code></pre>
+  <p>O preço da remoção preguiçosa está na última linha: marcas ficam no heap até chegarem ao topo. Se você remove e atualiza muito, o heap cresce além do número de pacientes reais. Quando a fila tem poucos itens, a alternativa O(n) (mudar a entrada e chamar <code>heapify</code>) também serve.</p>
+  <p class="bigo">atualizar: O(1) para marcar + O(log n) para o novo push</p>
+
+  <h3>E se eu quiser o maior primeiro? (max-heap)</h3>
+  <p>O <code>heapq</code> clássico é um min-heap. O truque comum é guardar o número com sinal trocado: o maior vira o menor.</p>
+<pre><code>h = []
+<span class="k">for</span> x <span class="k">in</span> [3, 1, 4, 2, 5]:
+    heapq.heappush(h, -x)
+-h[0]                  <span class="c"># 5  → peek do maior</span>
+-heapq.heappop(h)      <span class="c"># 5</span></code></pre>
+  <p>A partir do Python 3.14, a documentação lista funções próprias para max-heap: <code>heapify_max</code>, <code>heappush_max</code>, <code>heappop_max</code>, <code>heappushpop_max</code> e <code>heapreplace_max</code>. Testado no Python 3.14.2: depois de <code>heappush_max</code> com <code>3, 1, 4, 1, 5</code>, <code>heappop_max</code> devolve <code>5</code>. Em versões anteriores elas não existem, então use a negação.</p>
+
+  <div class="tw"><table>
+    <tr><th>Operação</th><th>Como</th><th>Custo</th></tr>
+    <tr><td>Inserir</td><td><code>heappush</code></td><td class="num">O(log n)</td></tr>
+    <tr><td>Construir de uma lista</td><td><code>heapify</code></td><td class="num">O(n)</td></tr>
+    <tr><td>Tirar o topo</td><td><code>heappop</code></td><td class="num">O(log n)</td></tr>
+    <tr><td>Ver o topo</td><td><code>heap[0]</code></td><td class="num">O(1)</td></tr>
+    <tr><td>Remover qualquer</td><td>marcar + dict</td><td class="num">O(1) médio</td></tr>
+    <tr><td>Atualizar</td><td>marcar + novo push</td><td class="num">O(log n)</td></tr>
+    <tr><td>Buscar um valor qualquer</td><td><code>x in heap</code></td><td class="num">O(n)</td></tr>
+  </table></div>
+</section>
+
+<!-- TERMS -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</div>
+  <dl class="terms">
+    <dt>heap (min-heap)</dt><dd>Árvore binária em que todo pai é menor ou igual aos filhos, de modo que o menor item está sempre na raiz. <span class="avoid">Evite: confundir com “a heap” da memória, que é outra coisa.</span></dd>
+    <dt>invariante do heap</dt><dd>A regra <code>heap[k] &lt;= heap[2k+1]</code> e <code>heap[k] &lt;= heap[2k+2]</code>, que toda operação precisa manter verdadeira.</dd>
+    <dt>max-heap</dt><dd>O espelho: todo pai é maior ou igual aos filhos, e o maior está na raiz.</dd>
+    <dt>árvore binária completa</dt><dd>Árvore preenchida nível por nível, da esquerda para a direita, sem buracos; por isso cabe numa lista. <span class="avoid">Evite: “árvore balanceada”, que é um conceito mais amplo.</span></dd>
+    <dt>heapq</dt><dd>Módulo da biblioteca padrão com funções que tratam uma <code>list</code> comum como heap.</dd>
+    <dt>fila de prioridade</dt><dd>O tipo abstrato “insira com prioridade, tire o de maior prioridade”; o heap é a forma usual de implementá-lo. <span class="avoid">Evite: usar como sinônimo exato de heap.</span></dd>
+    <dt>heapify</dt><dd>Reorganizar uma lista existente em heap, no lugar, em tempo linear.</dd>
+    <dt>remoção preguiçosa</dt><dd>Marcar um item como removido e só descartá-lo quando ele chegar ao topo. <span class="avoid">Evite: “apagar”, porque o item continua na lista.</span></dd>
+    <dt>desempate (tie-breaker)</dt><dd>Campo extra, como um contador, que decide a ordem entre itens com a mesma prioridade.</dd>
+  </dl>
+</section>
+
+<!-- CHECK -->
+<section>
+  <div class="sh" style="--c:var(--teal)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg></span>Verifique</div>
+
+  <div class="q">
+    <p>1. A lista <code>[1, 3, 2, 7, 4]</code> é um min-heap válido?</p>
+    <button data-ok="0">Não, porque não está ordenada</button>
+    <button data-ok="1">Sim: 1 ≤ 3 e 2; 3 ≤ 7 e 4. Irmãos fora de ordem não importam</button>
+    <button data-ok="0">Não, porque 2 está depois de 3</button>
+    <p class="why">Filhos de [0] são [1]=3 e [2]=2; filhos de [1] são [3]=7 e [4]=4. Todo pai ≤ filhos. A invariante não exige ordem entre irmãos.</p>
+  </div>
+
+  <div class="q">
+    <p>2. Um servidor guarda tarefas por prazo e sempre executa a de prazo mais próximo. Chegam 50 000 tarefas por minuto. Qual estrutura?</p>
+    <button data-ok="0">Lista ordenada com <code>bisect.insort</code></button>
+    <button data-ok="1">Heap com <code>heappush</code> / <code>heappop</code></button>
+    <button data-ok="0">Lista solta e <code>min()</code> a cada execução</button>
+    <p class="why">É o cenário da triagem: muitas inserções e “tire o menor”. O heap faz as duas em O(log n); as outras pagam O(n) em uma delas.</p>
+  </div>
+
+  <div class="q">
+    <p>3. Você precisa do <em>maior</em> lance de um leilão a cada momento, no Python 3.11. Como usar o heapq?</p>
+    <button data-ok="1">Empurrar <code>-lance</code> e ler <code>-heap[0]</code></button>
+    <button data-ok="0">Usar <code>heap[-1]</code>, que é o maior</button>
+    <button data-ok="0">Chamar <code>heapq.heappush_max</code></button>
+    <p class="why">O último item da lista não é necessariamente o maior (no exemplo, o último era Carla 4, e Eva 5 estava antes). As funções <code>_max</code> só existem a partir do 3.14; antes disso, use a negação.</p>
+  </div>
+
+  <div class="q">
+    <p>4. Um jogo guarda inimigos num heap por distância e remove muitos inimigos mortos com a remoção preguiçosa. Depois de uma hora, o heap tem 10× mais itens do que inimigos vivos. Por quê?</p>
+    <button data-ok="0">heappush duplica itens</button>
+    <button data-ok="1">As marcas de removido só saem quando chegam ao topo; até lá, ocupam espaço</button>
+    <button data-ok="0">O dict guarda cópias dos itens</button>
+    <p class="why">No exemplo, a marca antiga de Eva ficou sobrando no fim. Muitas remoções acumulam marcas; reconstruir o heap só com os vivos (e <code>heapify</code>, O(n)) limpa.</p>
+  </div>
+</section>
+
+<!-- SOURCES -->
+<section>
+  <div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</div>
+  <ol class="src">
+    <li><a href="https://docs.python.org/3/library/heapq.html">heapq — Heap queue algorithm</a>, documentação oficial do Python. <span class="next">leia a seguir</span><br>Invariante, <code>heap[0]</code>, <code>heapify</code> linear, funções <code>_max</code> do 3.14, e a seção “Priority Queue Implementation Notes” (contador de desempate, marcar como removido) e “Theory” (custo logarítmico).</li>
+    <li><a href="https://docs.python.org/3/builtins/time-complexity.html">Time complexity of built-in types</a>, documentação oficial (antiga página TimeComplexity da wiki).<br>Custos de <code>list</code> (<code>insert</code>/<code>pop(k)</code> O(n − k), <code>min</code> O(n), acesso por índice O(1)) e de <code>dict</code> (O(1) médio).</li>
+    <li><a href="https://docs.python.org/3/library/bisect.html">bisect — Array bisection algorithm</a>, documentação oficial.<br>“The insort() functions are O(n) because the logarithmic search step is dominated by the linear time insertion step.” Tempos e contagens desta aula medidos no CPython 3.11.9 (Windows, 64 bits).</li>
+  </ol>
+  <a class="practice" href="../../exercicios.html#07-heap"><span>Pratique</span>5 exercícios de Heap →</a>
+  <div class="nextl"><span class="lbl">Próxima aula</span><a href="../08-two-pointers/lesson.html">08 · Two pointers →</a></div>
+</section>
+
+</main>
+<script>
+document.querySelectorAll('.q').forEach(function(q){
+  q.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click',function(){
+      q.querySelectorAll('button').forEach(function(x){x.classList.remove('right','wrong')});
+      b.classList.add(b.dataset.ok==='1'?'right':'wrong');
+      if(b.dataset.ok!=='1'){var r=q.querySelector('button[data-ok="1"]');r.classList.add('right');}
+      q.classList.add('done');
+    });
+  });
+});
+</script>
+</body>
+</html>

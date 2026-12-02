@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DFS em Python</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light;
+    --bg:#FFFFFF; --subtle:#F5F7F9;
+    --ink:#1B2632; --body:#263444; --muted:#4A5D72; --faint:#677A8E;
+    --line:#E3E8ED; --line2:#CBD3DB;
+    --sand-bg:#FCFAF7; --sand-bd:#E6D5C1; --sand-ink:#5B4630;
+    --terms:#5A4BD1; --terms-bg:#ECEAFB;
+    --ok:#2F8A5B; --ok-bg:#E3F3EA; --bad:#B83A31; --bad-bg:#FBE6E3;
+    --focus:#3767A8;
+    --blue:#3767A8; --amber:#B87A12; --purple:#5A4BD1; --green:#2F8A5B; --teal:#0E7C86; --sand:#8A6A3F;
+    --sans:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --head:"Oxanium","Onest",system-ui,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--body)}
+  body{font:16px/1.65 var(--sans)}
+  main{max-width:760px;margin:0 auto;padding:48px 16px 80px}
+  h1{font-size:clamp(24px,3.4vw,30px);font-weight:700;letter-spacing:-0.03em;color:var(--ink);margin:0 0 8px;text-wrap:balance;line-height:1.2}
+  .promise{color:var(--muted);font-size:17px;margin:0 0 20px}
+  h2{font-size:20px;font-weight:600;letter-spacing:-0.03em;color:var(--ink);margin:6px 0 10px;text-wrap:balance;line-height:1.3}
+  h3.sub{font-size:16px;font-weight:600;color:var(--ink);margin:22px 0 8px}
+  section{border-top:1px solid var(--line);padding:32px 0 8px}
+  .sh{display:flex;align-items:center;gap:10px;font:600 12px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--c)}
+  .sh .ic{width:26px;height:26px;border-radius:4px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent)}
+  .sh .ic svg{width:16px;height:16px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  p{margin:0 0 14px}
+  code{font-family:var(--mono);font-size:.9em;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink)}
+  pre{background:#0F161E;color:#D9DFE5;border-radius:4px;padding:14px 16px;overflow-x:auto;font:13.5px/1.6 var(--mono);margin:0 0 16px}
+  pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+  pre .c{color:#7F8EA0} pre .e{color:#F2A49C} pre .k{color:#9CC3F5} pre .o{color:#A9DDBF}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  figure{margin:8px 0 20px;border:1px solid var(--line);border-radius:4px;padding:14px;background:var(--bg)}
+  figure svg{display:block;width:100%;height:auto}
+  svg text{font-family:var(--sans)}
+  svg .m{font-family:var(--mono)}
+  .key{background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:16px 18px;margin:6px 0 20px}
+  .key h3{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--sand-ink)}
+  .key p{margin:0;color:var(--sand-ink)}
+  ul.fix{padding-left:20px;margin:0 0 16px} ul.fix li{margin-bottom:8px}
+  .tw{overflow-x:auto;margin:0 0 16px}
+  table{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:15px}
+  .tw table{margin:0}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  th{font-weight:500;color:var(--muted);font-size:13px}
+  td.r{text-align:right}
+  td.m{font-family:var(--mono);font-size:13.5px;font-variant-numeric:tabular-nums}
+  td.back-row{color:var(--faint)}
+  tr.hit td{background:var(--sand-bg);color:var(--sand-ink)}
+  dl.terms{margin:0}
+  dl.terms dt{color:var(--terms);font-weight:600;font-family:var(--mono);font-size:14.5px;margin-top:14px}
+  dl.terms dd{margin:2px 0 0}
+  dl.terms .avoid{color:var(--faint);font-size:14px}
+  .q{border:1px solid var(--line);border-radius:4px;padding:16px;margin:0 0 14px}
+  .q > p{font-weight:500;color:var(--ink)}
+  .q button{display:block;width:100%;text-align:left;font:inherit;color:var(--body);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:10px 12px;margin:0 0 8px;cursor:pointer}
+  .q button:hover{background:var(--subtle)}
+  .q button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  .q button.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+  .q button.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+  .q .why{display:none;margin:6px 0 0;color:var(--muted);font-size:15px}
+  .q.done .why{display:block}
+  ol.src{padding-left:20px} ol.src li{margin-bottom:10px}
+  .next{display:inline-block;font-size:12px;font-weight:500;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:0 6px;margin-left:6px}
+  a{color:var(--blue)}
+  .back{display:inline-block;font-size:14px;color:var(--muted);text-decoration:none;margin:0 0 22px}
+  .back:hover{color:var(--blue)}
+  .pre{background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:12px 14px;margin:0 0 24px;font-size:15px}
+  .pre .lbl{display:block;font:600 11px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px}
+  .pre ul{margin:0;padding-left:18px} .pre li{margin:2px 0}
+  .pre li span{color:var(--muted)}
+  .nextlesson{display:block;text-decoration:none;border:1px solid var(--sand-bd);background:var(--sand-bg);border-radius:4px;padding:14px 16px;color:var(--sand-ink)}
+  .nextlesson .lbl{display:block;font:600 11px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;margin:0 0 6px}
+  .nextlesson strong{font-weight:600;color:var(--ink)}
+  .nextlesson:hover{border-color:#C9A96E}
+  @media print{
+    .q .why{display:block}
+    main{padding-top:0}
+    section{break-inside:avoid-page}
+  }
+</style>
+<link rel="stylesheet" href="../../assets/neo-pastel.css">
+</head>
+<body>
+<main>
+
+<a class="back" href="../../index.html">← Índice da série</a>
+
+<h1>DFS: ir até o fim de um corredor, voltar e tentar a próxima porta</h1>
+<p class="promise">Como explorar um labirinto sem andar em círculos, nas versões recursiva e com pilha, e por que o caminho que a DFS acha não é o mais curto.</p>
+
+<div class="pre">
+  <span class="lbl">Pré-requisitos</span>
+  <ul>
+    <li><a href="../05-graph/lesson.html">Grafos</a> <span>: lista de adjacência e vizinhos.</span></li>
+    <li><a href="../03-stack-queue/lesson.html">Pilha e fila</a> <span>: pilha LIFO com <code>append</code>/<code>pop</code> numa list.</span></li>
+    <li><a href="../14-recursion/lesson.html">Recursão</a> <span>: pilha de chamadas e <code>RecursionError</code>.</span></li>
+    <li><a href="../04-hash-table/lesson.html">Tabela hash</a> <span>: <code>set</code> de visitados com <code>in</code> em tempo constante.</span></li>
+  </ul>
+</div>
+
+<!-- MAP -->
+<figure aria-label="Mapa: labirinto entra na DFS, que usa pilha e visitados, e sai o conjunto de salas alcançáveis">
+<svg viewBox="0 0 720 200" role="img">
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="as" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="10" y="75" width="140" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="80" y="105" text-anchor="middle" font-size="14" fill="#1B2632">Labirinto</text>
+  <rect x="200" y="15" width="300" height="170" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/>
+  <text x="350" y="42" text-anchor="middle" font-size="15" fill="#5B4630" font-weight="600">DFS</text>
+  <rect x="220" y="70" width="120" height="50" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+  <text x="280" y="92" text-anchor="middle" font-size="13" fill="#1B2632">Pilha</text>
+  <text x="280" y="110" text-anchor="middle" font-size="12" fill="#677A8E" class="m">chamadas ou list</text>
+  <rect x="360" y="70" width="120" height="50" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+  <text x="420" y="92" text-anchor="middle" font-size="13" fill="#1B2632">Visitados</text>
+  <text x="420" y="110" text-anchor="middle" font-size="12" fill="#677A8E" class="m">set</text>
+  <text x="350" y="155" text-anchor="middle" font-size="12" fill="#5B4630">fundo primeiro, depois volta</text>
+  <line x1="150" y1="100" x2="197" y2="100" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+  <rect x="560" y="75" width="150" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="635" y="97" text-anchor="middle" font-size="14" fill="#1B2632">Salas alcançáveis</text>
+  <text x="635" y="114" text-anchor="middle" font-size="12" fill="#677A8E">e componentes</text>
+  <line x1="500" y1="100" x2="557" y2="100" stroke="#C9A96E" stroke-width="1.5" marker-end="url(#as)"/>
+</svg>
+</figure>
+
+<!-- 1 SCENARIO -->
+<section>
+  <div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h12M9 15h12M9 9v6"/></svg></span>Cenário</div>
+  <h2>Um robô num labirinto de salas</h2>
+  <p>Um robô entra pela sala <code>E</code> e precisa achar a saída <code>S</code>. Ele só enxerga as portas da sala em que está. O labirinto é um grafo: sala é vértice, porta é aresta. As salas <code>X</code> e <code>Y</code> se ligam só entre si.</p>
+<pre><code>salas = {
+    <span class="o">"E"</span>: [<span class="o">"A"</span>, <span class="o">"B"</span>],
+    <span class="o">"A"</span>: [<span class="o">"E"</span>, <span class="o">"C"</span>],
+    <span class="o">"B"</span>: [<span class="o">"E"</span>, <span class="o">"D"</span>],
+    <span class="o">"C"</span>: [<span class="o">"A"</span>, <span class="o">"D"</span>, <span class="o">"F"</span>],
+    <span class="o">"D"</span>: [<span class="o">"B"</span>, <span class="o">"C"</span>, <span class="o">"S"</span>],
+    <span class="o">"F"</span>: [<span class="o">"C"</span>, <span class="o">"G"</span>],
+    <span class="o">"G"</span>: [<span class="o">"F"</span>],
+    <span class="o">"S"</span>: [<span class="o">"D"</span>],
+    <span class="o">"X"</span>: [<span class="o">"Y"</span>],
+    <span class="o">"Y"</span>: [<span class="o">"X"</span>],
+}</code></pre>
+<figure aria-label="Labirinto com dez salas">
+<svg viewBox="0 0 720 240" role="img">
+  <g stroke="#CBD3DB" stroke-width="2">
+    <line x1="60" y1="60" x2="580" y2="60"/><line x1="60" y1="60" x2="60" y2="180"/>
+    <line x1="60" y1="180" x2="450" y2="180"/><line x1="320" y1="60" x2="320" y2="180"/>
+    <line x1="600" y1="180" x2="680" y2="180"/>
+  </g>
+  <rect x="560" y="140" width="150" height="80" rx="4" fill="none" stroke="#CBD3DB" stroke-dasharray="5 4"/>
+  <g font-size="14" text-anchor="middle" class="m" fill="#1B2632">
+    <rect x="34" y="34" width="52" height="52" rx="4" fill="#F5F7F9" stroke="#3767A8" stroke-width="2"/><text x="60" y="65">E</text>
+    <rect x="164" y="34" width="52" height="52" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="190" y="65">A</text>
+    <rect x="294" y="34" width="52" height="52" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="320" y="65">C</text>
+    <rect x="424" y="34" width="52" height="52" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="450" y="65">F</text>
+    <rect x="554" y="34" width="52" height="52" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="580" y="65">G</text>
+    <rect x="34" y="154" width="52" height="52" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="60" y="185">B</text>
+    <rect x="294" y="154" width="52" height="52" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="320" y="185">D</text>
+    <rect x="424" y="154" width="52" height="52" rx="4" fill="#F5F7F9" stroke="#3767A8" stroke-width="2"/><text x="450" y="185">S</text>
+    <rect x="574" y="154" width="52" height="52" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="600" y="185">X</text>
+    <rect x="654" y="154" width="52" height="52" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="680" y="185">Y</text>
+  </g>
+  <text x="60" y="22" text-anchor="middle" font-size="12" fill="#3767A8">entrada</text>
+  <text x="450" y="226" text-anchor="middle" font-size="12" fill="#3767A8">saída</text>
+</svg>
+</figure>
+</section>
+
+<!-- 2 WHAT BREAKS -->
+<section>
+  <div class="sh" style="--c:var(--bad)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>O que quebra</div>
+  <h2>Sem memória, o robô anda em círculos</h2>
+  <p>Regra ingênua: em cada sala, pegue a primeira porta que não seja aquela por onde você acabou de entrar.</p>
+<pre><code><span class="k">def</span> andar_sem_memoria(inicio, saida, limite=12):
+    rota, anterior, atual = [inicio], None, inicio
+    <span class="k">while</span> atual != saida <span class="k">and</span> len(rota) &lt; limite:
+        prox = next(p <span class="k">for</span> p <span class="k">in</span> salas[atual] <span class="k">if</span> p != anterior)
+        anterior, atual = atual, prox
+        rota.append(atual)
+    <span class="k">return</span> rota
+
+andar_sem_memoria(<span class="o">"E"</span>, <span class="o">"S"</span>)
+<span class="c"># E A C D B E A C D B E A   ← sem o limite, para sempre</span></code></pre>
+<figure aria-label="Ciclo E, A, C, D, B, E em vermelho">
+<svg viewBox="0 0 720 230" role="img">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#B83A31"/></marker></defs>
+  <g stroke="#E3E8ED" stroke-width="2">
+    <line x1="320" y1="60" x2="580" y2="60"/><line x1="320" y1="180" x2="450" y2="180"/>
+  </g>
+  <g stroke="#B83A31" stroke-width="2.5" fill="none">
+    <line x1="86" y1="60" x2="160" y2="60" marker-end="url(#ar)"/>
+    <line x1="216" y1="60" x2="290" y2="60" marker-end="url(#ar)"/>
+    <line x1="320" y1="86" x2="320" y2="150" marker-end="url(#ar)"/>
+    <line x1="294" y1="180" x2="90" y2="180" marker-end="url(#ar)"/>
+    <line x1="60" y1="154" x2="60" y2="90" marker-end="url(#ar)"/>
+  </g>
+  <g font-size="14" text-anchor="middle" class="m" fill="#1B2632">
+    <rect x="34" y="34" width="52" height="52" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="60" y="65">E</text>
+    <rect x="164" y="34" width="52" height="52" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="190" y="65">A</text>
+    <rect x="294" y="34" width="52" height="52" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="320" y="65">C</text>
+    <rect x="424" y="34" width="52" height="52" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="450" y="65">F</text>
+    <rect x="554" y="34" width="52" height="52" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="580" y="65">G</text>
+    <rect x="34" y="154" width="52" height="52" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="60" y="185">B</text>
+    <rect x="294" y="154" width="52" height="52" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="320" y="185">D</text>
+    <rect x="424" y="154" width="52" height="52" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="450" y="185">S</text>
+  </g>
+  <text x="520" y="185" font-size="13" fill="#B83A31">S fica a uma porta de D,</text>
+  <text x="520" y="203" font-size="13" fill="#B83A31">mas D sempre escolhe B</text>
+</svg>
+</figure>
+  <p>O robô passa por <code>D</code> várias vezes, a uma porta da saída, e nunca a usa: em <code>D</code>, vindo de <code>C</code>, a primeira porta permitida é sempre <code>B</code>. Ele também nunca chega a <code>F</code> e <code>G</code>.</p>
+</section>
+
+<!-- 3 WHY -->
+<section>
+  <div class="sh" style="--c:var(--amber)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</div>
+  <h2>Falta lembrar onde já esteve e como voltar</h2>
+  <ul class="fix">
+    <li><strong>Sem memória do que foi visitado.</strong> O labirinto tem um ciclo (<code>E–A–C–D–B–E</code>). Quem não marca as salas visitadas não percebe que está repetindo a volta.</li>
+    <li><strong>Sem jeito ordenado de voltar.</strong> Para experimentar a porta <code>S</code> de <code>D</code>, ou a porta <code>F</code> de <code>C</code>, o robô precisaria lembrar “eu passei por aqui e ainda tem porta que não testei”. A regra só olha a sala atual e a anterior; o resto do caminho se perde.</li>
+  </ul>
+</section>
+
+<!-- 4 NAME -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg></span>O nome</div>
+  <h2>Isso é <strong>busca em profundidade</strong> (DFS, <em>depth-first search</em>)</h2>
+  <div class="key">
+    <h3>Ideia central</h3>
+    <p>A DFS vai o mais longe possível por um caminho antes de voltar (<em>backtracking</em>). Ao entrar num vértice ela o marca como visitado; depois, para cada vizinho ainda não marcado, faz a mesma coisa. Quando um vértice não tem mais vizinhos novos, ela volta para o anterior e tenta a próxima porta dele. O “caminho de volta” fica guardado numa <strong>pilha</strong>.</p>
+  </div>
+  <p>A ideia é antiga: no século XIX o engenheiro francês Charles Pierre Trémaux estudou uma versão dela como estratégia para resolver labirintos.</p>
+</section>
+
+<!-- 5 HOW IT SOLVES -->
+<section>
+  <div class="sh" style="--c:var(--green)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>Como resolve</div>
+  <h2>Um <code>set</code> de visitados e uma pilha</h2>
+  <ul class="fix">
+    <li><strong>O <code>set</code> de visitados remove o ciclo.</strong> Antes de passar por uma porta, o robô confere se a sala do outro lado já está marcada. Cada sala é visitada uma vez.</li>
+    <li><strong>A pilha remove o “perdi o caminho”.</strong> Cada sala em que o robô entrou e ainda não esgotou fica na pilha. Beco sem saída? Desempilha e volta para a sala anterior, que continua testando as portas de onde parou.</li>
+  </ul>
+
+  <h3 class="sub">Versão recursiva: a pilha de chamadas faz o backtracking</h3>
+<pre><code><span class="k">def</span> dfs(grafo, sala, visitados):
+    visitados.add(sala)
+    <span class="k">for</span> porta <span class="k">in</span> grafo[sala]:
+        <span class="k">if</span> porta <span class="k">not in</span> visitados:
+            dfs(grafo, porta, visitados)
+    <span class="k">return</span> visitados
+
+sorted(dfs(salas, <span class="o">"E"</span>, set()))
+<span class="c"># ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'S']   ← X e Y não aparecem</span></code></pre>
+  <p>Não existe pilha escrita no código: cada chamada <code>dfs(...)</code> ainda aberta é um frame na pilha de chamadas (aula 14), e o <code>for</code> de cada frame lembra qual porta testar em seguida. Rastreando a execução a partir de <code>E</code>:</p>
+  <div class="tw"><table>
+    <tr><th>Evento</th><th>Pilha de chamadas (base → topo)</th></tr>
+    <tr><td class="m">entra E</td><td class="m">E</td></tr>
+    <tr><td class="m">entra A</td><td class="m">E A</td></tr>
+    <tr><td class="m">entra C</td><td class="m">E A C</td></tr>
+    <tr><td class="m">entra D</td><td class="m">E A C D</td></tr>
+    <tr><td class="m">entra B</td><td class="m">E A C D B</td></tr>
+    <tr><td class="m back-row">volta B</td><td class="m back-row">E A C D  <span>(E e D já visitados: beco)</span></td></tr>
+    <tr class="hit"><td class="m">entra S</td><td class="m">E A C D S  ← saída</td></tr>
+    <tr><td class="m back-row">volta S, volta D</td><td class="m back-row">E A C</td></tr>
+    <tr><td class="m">entra F</td><td class="m">E A C F</td></tr>
+    <tr><td class="m">entra G</td><td class="m">E A C F G</td></tr>
+    <tr><td class="m back-row">volta G, F, C, A, E</td><td class="m back-row">(vazia)</td></tr>
+  </table></div>
+<figure aria-label="Ordem de visita da DFS e a árvore formada pelas portas usadas">
+<svg viewBox="0 0 720 250" role="img">
+  <g stroke="#CBD3DB" stroke-width="1.5" stroke-dasharray="5 4">
+    <line x1="60" y1="86" x2="60" y2="154"/>
+  </g>
+  <g stroke="#3767A8" stroke-width="2">
+    <line x1="320" y1="60" x2="580" y2="60"/><line x1="86" y1="180" x2="294" y2="180"/>
+  </g>
+  <g stroke="#C9A96E" stroke-width="4">
+    <line x1="86" y1="60" x2="294" y2="60"/><line x1="320" y1="86" x2="320" y2="154"/><line x1="346" y1="180" x2="424" y2="180"/>
+  </g>
+  <g font-size="14" text-anchor="middle" class="m" fill="#1B2632">
+    <rect x="34" y="34" width="52" height="52" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><text x="60" y="65">E</text>
+    <rect x="164" y="34" width="52" height="52" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><text x="190" y="65">A</text>
+    <rect x="294" y="34" width="52" height="52" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><text x="320" y="65">C</text>
+    <rect x="424" y="34" width="52" height="52" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="450" y="65">F</text>
+    <rect x="554" y="34" width="52" height="52" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="580" y="65">G</text>
+    <rect x="34" y="154" width="52" height="52" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="60" y="185">B</text>
+    <rect x="294" y="154" width="52" height="52" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><text x="320" y="185">D</text>
+    <rect x="424" y="154" width="52" height="52" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><text x="450" y="185">S</text>
+  </g>
+  <g font-size="12" class="m" text-anchor="middle" fill="#FFFFFF">
+    <circle cx="86" cy="34" r="11" fill="#3767A8"/><text x="86" y="38">1</text>
+    <circle cx="216" cy="34" r="11" fill="#3767A8"/><text x="216" y="38">2</text>
+    <circle cx="346" cy="34" r="11" fill="#3767A8"/><text x="346" y="38">3</text>
+    <circle cx="346" cy="154" r="11" fill="#3767A8"/><text x="346" y="158">4</text>
+    <circle cx="86" cy="154" r="11" fill="#3767A8"/><text x="86" y="158">5</text>
+    <circle cx="476" cy="154" r="11" fill="#3767A8"/><text x="476" y="158">6</text>
+    <circle cx="476" cy="34" r="11" fill="#3767A8"/><text x="476" y="38">7</text>
+    <circle cx="606" cy="34" r="11" fill="#3767A8"/><text x="606" y="38">8</text>
+  </g>
+  <g font-size="12" fill="#4A5D72">
+    <line x1="540" y1="196" x2="570" y2="196" stroke="#3767A8" stroke-width="2"/><text x="576" y="200">porta usada</text>
+    <line x1="540" y1="216" x2="570" y2="216" stroke="#C9A96E" stroke-width="4"/><text x="576" y="220">caminho até S</text>
+    <line x1="540" y1="236" x2="570" y2="236" stroke="#CBD3DB" stroke-width="1.5" stroke-dasharray="5 4"/><text x="576" y="240">já visitado</text>
+  </g>
+</svg>
+</figure>
+  <p>Os números são a ordem de visita: <code>E A C D B S F G</code>. Guardando <code>pai[porta] = sala</code> antes de cada chamada, como na BFS, o caminho até a saída é <code>E → A → C → D → S</code>.</p>
+
+  <h3 class="sub">Versão iterativa: a pilha às claras</h3>
+  <p>Num labirinto em forma de corredor com 5 000 salas (<code>{0: [1], 1: [2], …}</code>), a versão recursiva precisa de 5 000 frames e estoura: <code>RecursionError</code>. A saída é trocar a pilha de chamadas por uma <code>list</code>:</p>
+<pre><code><span class="k">def</span> dfs_iter(grafo, inicio):
+    visitados, ordem = set(), []
+    pilha = [inicio]
+    <span class="k">while</span> pilha:
+        sala = pilha.pop()                <span class="c"># o mais recente</span>
+        <span class="k">if</span> sala <span class="k">in</span> visitados:
+            <span class="k">continue</span>                      <span class="c"># marca ao DESEMPILHAR</span>
+        visitados.add(sala)
+        ordem.append(sala)
+        <span class="k">for</span> porta <span class="k">in</span> reversed(grafo[sala]):
+            <span class="k">if</span> porta <span class="k">not in</span> visitados:
+                pilha.append(porta)
+    <span class="k">return</span> ordem
+
+dfs_iter(salas, <span class="o">"E"</span>)          <span class="c"># ['E', 'A', 'C', 'D', 'B', 'S', 'F', 'G']</span>
+len(dfs_iter(corrente, 0))    <span class="c"># 5001, sem RecursionError</span></code></pre>
+  <p>Dois detalhes. O <code>reversed</code> empilha as portas de trás para frente para que a primeira da lista saia primeiro, reproduzindo a ordem da recursiva (sem ele, a ordem muda, mas continua sendo DFS). E a marcação é feita ao <em>desempilhar</em>, não ao empilhar: uma sala pode entrar na pilha duas vezes, e a segunda é ignorada. Veja <code>B</code>:</p>
+  <div class="tw"><table>
+    <tr><th>Passo</th><th>Desempilha</th><th>Pilha depois (base → topo)</th></tr>
+    <tr><td class="m">1</td><td class="m">E</td><td class="m">B A</td></tr>
+    <tr><td class="m">2</td><td class="m">A</td><td class="m">B C</td></tr>
+    <tr><td class="m">3</td><td class="m">C</td><td class="m">B F D</td></tr>
+    <tr><td class="m">4</td><td class="m">D</td><td class="m">B F S B</td></tr>
+    <tr><td class="m">5</td><td class="m">B</td><td class="m">B F S</td></tr>
+    <tr class="hit"><td class="m">6</td><td class="m">S</td><td class="m">B F</td></tr>
+    <tr><td class="m">7</td><td class="m">F</td><td class="m">B G</td></tr>
+    <tr><td class="m">8</td><td class="m">G</td><td class="m">B</td></tr>
+    <tr><td class="m back-row">9</td><td class="m back-row">B (já visitado)</td><td class="m back-row">(vazia)</td></tr>
+  </table></div>
+  <p>Se marcasse ao empilhar, como a BFS faz, <code>B</code> seria marcada já no passo 1 como “filha” de <code>E</code>; <code>D</code> não entraria mais em <code>B</code>, e a ordem viraria <code>E A C D S F G B</code> (testado), diferente da DFS recursiva.</p>
+
+  <h3 class="sub">Aplicação: componentes conexos</h3>
+  <p>Uma DFS a partir de <code>E</code> marca tudo o que é alcançável de <code>E</code>. Para achar todas as regiões isoladas, rode uma DFS a partir de cada sala ainda não visitada; cada rodada descobre um <strong>componente conexo</strong>:</p>
+<pre><code><span class="k">def</span> componentes(grafo):
+    visitados, grupos = set(), []
+    <span class="k">for</span> sala <span class="k">in</span> grafo:
+        <span class="k">if</span> sala <span class="k">not in</span> visitados:
+            antes = set(visitados)
+            dfs(grafo, sala, visitados)
+            grupos.append(sorted(visitados - antes))
+    <span class="k">return</span> grupos
+
+componentes(salas)
+<span class="c"># [['A', 'B', 'C', 'D', 'E', 'F', 'G', 'S'], ['X', 'Y']]</span></code></pre>
+
+  <h3 class="sub">DFS não dá o caminho mais curto</h3>
+  <table>
+    <tr><th>Busca</th><th>Caminho de E até S</th><th class="r">Portas</th></tr>
+    <tr><td>DFS</td><td class="m">E → A → C → D → S</td><td class="r num">4</td></tr>
+    <tr><td>BFS</td><td class="m">E → B → D → S</td><td class="r num">3</td></tr>
+  </table>
+  <p>A DFS seguiu <code>A</code> porque era a primeira porta, e só chegou em <code>D</code> pelo lado longo. Ela garante <em>um</em> caminho, se existir, não o menor. Para o menor número de passos, use BFS (aula 15).</p>
+
+  <h3 class="sub">Custo</h3>
+  <p>Cada vértice é visitado uma vez e cada lista de vizinhos é percorrida uma vez: tempo <span class="num">O(V + E)</span>. Memória extra <span class="num">O(V)</span> no pior caso, para visitados e pilha.</p>
+
+  <h3 class="sub">Quando usar</h3>
+  <ul class="fix">
+    <li>Saber <strong>se</strong> existe caminho, ou o que é alcançável de um ponto.</li>
+    <li>Contar ou rotular componentes conexos (ilhas num mapa, grupos numa rede).</li>
+    <li>Base de outros algoritmos: ordenação topológica (aula 17), detecção de ciclos, backtracking (aula 21).</li>
+    <li>Prefira a versão iterativa quando o grafo pode ser muito fundo (mais de ~1000 níveis).</li>
+    <li>Não use para menor caminho: aí é BFS (sem pesos) ou Dijkstra (com pesos).</li>
+  </ul>
+</section>
+
+<!-- TERMS -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</div>
+  <dl class="terms">
+    <dt>DFS</dt><dd>Busca em profundidade: percorre o grafo indo o mais longe possível por cada ramo antes de voltar. <span class="avoid">Evite: “busca vertical”.</span></dd>
+    <dt>backtracking</dt><dd>Voltar ao vértice anterior quando o atual não tem mais vizinhos novos, para testar a próxima opção dele. <span class="avoid">Evite: “desfazer”, que sugere apagar o que foi feito.</span></dd>
+    <dt>pilha (LIFO)</dt><dd>Estrutura em que o último a entrar é o primeiro a sair. Na DFS, guarda o caminho de volta, seja como pilha de chamadas ou como <code>list</code>.</dd>
+    <dt>visitados</dt><dd>Conjunto dos vértices já explorados; impede que um ciclo prenda a busca.</dd>
+    <dt>componente conexo</dt><dd>Grupo máximo de vértices em que qualquer um alcança qualquer outro. <span class="avoid">Evite: “subgrafo”, que é mais geral.</span></dd>
+    <dt>ciclo</dt><dd>Caminho que sai de um vértice e volta a ele sem repetir aresta, como <code>E–A–C–D–B–E</code>.</dd>
+    <dt>O(V + E)</dt><dd>Tempo proporcional ao número de vértices mais o número de arestas.</dd>
+  </dl>
+</section>
+
+<!-- CHECK -->
+<section>
+  <div class="sh" style="--c:var(--teal)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg></span>Verifique</div>
+
+  <div class="q">
+    <p>1. Um mapa em grade tem células de terra e água. Você quer contar quantas ilhas existem (terras ligadas por cima, baixo, esquerda e direita). Como?</p>
+    <button data-ok="1">Para cada terra não visitada, rodar uma DFS que marca toda a ilha e somar 1</button>
+    <button data-ok="0">Uma BFS a partir do canto, medindo distâncias</button>
+    <button data-ok="0">Contar as células de terra</button>
+    <p class="why">É o problema de componentes conexos: cada DFS iniciada numa terra nova marca uma ilha inteira.</p>
+  </div>
+
+  <div class="q">
+    <p>2. Na versão recursiva, alguém apaga a linha <code>visitados.add(sala)</code>. O que acontece no labirinto da aula?</p>
+    <button data-ok="0">A DFS fica mais rápida</button>
+    <button data-ok="1">E chama A, A chama E de novo, e assim por diante até o RecursionError</button>
+    <button data-ok="0">Ela visita as salas em outra ordem, mas termina</button>
+    <p class="why">Sem marcação, a primeira porta de A é E, que tem como primeira porta A… A recursão nunca chega a um caso que não chame mais ninguém.</p>
+  </div>
+
+  <div class="q">
+    <p>3. Você precisa do menor número de baldeações entre duas estações de metrô. DFS ou BFS?</p>
+    <button data-ok="0">DFS, porque explora tudo</button>
+    <button data-ok="1">BFS: cada trecho vale 1 e ela acha o caminho com menos arestas</button>
+    <button data-ok="0">Tanto faz, as duas dão o mesmo caminho</button>
+    <p class="why">No labirinto, a DFS achou E→A→C→D→S (4) e a BFS achou E→B→D→S (3). Só a BFS garante o mínimo em grafo sem pesos.</p>
+  </div>
+
+  <div class="q">
+    <p>4. Um grafo de dependências pode ter uma corrente de 20 000 pacotes. Qual versão de DFS?</p>
+    <button data-ok="1">Iterativa, com pilha numa list</button>
+    <button data-ok="0">Recursiva, que é mais curta</button>
+    <button data-ok="0">Recursiva com sys.setrecursionlimit(10**9)</button>
+    <p class="why">A recursiva precisaria de 20 000 frames, muito acima do limite padrão de 1000. Subir muito o limite pode derrubar o interpretador. A pilha explícita não tem esse teto.</p>
+  </div>
+</section>
+
+<!-- SOURCES -->
+<section>
+  <div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</div>
+  <ol class="src">
+    <li><a href="https://algs4.cs.princeton.edu/41graph/">4.1 Undirected Graphs</a>, Sedgewick &amp; Wayne, <em>Algorithms, 4th ed.</em> <span class="next">leia a seguir</span><br>DFS recursiva (“mark it as having been visited… visit (recursively) all the vertices that are adjacent”), <code>edgeTo[]</code> como árvore de pais, componentes conexos com DFS, comparação com BFS.</li>
+    <li><a href="https://en.wikipedia.org/wiki/Depth-first_search">Depth-first search</a>, Wikipedia.<br>Definição, Trémaux, versões recursiva e com pilha (marcação ao desempilhar), O(|V|+|E|), DFS não acha caminhos mínimos em geral, aplicações.</li>
+    <li><a href="https://docs.python.org/3/library/sys.html#sys.getrecursionlimit">sys.getrecursionlimit</a>, documentação oficial do Python.<br>O limite de profundidade que derruba a versão recursiva em grafos fundos. Códigos desta aula rodados no CPython 3.11.9 (Windows, 64 bits).</li>
+  </ol>
+</section>
+
+<section>
+  <a class="nextlesson" href="../17-topological-sort/lesson.html"><span class="lbl">Próxima aula</span><strong>17 · Ordenação topológica</strong>: colocar tarefas numa ordem que respeita as dependências.</a>
+</section>
+
+</main>
+<script>
+document.querySelectorAll('.q').forEach(function(q){
+  q.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click',function(){
+      q.querySelectorAll('button').forEach(function(x){x.classList.remove('right','wrong')});
+      b.classList.add(b.dataset.ok==='1'?'right':'wrong');
+      if(b.dataset.ok!=='1'){var r=q.querySelector('button[data-ok="1"]');r.classList.add('right');}
+      q.classList.add('done');
+    });
+  });
+});
+</script>
+</body>
+</html>

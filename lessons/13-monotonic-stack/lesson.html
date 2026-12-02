@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pilha monotônica em Python</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light;
+    --bg:#FFFFFF; --subtle:#F5F7F9;
+    --ink:#1B2632; --body:#263444; --muted:#4A5D72; --faint:#677A8E;
+    --line:#E3E8ED; --line2:#CBD3DB;
+    --sand-bg:#FCFAF7; --sand-bd:#E6D5C1; --sand-ink:#5B4630;
+    --terms:#5A4BD1; --terms-bg:#ECEAFB;
+    --ok:#2F8A5B; --ok-bg:#E3F3EA; --bad:#B83A31; --bad-bg:#FBE6E3;
+    --focus:#3767A8;
+    --blue:#3767A8; --amber:#B87A12; --purple:#5A4BD1; --green:#2F8A5B; --teal:#0E7C86; --sand:#8A6A3F;
+    --sans:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --head:"Oxanium","Onest",system-ui,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--body)}
+  body{font:16px/1.65 var(--sans)}
+  main{max-width:760px;margin:0 auto;padding:48px 16px 80px}
+  h1{font-size:clamp(24px,3.4vw,30px);font-weight:700;letter-spacing:-0.03em;color:var(--ink);margin:0 0 8px;text-wrap:balance;line-height:1.2}
+  .promise{color:var(--muted);font-size:17px;margin:0 0 20px}
+  h2{font-size:20px;font-weight:600;letter-spacing:-0.03em;color:var(--ink);margin:6px 0 10px;text-wrap:balance;line-height:1.3}
+  section{border-top:1px solid var(--line);padding:32px 0 8px}
+  .sh{display:flex;align-items:center;gap:10px;font:600 12px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--c)}
+  .sh .ic{width:26px;height:26px;border-radius:4px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent)}
+  .sh .ic svg{width:16px;height:16px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  p{margin:0 0 14px}
+  code{font-family:var(--mono);font-size:.9em;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink)}
+  pre{background:#0F161E;color:#D9DFE5;border-radius:4px;padding:14px 16px;overflow-x:auto;font:13.5px/1.6 var(--mono);margin:0 0 16px}
+  pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+  pre .c{color:#7F8EA0} pre .e{color:#F2A49C} pre .k{color:#9CC3F5} pre .o{color:#A9DDBF}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  figure{margin:8px 0 20px;border:1px solid var(--line);border-radius:4px;padding:14px;background:var(--bg)}
+  figure svg{display:block;width:100%;height:auto}
+  svg text{font-family:var(--sans)}
+  svg .m{font-family:var(--mono)}
+  .key{background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:16px 18px;margin:6px 0 20px}
+  .key h3{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--sand-ink)}
+  .key p{margin:0;color:var(--sand-ink)}
+  ul.fix{padding-left:20px;margin:0 0 16px} ul.fix li{margin-bottom:8px}
+  .tw{overflow-x:auto;margin:0 0 16px}
+  table{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:15px}
+  .tw table{margin:0}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  th{font-weight:500;color:var(--muted);font-size:13px}
+  td.r,th.r{text-align:right}
+  tr.hit td{background:var(--sand-bg);color:var(--sand-ink)}
+  dl.terms{margin:0}
+  dl.terms dt{color:var(--terms);font-weight:600;font-family:var(--mono);font-size:14.5px;margin-top:14px}
+  dl.terms dd{margin:2px 0 0}
+  dl.terms .avoid{color:var(--faint);font-size:14px}
+  .q{border:1px solid var(--line);border-radius:4px;padding:16px;margin:0 0 14px}
+  .q > p{font-weight:500;color:var(--ink)}
+  .q button{display:block;width:100%;text-align:left;font:inherit;color:var(--body);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:10px 12px;margin:0 0 8px;cursor:pointer}
+  .q button:hover{background:var(--subtle)}
+  .q button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  .q button.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+  .q button.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+  .q .why{display:none;margin:6px 0 0;color:var(--muted);font-size:15px}
+  .q.done .why{display:block}
+  ol.src{padding-left:20px} ol.src li{margin-bottom:10px}
+  .next{display:inline-block;font-size:12px;font-weight:500;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:0 6px;margin-left:6px}
+  a{color:var(--blue)}
+  .back{display:inline-block;font-size:14px;font-weight:500;color:var(--muted);text-decoration:none;margin:0 0 24px}
+  .back:hover{color:var(--blue)}
+  .prereq{background:#F5F7F9;border:1px solid #E3E8ED;border-radius:4px;padding:12px 14px;margin:0 0 24px;font-size:15px}
+  .prereq .lb{display:block;font:600 11px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px}
+  .prereq ul{margin:0;padding-left:18px} .prereq li{margin:2px 0}
+  .nextlesson{display:block;border:1px solid var(--line2);border-radius:4px;padding:14px 16px;text-decoration:none;color:var(--ink)}
+  .nextlesson:hover{background:var(--subtle)}
+  .nextlesson .lb{display:block;font:600 11px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 6px}
+  .nextlesson strong{font-weight:600}
+  @media print{
+    .q .why{display:block}
+    main{padding-top:0}
+    section{break-inside:avoid-page}
+  }
+</style>
+<link rel="stylesheet" href="../../assets/neo-pastel.css">
+</head>
+<body>
+<main>
+
+<a class="back" href="../../index.html">← Índice da série</a>
+
+<h1>Pilha monotônica: “quantos dias até esquentar?” sem reler a semana inteira</h1>
+<p class="promise">Como uma pilha que só guarda os dias ainda sem resposta, sempre em ordem decrescente de temperatura, troca um algoritmo O(n²) por um O(n).</p>
+
+<div class="prereq">
+  <span class="lb">Pré-requisitos</span>
+  <ul>
+    <li><a href="../03-stack-queue/lesson.html">03 · Stack &amp; queue</a>: <code>append</code> como push, <code>pop()</code> e espiar o topo com <code>pilha[-1]</code>.</li>
+    <li><a href="../01-array/lesson.html">01 · Array</a>: percorrer por índice com <code>enumerate</code>.</li>
+  </ul>
+</div>
+
+<!-- MAP -->
+<figure aria-label="Mapa: leituras diárias passam uma vez pela pilha monotônica e saem como dias até esquentar">
+<svg viewBox="0 0 720 150" role="img">
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="as" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="10" y="50" width="140" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="80" y="80" text-anchor="middle" font-size="14" fill="#1B2632">Temperaturas</text>
+  <rect x="190" y="50" width="150" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="265" y="80" text-anchor="middle" font-size="14" fill="#1B2632">Uma passada →</text>
+  <line x1="150" y1="75" x2="187" y2="75" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+  <rect x="380" y="40" width="160" height="70" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/>
+  <text x="460" y="70" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600">Pilha monotônica</text>
+  <text x="460" y="92" text-anchor="middle" font-size="12" fill="#5B4630">dias sem resposta</text>
+  <line x1="340" y1="75" x2="377" y2="75" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+  <rect x="580" y="50" width="130" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="645" y="80" text-anchor="middle" font-size="14" fill="#1B2632">Dias até esquentar</text>
+  <line x1="540" y1="75" x2="577" y2="75" stroke="#C9A96E" stroke-width="1.5" marker-end="url(#as)"/>
+</svg>
+</figure>
+
+<!-- 1 SCENARIO -->
+<section>
+  <div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/><circle cx="12" cy="12" r="3"/></svg></span>Cenário</div>
+  <h2>Um app de clima quer dizer “esquenta em 2 dias”</h2>
+  <p>Um app tem a temperatura máxima prevista de cada dia. Para cada dia, ele quer mostrar quantos dias faltam até um dia <em>mais quente</em> que ele. Se nenhum dia seguinte for mais quente, mostra 0.</p>
+<pre><code>temps = [22, 24, 25, 21, 19, 23, 27, 24]
+<span class="c"># resposta esperada: [1, 1, 4, 2, 1, 1, 0, 0]</span></code></pre>
+  <p>O dia 2 (25°) espera 4 dias, até o dia 6 (27°). O dia 3 (21°) espera 2, até o dia 5 (23°). As setas abaixo ligam cada dia ao seu próximo dia mais quente:</p>
+<figure aria-label="Barras das 8 temperaturas com arcos de cada dia até o próximo dia mais quente">
+<svg viewBox="0 0 720 312" role="img">
+<defs><marker id="as" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker></defs>
+<rect x="60" y="180" width="44" height="70" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+<text x="82.0" y="198" text-anchor="middle" font-size="13" class="m" fill="#1B2632">22°</text>
+<text x="82.0" y="270" text-anchor="middle" font-size="12" class="m" fill="#677A8E">dia 0</text>
+<text x="82.0" y="296" text-anchor="middle" font-size="13" class="m" fill="#5B4630">1</text>
+<rect x="140" y="160" width="44" height="90" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+<text x="162.0" y="178" text-anchor="middle" font-size="13" class="m" fill="#1B2632">24°</text>
+<text x="162.0" y="270" text-anchor="middle" font-size="12" class="m" fill="#677A8E">dia 1</text>
+<text x="162.0" y="296" text-anchor="middle" font-size="13" class="m" fill="#5B4630">1</text>
+<rect x="220" y="150" width="44" height="100" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+<text x="242.0" y="168" text-anchor="middle" font-size="13" class="m" fill="#1B2632">25°</text>
+<text x="242.0" y="270" text-anchor="middle" font-size="12" class="m" fill="#677A8E">dia 2</text>
+<text x="242.0" y="296" text-anchor="middle" font-size="13" class="m" fill="#5B4630">4</text>
+<rect x="300" y="190" width="44" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+<text x="322.0" y="208" text-anchor="middle" font-size="13" class="m" fill="#1B2632">21°</text>
+<text x="322.0" y="270" text-anchor="middle" font-size="12" class="m" fill="#677A8E">dia 3</text>
+<text x="322.0" y="296" text-anchor="middle" font-size="13" class="m" fill="#5B4630">2</text>
+<rect x="380" y="210" width="44" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+<text x="402.0" y="228" text-anchor="middle" font-size="13" class="m" fill="#1B2632">19°</text>
+<text x="402.0" y="270" text-anchor="middle" font-size="12" class="m" fill="#677A8E">dia 4</text>
+<text x="402.0" y="296" text-anchor="middle" font-size="13" class="m" fill="#5B4630">1</text>
+<rect x="460" y="170" width="44" height="80" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+<text x="482.0" y="188" text-anchor="middle" font-size="13" class="m" fill="#1B2632">23°</text>
+<text x="482.0" y="270" text-anchor="middle" font-size="12" class="m" fill="#677A8E">dia 5</text>
+<text x="482.0" y="296" text-anchor="middle" font-size="13" class="m" fill="#5B4630">1</text>
+<rect x="540" y="130" width="44" height="120" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+<text x="562.0" y="148" text-anchor="middle" font-size="13" class="m" fill="#1B2632">27°</text>
+<text x="562.0" y="270" text-anchor="middle" font-size="12" class="m" fill="#677A8E">dia 6</text>
+<text x="562.0" y="296" text-anchor="middle" font-size="13" class="m" fill="#5B4630">0</text>
+<rect x="620" y="160" width="44" height="90" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+<text x="642.0" y="178" text-anchor="middle" font-size="13" class="m" fill="#1B2632">24°</text>
+<text x="642.0" y="270" text-anchor="middle" font-size="12" class="m" fill="#677A8E">dia 7</text>
+<text x="642.0" y="296" text-anchor="middle" font-size="13" class="m" fill="#5B4630">0</text>
+<text x="10" y="296" font-size="12" fill="#5B4630">resp</text>
+<path d="M82.0 176 Q120.0 119.0 158.0 154" fill="none" stroke="#C9A96E" stroke-width="1.5" marker-end="url(#as)"/>
+<path d="M162.0 156 Q200.0 114.0 238.0 144" fill="none" stroke="#C9A96E" stroke-width="1.5" marker-end="url(#as)"/>
+<path d="M242.0 146 Q400.0 5.0 558.0 124" fill="none" stroke="#C9A96E" stroke-width="1.5" marker-end="url(#as)"/>
+<path d="M322.0 186 Q400.0 101.0 478.0 164" fill="none" stroke="#C9A96E" stroke-width="1.5" marker-end="url(#as)"/>
+<path d="M402.0 206 Q440.0 119.0 478.0 164" fill="none" stroke="#C9A96E" stroke-width="1.5" marker-end="url(#as)"/>
+<path d="M482.0 166 Q520.0 79.0 558.0 124" fill="none" stroke="#C9A96E" stroke-width="1.5" marker-end="url(#as)"/>
+</svg>
+</figure>
+  <p>A primeira versão faz o que a pergunta diz: para cada dia, olha para a frente até achar um mais quente.</p>
+<pre><code><span class="k">def</span> ingenuo(t):
+    resp = [0] * len(t)
+    <span class="k">for</span> i <span class="k">in</span> range(len(t)):
+        <span class="k">for</span> j <span class="k">in</span> range(i + 1, len(t)):
+            <span class="k">if</span> t[j] &gt; t[i]:
+                resp[i] = j - i
+                <span class="k">break</span>
+    <span class="k">return</span> resp</code></pre>
+</section>
+
+<!-- 2 WHAT BREAKS -->
+<section>
+  <div class="sh" style="--c:var(--bad)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>O que quebra</div>
+  <h2>Num período de frio, cada dia relê todos os que vêm depois</h2>
+  <p>Nos 8 dias de exemplo foram 11 comparações, tudo bem. O problema aparece quando a temperatura só cai, como numa frente fria longa ou num histórico de vários anos: nenhum dia acha um mais quente, e cada um varre até o fim.</p>
+  <div class="tw"><table>
+    <tr><th>Dias (só caindo)</th><th class="r">Comparações</th><th class="r">Tempo</th></tr>
+    <tr><td class="num">10 000</td><td class="r num">49 995 000</td><td class="r num">2.82 s</td></tr>
+    <tr><td class="num">20 000</td><td class="r num">199 990 000</td><td class="r num">10.64 s</td></tr>
+  </table></div>
+  <p>Dobrar os dias quadruplicou o trabalho. São <span class="num">n(n−1)/2</span> comparações: O(n²). Com 100 000 dias seriam quase 5 bilhões.</p>
+</section>
+
+<!-- 3 WHY -->
+<section>
+  <div class="sh" style="--c:var(--amber)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</div>
+  <h2>A mesma parte do futuro é relida por cada dia, do zero</h2>
+  <p>No exemplo, o dia 2 (25°) olha 21, 19, 23 antes de achar 27. Depois o dia 3 (21°) olha de novo 19 e 23. Depois o dia 4 (19°) olha 23 de novo. Cada dia começa sua busca sem aproveitar nada do que os anteriores já viram.</p>
+  <p>Inverta a pergunta. Em vez de cada dia procurar o futuro, deixe cada dia <strong>novo</strong> responder os dias antigos que ainda esperam. Duas observações tornam isso barato:</p>
+  <ul class="fix">
+    <li>Quando um dia mais quente chega, ele responde <em>todos</em> os dias que esperam e são mais frios que ele. Depois de respondido, um dia nunca mais precisa ser olhado.</li>
+    <li>Os dias que continuam esperando estão sempre em ordem <strong>decrescente</strong> de temperatura. Se um dia mais novo fosse mais quente que um mais velho da fila, ele já teria respondido o mais velho.</li>
+  </ul>
+  <p>Então os mais frios da fila estão sempre na ponta mais recente. Um dia novo só precisa olhar essa ponta e ir tirando enquanto ela for mais fria. Isso é exatamente o que uma pilha faz.</p>
+</section>
+
+<!-- 4 NAME -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg></span>O nome</div>
+  <h2>Isso é uma <em>pilha monotônica</em></h2>
+  <div class="key">
+    <h3>Ideia central</h3>
+    <p>Uma pilha monotônica é uma pilha comum em que, antes de cada push, você tira do topo todos os itens que quebrariam a ordem (aqui, os mais frios que o dia novo). Assim ela fica sempre ordenada do fundo ao topo, e cada item tirado recebe sua resposta nesse momento.</p>
+  </div>
+  <p>O nome vem de manter a pilha <em>monótona</em>, só decrescente (ou só crescente), à custa de ir tirando o topo. O problema clássico da família é o “valor menor mais próximo” (<em>all nearest smaller values</em>). O nosso é a versão espelhada: o próximo <em>maior</em>.</p>
+</section>
+
+<!-- 5 HOW IT SOLVES -->
+<section>
+  <div class="sh" style="--c:var(--green)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>Como resolve</div>
+  <h2>Uma passada; cada dia entra uma vez e sai no máximo uma vez</h2>
+<pre><code><span class="k">def</span> dias_ate_mais_quente(t):
+    resp = [0] * len(t)
+    pilha = []                          <span class="c"># índices; temperaturas decrescentes</span>
+    <span class="k">for</span> i, temp <span class="k">in</span> enumerate(t):
+        <span class="k">while</span> pilha <span class="k">and</span> t[pilha[-1]] &lt; temp:   <span class="c"># topo mais frio que hoje?</span>
+            j = pilha.pop()
+            resp[j] = i - j             <span class="c"># hoje é o dia mais quente de j</span>
+        pilha.append(i)                 <span class="c"># hoje passa a esperar</span>
+    <span class="k">return</span> resp                         <span class="c"># quem sobrou na pilha fica com 0</span>
+
+dias_ate_mais_quente([22, 24, 25, 21, 19, 23, 27, 24])
+<span class="c"># [1, 1, 4, 2, 1, 1, 0, 0]</span></code></pre>
+  <p>A pilha guarda <strong>índices</strong>, não temperaturas, porque a resposta é uma distância <code>i - j</code>. A temperatura sai de <code>t[j]</code>.</p>
+  <p>O momento mais interessante é a chegada do dia 5 (23°): ele tira dois dias de uma vez.</p>
+<figure aria-label="Dia 5 com 23 graus tira os dias 4 e 3 da pilha e os responde; a pilha fica com dias 2 e 5">
+<svg viewBox="0 0 720 220" role="img">
+  <defs>
+    <marker id="ab3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="as3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <text x="110" y="70" text-anchor="middle" font-size="13" fill="#4A5D72">pilha antes</text>
+  <g font-size="13" class="m" text-anchor="middle">
+    <rect x="40" y="154" width="140" height="36" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="110" y="177" fill="#1B2632">dia 2 · 25°</text>
+    <rect x="40" y="118" width="140" height="36" rx="4" fill="#FFFFFF" stroke="#CBD3DB" stroke-dasharray="4 3"/><text x="110" y="141" fill="#677A8E">dia 3 · 21°</text>
+    <rect x="40" y="82" width="140" height="36" rx="4" fill="#FFFFFF" stroke="#CBD3DB" stroke-dasharray="4 3"/><text x="110" y="105" fill="#677A8E">dia 4 · 19°</text>
+  </g>
+  <text x="110" y="210" text-anchor="middle" font-size="11" fill="#677A8E">fundo</text>
+  <rect x="250" y="20" width="150" height="40" rx="4" fill="#F5F7F9" stroke="#3767A8"/>
+  <text x="325" y="45" text-anchor="middle" font-size="13" class="m" fill="#1B2632">chega dia 5 · 23°</text>
+  <g stroke="#C9A96E" stroke-width="1.5" fill="none">
+    <line x1="180" y1="100" x2="240" y2="100" marker-end="url(#as3)"/>
+    <line x1="180" y1="136" x2="240" y2="136" marker-end="url(#as3)"/>
+  </g>
+  <g font-size="13" class="m" fill="#5B4630">
+    <text x="248" y="104">pop dia 4: 19 &lt; 23 → resp = 1</text>
+    <text x="248" y="140">pop dia 3: 21 &lt; 23 → resp = 2</text>
+    <text x="248" y="176" fill="#4A5D72">dia 2: 25 ≥ 23 → para</text>
+  </g>
+  <path d="M400 40 L610 40 L610 114" fill="none" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab3)"/>
+  <text x="610" y="210" text-anchor="middle" font-size="11" fill="#677A8E">fundo</text>
+  <g font-size="13" class="m" text-anchor="middle">
+    <rect x="540" y="154" width="140" height="36" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="610" y="177" fill="#1B2632">dia 2 · 25°</text>
+    <rect x="540" y="118" width="140" height="36" rx="4" fill="#F5F7F9" stroke="#3767A8"/><text x="610" y="141" fill="#1B2632">dia 5 · 23°</text>
+  </g>
+  <text x="660" y="100" text-anchor="middle" font-size="13" fill="#4A5D72">depois</text>
+</svg>
+</figure>
+  <p>O traço completo, saído do código:</p>
+  <div class="tw"><table>
+    <tr><th>i</th><th>temp</th><th>Tira da pilha (resposta)</th><th>Pilha depois (dia · temp)</th></tr>
+    <tr><td class="num">0</td><td class="num">22</td><td>nada</td><td class="num">0·22</td></tr>
+    <tr><td class="num">1</td><td class="num">24</td><td class="num">0 → 1</td><td class="num">1·24</td></tr>
+    <tr><td class="num">2</td><td class="num">25</td><td class="num">1 → 1</td><td class="num">2·25</td></tr>
+    <tr><td class="num">3</td><td class="num">21</td><td>nada</td><td class="num">2·25, 3·21</td></tr>
+    <tr><td class="num">4</td><td class="num">19</td><td>nada</td><td class="num">2·25, 3·21, 4·19</td></tr>
+    <tr class="hit"><td class="num">5</td><td class="num">23</td><td class="num">4 → 1, 3 → 2</td><td class="num">2·25, 5·23</td></tr>
+    <tr class="hit"><td class="num">6</td><td class="num">27</td><td class="num">5 → 1, 2 → 4</td><td class="num">6·27</td></tr>
+    <tr><td class="num">7</td><td class="num">24</td><td>nada</td><td class="num">6·27, 7·24</td></tr>
+  </table></div>
+  <p>Repare na coluna da direita: as temperaturas na pilha sempre caem do fundo ao topo. Os dias 6 e 7 terminam na pilha, sem resposta, e ficam com o 0 inicial.</p>
+  <ul class="fix">
+    <li><strong>Remove a releitura.</strong> Um dia respondido sai da pilha e nunca mais é comparado. No exemplo foram 8 pushes e 6 pops.</li>
+    <li><strong>Remove o O(n²).</strong> O <code>while</code> dentro do <code>for</code> parece quadrático, mas cada volta do <code>while</code> tira um índice que algum <code>for</code> anterior colocou. Cada índice entra uma vez e sai no máximo uma vez, então o total de trabalho é proporcional a n.</li>
+  </ul>
+  <div class="tw"><table>
+    <tr><th>Dias (só caindo)</th><th class="r">Ingênuo</th><th class="r">Pilha monotônica</th></tr>
+    <tr><td class="num">10 000</td><td class="r num">2.82 s</td><td class="r num">1.06 ms</td></tr>
+    <tr><td class="num">20 000</td><td class="r num">10.64 s</td><td class="r num">2.27 ms</td></tr>
+  </table></div>
+  <p>Agora dobrar os dias dobra o tempo. Com 20 000 dias caindo e um dia final mais quente que todos, a contagem foi de 20 001 pushes e 20 000 pops: nunca mais que 2n operações.</p>
+</section>
+
+<!-- COMPLEXITY / WHEN -->
+<section>
+  <div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Custo e quando usar</div>
+  <h2>O(n) de tempo, O(n) de memória para a pilha</h2>
+  <div class="tw"><table>
+    <tr><th>Abordagem</th><th>Tempo</th><th>Memória extra</th></tr>
+    <tr><td>Ingênua (olhar para a frente)</td><td class="num">O(n²)</td><td class="num">O(1)</td></tr>
+    <tr><td>Pilha monotônica</td><td class="num">O(n)</td><td class="num">O(n) no pior caso</td></tr>
+  </table></div>
+  <p>A pilha chega a n itens quando nada é respondido (temperaturas só caindo). Ajustando a comparação, o mesmo esqueleto resolve uma família inteira:</p>
+  <ul class="fix">
+    <li><strong>Próximo maior</strong> (este problema): pilha decrescente, tira enquanto <code>topo &lt; atual</code>. Variante que devolve o valor: <code>[4, 1, 2, 5, 3]</code> → <code>[5, 2, 5, -1, -1]</code>.</li>
+    <li><strong>Anterior menor</strong> (“nearest smaller value”): tira enquanto <code>topo ≥ atual</code>; o topo que sobra é a resposta do dia atual. Nas temperaturas do exemplo: <code>[-1, 0, 1, -1, -1, 4, 5, 5]</code>.</li>
+    <li>Sinais típicos: “próximo/anterior maior ou menor”, “quantos dias até…”, “até onde este item enxerga”, e um laço ingênuo que olha para a frente a partir de cada posição.</li>
+    <li><strong>Não use</strong> quando a pergunta não depende de “o primeiro que supera”: soma de janela, por exemplo, é caso de sliding window ou prefix sum.</li>
+  </ul>
+</section>
+
+<!-- TERMS -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</div>
+  <dl class="terms">
+    <dt>pilha monotônica</dt><dd>Pilha mantida sempre crescente ou sempre decrescente do fundo ao topo, tirando do topo o que quebraria a ordem antes de cada push. <span class="avoid">Evite: “pilha ordenada”, que sugere ordenar a pilha inteira.</span></dd>
+    <dt>próximo maior elemento</dt><dd>Para cada posição, o primeiro item à direita com valor estritamente maior. <span class="avoid">Evite: “o máximo à direita”, que é outra coisa.</span></dd>
+    <dt>valor menor mais próximo</dt><dd>Para cada posição, o item mais próximo à esquerda com valor menor. Em inglês, <em>nearest smaller value</em>.</dd>
+    <dt>push / pop / topo</dt><dd>Colocar no topo (<code>append</code>), tirar do topo (<code>pop()</code>) e o item do topo (<code>pilha[-1]</code>).</dd>
+    <dt>análise amortizada</dt><dd>Contar o custo total de todas as operações juntas em vez de o pior caso de cada volta. Aqui: n pushes e no máximo n pops.</dd>
+    <dt>O(n²)</dt><dd>Custo que quadruplica quando a entrada dobra, típico de um laço completo dentro de outro.</dd>
+  </dl>
+</section>
+
+<!-- CHECK -->
+<section>
+  <div class="sh" style="--c:var(--teal)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg></span>Verifique</div>
+
+  <div class="q">
+    <p>1. <code>temps = [30, 29, 28, 27]</code>. O que a função devolve e o que sobra na pilha?</p>
+    <button data-ok="0"><code>[1, 1, 1, 0]</code>, pilha vazia</button>
+    <button data-ok="1"><code>[0, 0, 0, 0]</code>, pilha com os 4 índices</button>
+    <button data-ok="0"><code>[0, 0, 0, 0]</code>, pilha vazia</button>
+    <p class="why">Testado: nenhum dia é mais quente que o anterior, então nada sai da pilha. Ela termina com <code>[0, 1, 2, 3]</code>, o pior caso de memória.</p>
+  </div>
+
+  <div class="q">
+    <p>2. <code>temps = [20, 20, 21]</code>. Qual a resposta?</p>
+    <button data-ok="0"><code>[1, 1, 0]</code></button>
+    <button data-ok="1"><code>[2, 1, 0]</code></button>
+    <button data-ok="0"><code>[0, 1, 0]</code></button>
+    <p class="why">A condição é <code>&lt;</code> estrito: 20 não é mais quente que 20, então o dia 0 espera até o dia 2. Testado: <code>[2, 1, 0]</code>.</p>
+  </div>
+
+  <div class="q">
+    <p>3. Há um <code>while</code> dentro de um <code>for</code>. Por que o total ainda é O(n)?</p>
+    <button data-ok="0">Porque o <code>while</code> roda no máximo uma vez por dia</button>
+    <button data-ok="1">Porque cada índice entra na pilha uma vez e sai no máximo uma vez, então o <code>while</code> roda no máximo n vezes no total</button>
+    <button data-ok="0">Porque <code>pop()</code> é O(1)</button>
+    <p class="why">Num único dia o <code>while</code> pode rodar muitas vezes (o dia 6 tirou dois). O que limita é o total: só dá para tirar o que entrou, e entram n índices.</p>
+  </div>
+
+  <div class="q">
+    <p>4. Agora você quer, para cada dia, o índice do dia <em>anterior</em> mais frio mais próximo. O que muda?</p>
+    <button data-ok="0">Percorrer de trás para a frente com a mesma comparação</button>
+    <button data-ok="1">Tirar enquanto <code>t[topo] ≥ atual</code>; o topo que sobra (se houver) é a resposta do dia atual, antes do push</button>
+    <button data-ok="0">Não dá para fazer com pilha</button>
+    <p class="why">É o problema do valor menor mais próximo. Testado nas temperaturas do exemplo: <code>[-1, 0, 1, -1, -1, 4, 5, 5]</code>. Ex.: o dia 5 (23°) tem como anterior mais frio o dia 4 (19°).</p>
+  </div>
+</section>
+
+<!-- SOURCES -->
+<section>
+  <div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</div>
+  <ol class="src">
+    <li><a href="https://usaco.guide/gold/stacks">Stacks: Nearest Smaller Element</a>, USACO Guide. <span class="next">leia a seguir</span><br>O nome “monotonic stack” (vem de ir tirando o topo), a regra de tirar enquanto o topo é ≥ ao atual, implementação em Python, tempo O(N).</li>
+    <li><a href="https://en.wikipedia.org/wiki/All_nearest_smaller_values">All nearest smaller values</a>, Wikipedia.<br>O algoritmo sequencial com pilha e o argumento de tempo linear: cada volta do laço interno remove um item colocado por uma volta anterior do laço externo.</li>
+  </ol>
+  <p>O exemplo das temperaturas e todos os tempos e saídas foram rodados nesta aula com CPython 3.11.9 (Windows, 64 bits).</p>
+</section>
+
+<section>
+  <a class="nextlesson" href="../14-recursion/lesson.html"><span class="lb">Próxima aula</span><strong>14 · Recursion</strong>: funções que chamam a si mesmas e a pilha de chamadas →</a>
+</section>
+
+</main>
+<script>
+document.querySelectorAll('.q').forEach(function(q){
+  q.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click',function(){
+      q.querySelectorAll('button').forEach(function(x){x.classList.remove('right','wrong')});
+      b.classList.add(b.dataset.ok==='1'?'right':'wrong');
+      if(b.dataset.ok!=='1'){var r=q.querySelector('button[data-ok="1"]');r.classList.add('right');}
+      q.classList.add('done');
+    });
+  });
+});
+</script>
+</body>
+</html>

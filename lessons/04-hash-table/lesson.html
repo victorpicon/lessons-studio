@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hash table (dict em Python)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light;
+    --bg:#FFFFFF; --subtle:#F5F7F9;
+    --ink:#1B2632; --body:#263444; --muted:#4A5D72; --faint:#677A8E;
+    --line:#E3E8ED; --line2:#CBD3DB;
+    --sand-bg:#FCFAF7; --sand-bd:#E6D5C1; --sand-ink:#5B4630;
+    --terms:#5A4BD1; --terms-bg:#ECEAFB;
+    --ok:#2F8A5B; --ok-bg:#E3F3EA; --bad:#B83A31; --bad-bg:#FBE6E3;
+    --focus:#3767A8;
+    --blue:#3767A8; --amber:#B87A12; --purple:#5A4BD1; --green:#2F8A5B; --teal:#0E7C86; --sand:#8A6A3F;
+    --sans:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --head:"Oxanium","Onest",system-ui,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--body)}
+  body{font:16px/1.65 var(--sans)}
+  main{max-width:760px;margin:0 auto;padding:48px 16px 80px}
+  h1{font-size:clamp(24px,3.4vw,30px);font-weight:700;letter-spacing:-0.03em;color:var(--ink);margin:0 0 8px;text-wrap:balance;line-height:1.2}
+  .promise{color:var(--muted);font-size:17px;margin:0 0 16px}
+  h2{font-size:20px;font-weight:600;letter-spacing:-0.03em;color:var(--ink);margin:6px 0 10px;text-wrap:balance;line-height:1.3}
+  h3.op{font-size:17px;font-weight:600;letter-spacing:-0.02em;color:var(--ink);margin:30px 0 8px;line-height:1.3}
+  section{border-top:1px solid var(--line);padding:32px 0 8px}
+  .sh{display:flex;align-items:center;gap:10px;font:600 12px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--c)}
+  .sh .ic{width:26px;height:26px;border-radius:4px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent)}
+  .sh .ic svg{width:16px;height:16px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  p{margin:0 0 14px}
+  code{font-family:var(--mono);font-size:.9em;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink)}
+  pre{background:#0F161E;color:#D9DFE5;border-radius:4px;padding:14px 16px;overflow-x:auto;font:13.5px/1.6 var(--mono);margin:0 0 16px}
+  pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+  pre .c{color:#7F8EA0} pre .e{color:#F2A49C} pre .k{color:#9CC3F5} pre .o{color:#A9DDBF}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  figure{margin:8px 0 20px;border:1px solid var(--line);border-radius:4px;padding:14px;background:var(--bg)}
+  figure svg{display:block;width:100%;height:auto}
+  svg text{font-family:var(--sans)}
+  svg .m{font-family:var(--mono)}
+  .key{background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:16px 18px;margin:6px 0 20px}
+  .key h3{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--sand-ink)}
+  .key p{margin:0;color:var(--sand-ink)}
+  ul.fix{padding-left:20px;margin:0 0 16px} ul.fix li{margin-bottom:8px}
+  table{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:15px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  th{font-weight:500;color:var(--muted);font-size:13px}
+  td.r{text-align:right}
+  dl.terms{margin:0}
+  dl.terms dt{color:var(--terms);font-weight:600;font-family:var(--mono);font-size:14.5px;margin-top:14px}
+  dl.terms dd{margin:2px 0 0}
+  dl.terms .avoid{color:var(--faint);font-size:14px}
+  .q{border:1px solid var(--line);border-radius:4px;padding:16px;margin:0 0 14px}
+  .q > p{font-weight:500;color:var(--ink)}
+  .q button{display:block;width:100%;text-align:left;font:inherit;color:var(--body);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:10px 12px;margin:0 0 8px;cursor:pointer}
+  .q button:hover{background:var(--subtle)}
+  .q button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  .q button.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+  .q button.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+  .q .why{display:none;margin:6px 0 0;color:var(--muted);font-size:15px}
+  .q.done .why{display:block}
+  ol.src{padding-left:20px} ol.src li{margin-bottom:10px}
+  .next{display:inline-block;font-size:12px;font-weight:500;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:0 6px;margin-left:6px}
+  a{color:var(--blue)}
+  .back{display:inline-block;font-size:14px;margin:0 0 20px;text-decoration:none}
+  .back:hover{text-decoration:underline}
+  .pre{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:10px 14px;margin:0 0 24px;font-size:15px}
+  .pre .lb{font:600 11px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .cost{font-size:15px;color:var(--muted);margin:0 0 8px}
+  .cost .num{color:var(--ink);font-weight:500}
+  .nextl{display:block;border:1px solid var(--line2);border-radius:4px;padding:14px 16px;text-decoration:none;color:var(--ink);font-weight:500}
+  .nextl:hover{background:var(--subtle)}
+  .nextl span{display:block;font:600 11px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:6px}
+  @media print{
+    .q .why{display:block}
+    main{padding-top:0}
+    section{break-inside:avoid-page}
+  }
+</style>
+<link rel="stylesheet" href="../../assets/neo-pastel.css">
+</head>
+<body>
+<main>
+
+<a class="back" href="../../index.html">← Índice da série</a>
+
+<h1>Hash table: achar pelo nome sem olhar a lista inteira</h1>
+<p class="promise">Como o <code>dict</code> do Python acha o telefone da Carla num milhão de contatos em ~200 nanossegundos, sem percorrer nada.</p>
+
+<div class="pre"><span class="lb">Pré-requisitos</span><a href="../01-array/lesson.html">01 · Array</a></div>
+
+<!-- MAP -->
+<figure aria-label="Mapa: o programa pede uma chave, o hash vira uma posição no array e devolve o valor">
+<svg viewBox="0 0 720 200" role="img">
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="as" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="10" y="40" width="120" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="70" y="70" text-anchor="middle" font-size="14" fill="#1B2632">Programa</text>
+  <rect x="170" y="40" width="120" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="230" y="70" text-anchor="middle" font-size="14" fill="#1B2632" class="m">"Carla"</text>
+  <rect x="330" y="40" width="110" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="385" y="70" text-anchor="middle" font-size="14" fill="#1B2632" class="m">hash()</text>
+  <rect x="480" y="30" width="230" height="70" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/>
+  <text x="595" y="60" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600">Hash table</text>
+  <text x="595" y="80" text-anchor="middle" font-size="12" fill="#5B4630">array de posições</text>
+  <line x1="130" y1="65" x2="167" y2="65" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+  <line x1="290" y1="65" x2="327" y2="65" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+  <line x1="440" y1="65" x2="477" y2="65" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+  <rect x="480" y="135" width="230" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="595" y="165" text-anchor="middle" font-size="14" fill="#1B2632" class="m">"3333-0003"</text>
+  <line x1="595" y1="100" x2="595" y2="132" stroke="#C9A96E" stroke-width="1.5" marker-end="url(#as)"/>
+  <path d="M480 160 L70 160 L70 93" fill="none" stroke="#C9A96E" stroke-width="1.5" marker-end="url(#as)"/>
+</svg>
+</figure>
+
+<!-- 1 SCENARIO -->
+<section>
+  <div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/><circle cx="12" cy="12" r="3"/></svg></span>Cenário</div>
+  <h2>Uma agenda de contatos</h2>
+  <p>Um app guarda nome e telefone de cada contato. A primeira versão usa o que a gente já conhece: uma lista de pares.</p>
+<pre><code>contatos = [(<span class="o">"Ana"</span>,   <span class="o">"1111-0001"</span>),
+            (<span class="o">"Bruno"</span>, <span class="o">"2222-0002"</span>),
+            (<span class="o">"Carla"</span>, <span class="o">"3333-0003"</span>)]</code></pre>
+  <p>A operação mais comum do app é uma só: dado um nome, mostrar o telefone.</p>
+</section>
+
+<!-- 2 WHAT BREAKS -->
+<section>
+  <div class="sh" style="--c:var(--bad)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>O que quebra</div>
+  <h2>Para achar a Carla, o programa pergunta a todo mundo</h2>
+<pre><code><span class="k">def</span> achar(lista, nome):
+    passos = 0
+    <span class="k">for</span> n, tel <span class="k">in</span> lista:
+        passos += 1
+        <span class="k">if</span> n == nome:
+            <span class="k">return</span> tel, passos
+    <span class="k">return</span> None, passos
+
+achar(contatos, <span class="o">"Carla"</span>)   <span class="c"># ('3333-0003', 3)</span>
+achar(contatos, <span class="o">"Zeca"</span>)    <span class="c"># (None, 3)  → olhou tudo para dizer "não tem"</span></code></pre>
+<figure aria-label="Busca linear: compara Carla com Ana, depois Bruno, depois Carla">
+<svg viewBox="0 0 720 120" role="img">
+  <g font-size="13" class="m" text-anchor="middle">
+    <rect x="20" y="40" width="200" height="44" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="120" y="67" fill="#1B2632">Ana · 1111-0001</text>
+    <rect x="260" y="40" width="200" height="44" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="360" y="67" fill="#1B2632">Bruno · 2222-0002</text>
+    <rect x="500" y="40" width="200" height="44" rx="4" fill="#FCFAF7" stroke="#C9A96E"/><text x="600" y="67" fill="#1B2632">Carla · 3333-0003</text>
+  </g>
+  <g font-size="12" fill="#677A8E" text-anchor="middle">
+    <text x="120" y="28">passo 1: "Carla" == "Ana"? não</text>
+    <text x="360" y="28">passo 2: == "Bruno"? não</text>
+    <text x="600" y="28">passo 3: achou</text>
+  </g>
+  <text x="20" y="110" font-size="12" fill="#677A8E">com n contatos: até n comparações</text>
+</svg>
+</figure>
+  <p>Com três contatos ninguém percebe. Com um milhão, procurar o último nome custa um milhão de comparações. Medido no CPython 3.11.9 desta máquina:</p>
+<pre><code>grande = [(f<span class="o">"pessoa{i}"</span>, f<span class="o">"tel{i}"</span>) <span class="k">for</span> i <span class="k">in</span> range(1_000_000)]
+achar(grande, <span class="o">"pessoa999999"</span>)[1]   <span class="c"># 1000000 passos</span>
+<span class="c"># lista: 52.3 ms por busca   dict: 211 ns por busca</span></code></pre>
+</section>
+
+<!-- 3 WHY -->
+<section>
+  <div class="sh" style="--c:var(--amber)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</div>
+  <h2>A lista só sabe responder “o que está na posição k”</h2>
+  <p>Na aula de array vimos que ler <code>lista[k]</code> é <span class="num">O(1)</span>: o endereço sai de uma conta. Mas a pergunta do app não é “quem está na posição 2?”, é “onde está a Carla?”. A lista não tem como transformar <code>"Carla"</code> em uma posição, então ela compara item por item. A tabela de complexidade do CPython registra isso: <code>x in l</code> é <span class="num">O(n)</span>.</p>
+  <p>O que falta é uma <strong>conta que leve do nome direto à posição</strong>. Se <code>"Carla"</code> virasse o número 6, bastaria ler a posição 6 de um array, em <span class="num">O(1)</span>.</p>
+</section>
+
+<!-- 4 NAME -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg></span>O nome</div>
+  <h2>Essa conta é o <em>hash</em>, e a estrutura é uma <em>hash table</em></h2>
+  <div class="key">
+    <h3>Ideia central</h3>
+    <p>Uma hash table guarda pares chave-valor num array. A função <code>hash()</code> transforma a chave num número inteiro, e esse número decide a posição do array onde o par fica. Para achar de novo, refaz a mesma conta e vai direto lá. Em Python, o <code>dict</code> é exatamente isso: “CPython’s dictionaries are implemented as resizable hash tables.”</p>
+  </div>
+<pre><code><span class="k">for</span> nome <span class="k">in</span> [<span class="o">"Ana"</span>, <span class="o">"Bruno"</span>, <span class="o">"Carla"</span>]:
+    h = hash(nome)
+    print(nome, h, h &amp; 7)    <span class="c"># &amp; 7 = resto da divisão por 8</span>
+
+<span class="c"># Ana   -2706929328174381306  6</span>
+<span class="c"># Bruno  6874826816255968451  3</span>
+<span class="c"># Carla -5932392893472681410  6</span></code></pre>
+  <p>Rode de novo e os números mudam: o hash de strings usa uma <em>semente</em> sorteada por processo. Dentro de uma mesma execução ele é fixo, e é isso que importa. No CPython, a posição inicial é <code>hash &amp; mask</code>, ou seja, os bits mais baixos do hash; uma tabela nova começa com 8 posições (<code>PyDict_MINSIZE = 8</code>), então a máscara é 7.</p>
+</section>
+
+<!-- 5 HOW IT SOLVES -->
+<section>
+  <div class="sh" style="--c:var(--green)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>Como resolve</div>
+  <h2>Do nome à posição numa conta, e um plano para quando duas chaves caem no mesmo lugar</h2>
+  <p>Repare na saída acima: Ana e Carla deram <span class="num">6</span>. Duas chaves diferentes querendo a mesma posição é uma <strong>colisão</strong>, e ela é normal: há infinitos nomes e só 8 posições. O CPython usa <em>open addressing</em>: se a posição está ocupada, calcula outra a partir da atual e dos bits altos do hash (<code>i = mask &amp; (i*5 + perturb + 1)</code>, com <code>perturb</code> deslocado 5 bits a cada tentativa). Para a Carla desta execução, a segunda tentativa cai na posição 0, que está livre.</p>
+<figure aria-label="Tabela de índices com 8 posições apontando para o array de entradas em ordem de inserção">
+<svg viewBox="0 0 720 250" role="img">
+  <defs><marker id="ab2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#B83A31"/></marker></defs>
+  <text x="20" y="16" font-size="13" fill="#4A5D72">índices (a hash table em si)</text>
+  <text x="300" y="34" font-size="11" fill="#B83A31" text-anchor="middle">Carla: 6 ocupada → tenta 0</text>
+  <path d="M540 48 L540 40 L64 40 L64 47" fill="none" stroke="#B83A31" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ar2)"/>
+  <g font-size="13" class="m" text-anchor="middle">
+    <rect x="20"  y="50" width="80" height="40" rx="4" fill="#FCFAF7" stroke="#C9A96E"/><text x="60"  y="75" fill="#1B2632">2</text>
+    <rect x="100" y="50" width="80" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="140" y="75" fill="#677A8E">–</text>
+    <rect x="180" y="50" width="80" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="220" y="75" fill="#677A8E">–</text>
+    <rect x="260" y="50" width="80" height="40" rx="4" fill="#FCFAF7" stroke="#C9A96E"/><text x="300" y="75" fill="#1B2632">1</text>
+    <rect x="340" y="50" width="80" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="380" y="75" fill="#677A8E">–</text>
+    <rect x="420" y="50" width="80" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="460" y="75" fill="#677A8E">–</text>
+    <rect x="500" y="50" width="80" height="40" rx="4" fill="#FCFAF7" stroke="#C9A96E"/><text x="540" y="75" fill="#1B2632">0</text>
+    <rect x="580" y="50" width="80" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="620" y="75" fill="#677A8E">–</text>
+  </g>
+  <g font-size="11" class="m" fill="#677A8E" text-anchor="middle">
+    <text x="40" y="104">0</text><text x="120" y="104">1</text><text x="200" y="104">2</text><text x="280" y="104">3</text><text x="360" y="104">4</text><text x="440" y="104">5</text><text x="520" y="104">6</text><text x="600" y="104">7</text>
+  </g>
+  <text x="20" y="232" font-size="13" fill="#4A5D72">entradas, em ordem de inserção</text>
+  <g font-size="13" class="m" text-anchor="middle">
+    <rect x="20"  y="168" width="220" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="130" y="195" fill="#1B2632">0: Ana · 1111-0001</text>
+    <rect x="240" y="168" width="220" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="350" y="195" fill="#1B2632">1: Bruno · 2222-0002</text>
+    <rect x="460" y="168" width="220" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="570" y="195" fill="#1B2632">2: Carla · 3333-0003</text>
+  </g>
+  <g fill="none" stroke="#3767A8" stroke-width="1.5">
+    <path d="M540 90 L540 120 L130 120 L130 165" marker-end="url(#ab2)"/>
+    <path d="M300 90 L300 135 L350 135 L350 165" marker-end="url(#ab2)"/>
+    <path d="M60 90 L60 150 L570 150 L570 165" marker-end="url(#ab2)"/>
+  </g>
+</svg>
+</figure>
+  <ul class="fix">
+    <li><strong>Tira a varredura.</strong> A posição sai de <code>hash(chave)</code>, não de comparar com todo mundo. Buscar, inserir e apagar ficam <span class="num">O(1)</span> no caso médio.</li>
+    <li><strong>Tira o problema da colisão.</strong> O open addressing acha outra posição livre. Para que isso continue rápido, o CPython aumenta a tabela quando ela chega a <span class="num">2/3</span> cheia (<code>USABLE_FRACTION</code>). É por isso que inserir é <em>O(1) amortizado</em>: de vez em quando um resize custa <span class="num">O(n)</span>.</li>
+    <li><strong>Mantém a ordem.</strong> Desde o Python 3.6 (garantido a partir do 3.7) a tabela de índices aponta para um array de entradas que só cresce no fim. Por isso o <code>dict</code> percorre na ordem em que você inseriu.</li>
+  </ul>
+  <p>O preço: o caso médio supõe que as chaves se espalham bem. Se todas as chaves tivessem o mesmo hash, cada operação <span class="num">O(1)</span> viraria <span class="num">O(n)</span>, segundo a própria documentação. E a chave precisa ser <em>hashable</em>: se ela mudasse depois de guardada, o hash mudaria e o par ficaria “perdido” na posição antiga. Por isso lista não pode ser chave:</p>
+<pre><code>{[<span class="o">"Ana"</span>]: 1}
+<span class="e">TypeError</span>: unhashable type: 'list'</code></pre>
+  <p><strong>E o <code>set</code>?</strong> É a mesma hash table, só que guarda as chaves, sem valor. Serve para “já vi isso?” em <span class="num">O(1)</span>, e é ele que a aula de BFS vai usar para marcar os nós visitados.</p>
+<pre><code>vistos = set()
+vistos.add(<span class="o">"Ana"</span>); vistos.add(<span class="o">"Bruno"</span>); vistos.add(<span class="o">"Ana"</span>)
+vistos, len(vistos), <span class="o">"Ana"</span> <span class="k">in</span> vistos   <span class="c"># ({'Ana', 'Bruno'}, 2, True)</span></code></pre>
+</section>
+
+<!-- OPERATIONS -->
+<section>
+  <div class="sh" style="--c:var(--teal)"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>Operações</div>
+  <h2>A agenda como <code>dict</code></h2>
+  <p>Todos os custos abaixo vêm da tabela oficial de complexidade do CPython e são de caso médio.</p>
+
+  <h3 class="op">Inserir um par chave-valor</h3>
+<pre><code>contatos = {}
+contatos[<span class="o">"Ana"</span>]   = <span class="o">"1111-0001"</span>
+contatos[<span class="o">"Bruno"</span>] = <span class="o">"2222-0002"</span>
+contatos[<span class="o">"Carla"</span>] = <span class="o">"3333-0003"</span>
+contatos   <span class="c"># {'Ana': '1111-0001', 'Bruno': '2222-0002', 'Carla': '3333-0003'}</span></code></pre>
+  <p class="cost">Custo: <span class="num">O(1)</span> amortizado (<code>d[key] = value</code>). Às vezes a tabela cresce e essa inserção custa <span class="num">O(n)</span>.</p>
+
+  <h3 class="op">Encontrar o valor de uma chave</h3>
+<pre><code>contatos[<span class="o">"Bruno"</span>]                     <span class="c"># '2222-0002'</span>
+contatos[<span class="o">"Zeca"</span>]                      <span class="c"># </span><span class="e">KeyError</span><span class="c">: 'Zeca'</span>
+contatos.get(<span class="o">"Zeca"</span>)                  <span class="c"># None</span>
+contatos.get(<span class="o">"Zeca"</span>, <span class="o">"sem telefone"</span>)  <span class="c"># 'sem telefone'</span></code></pre>
+  <p class="cost">Custo: <span class="num">O(1)</span> (<code>d[key]</code>, <code>d.get(key)</code>). Use <code>get</code> quando a chave pode não existir.</p>
+
+  <h3 class="op">Atualizar o valor de uma chave</h3>
+<pre><code>contatos[<span class="o">"Bruno"</span>] = <span class="o">"2222-9999"</span>
+contatos   <span class="c"># {'Ana': '1111-0001', 'Bruno': '2222-9999', 'Carla': '3333-0003'}</span></code></pre>
+<figure aria-label="Atualizar: a entrada do Bruno troca só o valor e continua na mesma posição">
+<svg viewBox="0 0 720 96" role="img">
+  <defs><marker id="ab3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker></defs>
+  <g font-size="13" class="m" text-anchor="middle">
+    <rect x="20" y="10" width="200" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="120" y="35" fill="#677A8E">Bruno · 2222-0002</text>
+    <rect x="500" y="10" width="200" height="40" rx="4" fill="#FCFAF7" stroke="#C9A96E"/><text x="600" y="35" fill="#1B2632">Bruno · 2222-9999</text>
+  </g>
+  <line x1="220" y1="30" x2="497" y2="30" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab3)"/>
+  <text x="360" y="22" font-size="12" fill="#677A8E" text-anchor="middle">mesma chave, mesmo hash, mesma entrada</text>
+  <text x="20" y="80" font-size="12" fill="#677A8E">a ordem não muda: Bruno continua em segundo</text>
+</svg>
+</figure>
+  <p>Mesma sintaxe da inserção: se a chave já existe, o valor antigo é esquecido. A documentação garante que atualizar uma chave não altera a ordem.</p>
+  <p class="cost">Custo: <span class="num">O(1)</span>.</p>
+
+  <h3 class="op">Checar se uma chave já foi usada</h3>
+<pre><code><span class="o">"Ana"</span> <span class="k">in</span> contatos    <span class="c"># True</span>
+<span class="o">"Zeca"</span> <span class="k">in</span> contatos   <span class="c"># False</span></code></pre>
+  <p class="cost">Custo: <span class="num">O(1)</span> (<code>key in d</code>), contra <span class="num">O(n)</span> de <code>x in lista</code>.</p>
+
+  <h3 class="op">Percorrer os pares chave-valor</h3>
+<pre><code><span class="k">for</span> nome, tel <span class="k">in</span> contatos.items():
+    print(nome, tel)
+<span class="c"># Ana 1111-0001</span>
+<span class="c"># Bruno 2222-9999</span>
+<span class="c"># Carla 3333-0003</span></code></pre>
+  <p class="cost">Custo: <span class="num">O(n)</span>, na ordem de inserção. Detalhe: a varredura passa pela tabela interna, que não encolhe quando você apaga; depois de apagar quase tudo, percorrer ainda custa proporcional ao tamanho antigo.</p>
+
+  <h3 class="op">Deletar um par chave-valor</h3>
+<pre><code><span class="k">del</span> contatos[<span class="o">"Ana"</span>]
+contatos                 <span class="c"># {'Bruno': '2222-9999', 'Carla': '3333-0003'}</span>
+contatos.pop(<span class="o">"Carla"</span>)    <span class="c"># '3333-0003'  → remove e devolve</span>
+contatos                 <span class="c"># {'Bruno': '2222-9999'}</span>
+<span class="k">del</span> contatos[<span class="o">"Ana"</span>]      <span class="c"># </span><span class="e">KeyError</span><span class="c">: 'Ana'</span></code></pre>
+<figure aria-label="Deletar Ana: as outras entradas não se movem">
+<svg viewBox="0 0 720 120" role="img">
+  <text x="20" y="18" font-size="12" fill="#677A8E">antes</text>
+  <g font-size="13" class="m" text-anchor="middle">
+    <rect x="20"  y="26" width="220" height="36" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="130" y="49" fill="#B83A31">Ana · 1111-0001</text>
+    <rect x="240" y="26" width="220" height="36" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="350" y="49" fill="#1B2632">Bruno · 2222-9999</text>
+    <rect x="460" y="26" width="220" height="36" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="570" y="49" fill="#1B2632">Carla · 3333-0003</text>
+  </g>
+  <text x="20" y="86" font-size="12" fill="#677A8E">depois de del contatos["Ana"]</text>
+  <g font-size="13" class="m" text-anchor="middle">
+    <rect x="240" y="94" width="220" height="24" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="350" y="111" fill="#1B2632">Bruno · 2222-9999</text>
+    <rect x="460" y="94" width="220" height="24" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="570" y="111" fill="#1B2632">Carla · 3333-0003</text>
+  </g>
+</svg>
+</figure>
+  <p>Diferente de <code>del lista[0]</code>, que empurra todo mundo uma casa (<span class="num">O(n)</span>), aqui ninguém se move: o dict vai direto à posição da chave.</p>
+  <p class="cost">Custo: <span class="num">O(1)</span> (<code>del d[key]</code>, <code>d.pop(key)</code>).</p>
+
+  <h3 class="op">Buscar por um valor (e por que é O(n))</h3>
+<pre><code>contatos = {<span class="o">"Ana"</span>: <span class="o">"1111-0001"</span>, <span class="o">"Bruno"</span>: <span class="o">"2222-9999"</span>, <span class="o">"Carla"</span>: <span class="o">"3333-0003"</span>}
+
+<span class="k">def</span> dono(d, tel):
+    <span class="k">for</span> nome, t <span class="k">in</span> d.items():   <span class="c"># percorre tudo, como a lista</span>
+        <span class="k">if</span> t == tel:
+            <span class="k">return</span> nome
+
+dono(contatos, <span class="o">"3333-0003"</span>)           <span class="c"># 'Carla'</span>
+<span class="o">"3333-0003"</span> <span class="k">in</span> contatos.values()     <span class="c"># True, mas também varre</span></code></pre>
+  <p>O hash é calculado a partir da <em>chave</em>. Ninguém calculou hash de <code>"3333-0003"</code> ao inserir, então não existe posição para onde pular: sobra percorrer as entradas, que é <span class="num">O(n)</span> (iteração). Se você vai buscar por telefone muitas vezes, monte um segundo dict com o telefone como chave:</p>
+<pre><code>por_tel = {tel: nome <span class="k">for</span> nome, tel <span class="k">in</span> contatos.items()}   <span class="c"># O(n), uma vez</span>
+por_tel[<span class="o">"3333-0003"</span>]                                     <span class="c"># 'Carla', O(1) daqui em diante</span></code></pre>
+  <p class="cost">Custo: <span class="num">O(n)</span> por busca de valor.</p>
+</section>
+
+<!-- TERMS -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</div>
+  <dl class="terms">
+    <dt>hash table</dt><dd>Estrutura que guarda pares chave-valor num array e usa o hash da chave para calcular a posição de cada par. <span class="avoid">Evite: “tabela de dispersão” sem explicar; “mapa” (é a interface, não a implementação).</span></dd>
+    <dt>dict</dt><dd>O tipo de mapeamento do Python; no CPython, uma hash table redimensionável que preserva a ordem de inserção.</dd>
+    <dt>chave</dt><dd>O valor pelo qual você guarda e acha o par (aqui, o nome). Precisa ser hashable e é única dentro do dict.</dd>
+    <dt>hash</dt><dd>Número inteiro calculado a partir da chave por <code>hash()</code>; o mesmo objeto dá sempre o mesmo hash durante uma execução. <span class="avoid">Evite: “criptografia”; aqui não há segredo nenhum.</span></dd>
+    <dt>hashable</dt><dd>Objeto cujo hash não muda enquanto ele existe; strings, números e tuplas de imutáveis são, listas e dicts não.</dd>
+    <dt>colisão</dt><dd>Duas chaves diferentes que levam à mesma posição inicial da tabela. <span class="avoid">Evite: “erro”; colisão é esperada e tratada.</span></dd>
+    <dt>open addressing</dt><dd>Forma de tratar colisões procurando outra posição livre no próprio array, em vez de pendurar uma lista em cada posição (encadeamento).</dd>
+    <dt>O(1) amortizado</dt><dd>Custo médio constante numa sequência de operações, mesmo que uma operação isolada (um resize) custe O(n).</dd>
+    <dt>set</dt><dd>Hash table que guarda só chaves, sem valores; responde “está aqui?” em O(1) e não aceita repetidos.</dd>
+  </dl>
+</section>
+
+<!-- CHECK -->
+<section>
+  <div class="sh" style="--c:var(--teal)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg></span>Verifique</div>
+
+  <div class="q">
+    <p>1. Um site recebe 5 milhões de acessos e quer contar quantos IPs diferentes apareceram. A cada acesso ele pergunta “já vi este IP?”. O que usar?</p>
+    <button data-ok="0">Uma list, com <code>if ip not in lista: lista.append(ip)</code></button>
+    <button data-ok="1">Um set, com <code>vistos.add(ip)</code> e <code>len(vistos)</code> no fim</button>
+    <button data-ok="0">Um dict com o IP como valor</button>
+    <p class="why">A pergunta é de pertencimento, sem valor associado: é o caso do set. <code>in</code> numa lista é O(n) a cada acesso; no set é O(1). Guardar o IP como <em>valor</em> de um dict não ajuda, porque o hash é feito da chave.</p>
+  </div>
+
+  <div class="q">
+    <p>2. Você quer guardar a distância entre pares de cidades, como <code>["Recife", "Natal"]</code> → 290. O que acontece com <code>dist[["Recife", "Natal"]] = 290</code>?</p>
+    <button data-ok="0">Funciona normalmente</button>
+    <button data-ok="1">TypeError: lista não é hashable. Use a tupla <code>("Recife", "Natal")</code></button>
+    <button data-ok="0">Funciona, mas a busca vira O(n)</button>
+    <p class="why">Lista é mutável; se mudasse depois de guardada, o hash mudaria e o par ficaria na posição errada. Tupla de strings é hashable e serve como chave.</p>
+  </div>
+
+  <div class="q">
+    <p>3. O app de agenda agora recebe chamadas e precisa mostrar o nome de quem liga, a partir do número, milhares de vezes por dia. Qual o melhor plano?</p>
+    <button data-ok="0">Percorrer <code>contatos.items()</code> a cada chamada</button>
+    <button data-ok="0">Usar <code>tel in contatos.values()</code>, que é O(1)</button>
+    <button data-ok="1">Montar uma vez <code>por_tel = {tel: nome ...}</code> e consultar <code>por_tel[numero]</code></button>
+    <p class="why">Buscar por valor é sempre O(n), inclusive <code>in d.values()</code>. Um segundo dict com o telefone como chave paga O(n) uma vez e depois responde em O(1).</p>
+  </div>
+
+  <div class="q">
+    <p>4. Um atacante consegue escolher chaves que, todas, têm o mesmo hash. O que acontece com o dict dele?</p>
+    <button data-ok="0">Nada, dict é sempre O(1)</button>
+    <button data-ok="1">Cada busca e inserção passa a custar O(n), porque todas colidem</button>
+    <button data-ok="0">O Python lança KeyError</button>
+    <p class="why">O O(1) é de caso médio e supõe chaves bem espalhadas. A documentação diz que, se toda chave tem o mesmo hash, as operações O(1) viram O(n).</p>
+  </div>
+
+  <div class="q">
+    <p>5. <code>d = {"x": 1, "y": 2, "z": 3}</code>. Depois de <code>d["x"] = 10</code> e <code>del d["y"]; d["y"] = 20</code>, qual é <code>list(d)</code>?</p>
+    <button data-ok="0"><code>['x', 'y', 'z']</code></button>
+    <button data-ok="1"><code>['x', 'z', 'y']</code></button>
+    <button data-ok="0"><code>['z', 'x', 'y']</code></button>
+    <p class="why">Atualizar <code>x</code> não muda a ordem. Uma chave apagada e inserida de novo vai para o fim.</p>
+  </div>
+</section>
+
+<!-- SOURCES -->
+<section>
+  <div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</div>
+  <ol class="src">
+    <li><a href="https://docs.python.org/3/faq/design.html#how-are-dictionaries-implemented-in-cpython">How are dictionaries implemented in CPython?</a> e “Why must dictionary keys be immutable?”, Design and History FAQ. <span class="next">leia a seguir</span><br>Hash table redimensionável, hash → posição num array interno, semente por processo, por que a chave não pode mudar.</li>
+    <li><a href="https://docs.python.org/3/builtins/time-complexity.html">Time complexity of built-in types</a>, documentação oficial (antiga página TimeComplexity da wiki).<br>Custos de <code>dict</code>, <code>set</code> e <code>list</code>; caso médio vs. todas as chaves com o mesmo hash; tabela que não encolhe.</li>
+    <li><a href="https://docs.python.org/3/library/stdtypes.html#mapping-types-dict">Mapping types — dict</a> e <a href="https://docs.python.org/3/tutorial/datastructures.html#dictionaries">Tutorial, 5.5 Dictionaries</a>.<br><code>KeyError</code>, <code>get</code>, <code>pop</code>, <code>items</code>, ordem de inserção (garantida desde 3.7), chaves hashable, <code>set</code>.</li>
+    <li><a href="https://github.com/python/cpython/blob/main/Objects/dictobject.c">Objects/dictobject.c</a>, código-fonte do CPython.<br>Comentários sobre open addressing, <code>hash &amp; mask</code>, <code>PERTURB_SHIFT = 5</code>, <code>PyDict_MINSIZE = 8</code>, resize a 2/3, índices + entradas. Hashes e tempos desta aula medidos no CPython 3.11.9 (Windows, 64 bits).</li>
+  </ol>
+</section>
+
+<section>
+  <a class="practice" href="../../exercicios.html#04-hash-table"><span>Pratique</span>7 exercícios de Hash table →</a>
+  <a class="nextl" href="../05-graph/lesson.html"><span>Próxima aula</span>05 · Graph →</a>
+</section>
+
+</main>
+<script>
+document.querySelectorAll('.q').forEach(function(q){
+  q.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click',function(){
+      q.querySelectorAll('button').forEach(function(x){x.classList.remove('right','wrong')});
+      b.classList.add(b.dataset.ok==='1'?'right':'wrong');
+      if(b.dataset.ok!=='1'){var r=q.querySelector('button[data-ok="1"]');r.classList.add('right');}
+      q.classList.add('done');
+    });
+  });
+});
+</script>
+</body>
+</html>

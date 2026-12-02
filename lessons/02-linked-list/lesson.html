@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linked list</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light;
+    --bg:#FFFFFF; --subtle:#F5F7F9;
+    --ink:#1B2632; --body:#263444; --muted:#4A5D72; --faint:#677A8E;
+    --line:#E3E8ED; --line2:#CBD3DB;
+    --sand-bg:#FCFAF7; --sand-bd:#E6D5C1; --sand-ink:#5B4630;
+    --terms:#5A4BD1; --terms-bg:#ECEAFB;
+    --ok:#2F8A5B; --ok-bg:#E3F3EA; --bad:#B83A31; --bad-bg:#FBE6E3;
+    --focus:#3767A8;
+    --blue:#3767A8; --amber:#B87A12; --purple:#5A4BD1; --green:#2F8A5B; --teal:#0E7C86; --sand:#8A6A3F;
+    --sans:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --head:"Oxanium","Onest",system-ui,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--body)}
+  body{font:16px/1.65 var(--sans)}
+  main{max-width:760px;margin:0 auto;padding:48px 16px 80px}
+  h1{font-size:clamp(24px,3.4vw,30px);font-weight:700;letter-spacing:-0.03em;color:var(--ink);margin:0 0 8px;text-wrap:balance;line-height:1.2}
+  .promise{color:var(--muted);font-size:17px;margin:0 0 20px}
+  h2{font-size:20px;font-weight:600;letter-spacing:-0.03em;color:var(--ink);margin:6px 0 10px;text-wrap:balance;line-height:1.3}
+  h3.op{font-size:17px;font-weight:600;letter-spacing:-0.02em;color:var(--ink);margin:30px 0 8px;line-height:1.3}
+  section{border-top:1px solid var(--line);padding:32px 0 8px}
+  .sh{display:flex;align-items:center;gap:10px;font:600 12px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--c)}
+  .sh .ic{width:26px;height:26px;border-radius:4px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent)}
+  .sh .ic svg{width:16px;height:16px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  p{margin:0 0 14px}
+  code{font-family:var(--mono);font-size:.9em;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink)}
+  pre{background:#0F161E;color:#D9DFE5;border-radius:4px;padding:14px 16px;overflow-x:auto;font:13.5px/1.6 var(--mono);margin:0 0 16px}
+  pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+  pre .c{color:#7F8EA0} pre .e{color:#F2A49C} pre .k{color:#9CC3F5} pre .o{color:#A9DDBF}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  figure{margin:8px 0 20px;border:1px solid var(--line);border-radius:4px;padding:14px;background:var(--bg)}
+  figure svg{display:block;width:100%;height:auto}
+  svg text{font-family:var(--sans)}
+  svg .m{font-family:var(--mono)}
+  .key{background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:16px 18px;margin:6px 0 20px}
+  .key h3{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--sand-ink)}
+  .key p{margin:0;color:var(--sand-ink)}
+  ul.fix{padding-left:20px;margin:0 0 16px} ul.fix li{margin-bottom:8px}
+  table{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:15px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  th{font-weight:500;color:var(--muted);font-size:13px}
+  td.r{text-align:right}
+  dl.terms{margin:0}
+  dl.terms dt{color:var(--terms);font-weight:600;font-family:var(--mono);font-size:14.5px;margin-top:14px}
+  dl.terms dd{margin:2px 0 0}
+  dl.terms .avoid{color:var(--faint);font-size:14px}
+  .q{border:1px solid var(--line);border-radius:4px;padding:16px;margin:0 0 14px}
+  .q > p{font-weight:500;color:var(--ink)}
+  .q button{display:block;width:100%;text-align:left;font:inherit;color:var(--body);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:10px 12px;margin:0 0 8px;cursor:pointer}
+  .q button:hover{background:var(--subtle)}
+  .q button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  .q button.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+  .q button.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+  .q .why{display:none;margin:6px 0 0;color:var(--muted);font-size:15px}
+  .q.done .why{display:block}
+  ol.src{padding-left:20px} ol.src li{margin-bottom:10px}
+  .next{display:inline-block;font-size:12px;font-weight:500;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:0 6px;margin-left:6px}
+  a{color:var(--blue)}
+  .back{display:inline-block;font-size:14px;font-weight:500;text-decoration:none;margin:0 0 22px}
+  .back:hover{text-decoration:underline}
+  .prereq{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:10px 14px;margin:0 0 24px;font-size:15px}
+  .prereq .lb{font:600 12px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .cost{font-size:15px;color:var(--muted);margin:0 0 14px}
+  .cost b{font-weight:500;color:var(--ink);font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .nextl{display:block;border:1px solid var(--line2);border-radius:4px;padding:14px 16px;text-decoration:none;color:var(--ink);font-weight:500}
+  .nextl:hover{background:var(--subtle)}
+  .nextl span{display:block;font:600 12px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:8px}
+  @media print{
+    .q .why{display:block}
+    main{padding-top:0}
+    section{break-inside:avoid-page}
+  }
+</style>
+<link rel="stylesheet" href="../../assets/neo-pastel.css">
+</head>
+<body>
+<main>
+
+<a class="back" href="../../index.html">← Índice da série</a>
+
+<h1>Linked list: cada item sabe quem vem depois</h1>
+<p class="promise">Como colocar alguém no começo da fila sem empurrar ninguém, e o que você perde em troca.</p>
+
+<div class="prereq"><span class="lb">Pré-requisitos</span><a href="../01-array/lesson.html">01 · Array (list em Python)</a></div>
+
+<!-- MAP -->
+<figure aria-label="Mapa: head aponta para o nó Ana, que aponta para Bruno, Carla, Davi e por fim None">
+<svg viewBox="0 0 740 70" role="img"><defs><marker id="mA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker></defs><rect x="10" y="16" width="50" height="38" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="35" y="40" text-anchor="middle" font-size="12" class="m" fill="#4A5D72">head</text><line x1="60" y1="35" x2="87" y2="35" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mA)"/><rect x="90" y="16" width="96" height="38" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><line x1="158" y1="16" x2="158" y2="54" stroke="#C9A96E"/><text x="124" y="40" text-anchor="middle" font-size="13" class="m" fill="#5B4630">Ana</text><circle cx="172" cy="35" r="3" fill="#3767A8"/><line x1="172" y1="35" x2="209" y2="35" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mA)"/><rect x="212" y="16" width="96" height="38" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><line x1="280" y1="16" x2="280" y2="54" stroke="#C9A96E"/><text x="246" y="40" text-anchor="middle" font-size="13" class="m" fill="#5B4630">Bruno</text><circle cx="294" cy="35" r="3" fill="#3767A8"/><line x1="294" y1="35" x2="331" y2="35" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mA)"/><rect x="334" y="16" width="96" height="38" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><line x1="402" y1="16" x2="402" y2="54" stroke="#C9A96E"/><text x="368" y="40" text-anchor="middle" font-size="13" class="m" fill="#5B4630">Carla</text><circle cx="416" cy="35" r="3" fill="#3767A8"/><line x1="416" y1="35" x2="453" y2="35" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mA)"/><rect x="456" y="16" width="96" height="38" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><line x1="524" y1="16" x2="524" y2="54" stroke="#C9A96E"/><text x="490" y="40" text-anchor="middle" font-size="13" class="m" fill="#5B4630">Davi</text><circle cx="538" cy="35" r="3" fill="#3767A8"/><text x="574" y="40" font-size="12" class="m" fill="#677A8E">None</text><line x1="538" y1="35" x2="570" y2="35" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mA)"/></svg>
+</figure>
+
+<!-- 1 SCENARIO -->
+<section>
+  <div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/><circle cx="12" cy="12" r="3"/></svg></span>Cenário</div>
+  <h2>A lista de espera ganha clientes com reserva</h2>
+  <p>A mesma recepcionista da aula anterior guarda <code>["Ana", "Bruno", "Carla", "Davi"]</code>. Agora o restaurante aceita reservas: quem tem reserva entra <em>na frente</em> de todo mundo. Numa noite movimentada isso acontece o tempo todo, e a lista de espera de um app de reservas pode ter centenas de milhares de entradas.</p>
+<pre><code>espera.insert(0, <span class="o">"Zeca"</span>)   <span class="c"># Zeca tem reserva</span></code></pre>
+</section>
+
+<!-- 2 WHAT BREAKS -->
+<section>
+  <div class="sh" style="--c:var(--bad)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>O que quebra</div>
+  <h2>Cada reserva empurra a fila inteira</h2>
+  <p>Com 4 nomes, <code>insert(0, "Zeca")</code> move Ana, Bruno, Carla e Davi uma casa para a direita. Com muitos nomes, move todos eles. Medi no CPython 3.11.9 (média de 1000 inserções):</p>
+  <table>
+    <tr><th>Tamanho da lista</th><th class="r">list.insert(0, x)</th></tr>
+    <tr><td class="num">100 000</td><td class="r num">39,0 µs</td></tr>
+    <tr><td class="num">1 000 000</td><td class="r num">489,1 µs</td></tr>
+  </table>
+  <p>Dez vezes mais gente na fila, cerca de dez vezes mais tempo para cada reserva.</p>
+</section>
+
+<!-- 3 WHY -->
+<section>
+  <div class="sh" style="--c:var(--amber)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</div>
+  <h2>No array, a ordem é a posição na memória</h2>
+  <p>Na <code>list</code>, “Ana vem antes de Bruno” significa “a referência de Ana está na casa 0 e a de Bruno na casa 1” de um bloco contíguo. Para Zeca ficar na casa 0, todo mundo precisa mudar de casa. A tabela oficial de complexidade confirma: <code>insert(k, x)</code> custa <span class="num">O(n − k)</span>, e o pior caso é o índice 0, onde o resto inteiro da lista se move.</p>
+  <p>O problema não é guardar os nomes: é que a <em>ordem</em> está amarrada ao <em>lugar</em>.</p>
+</section>
+
+<!-- 4 NAME -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg></span>O nome</div>
+  <h2>Isso é uma linked list (lista encadeada)</h2>
+  <div class="key">
+    <h3>Ideia central</h3>
+    <p>Uma <strong>linked list</strong> é uma sequência de <strong>nós</strong>. Cada nó guarda um valor e uma referência para o próximo nó; o último aponta para <code>None</code>. A lista só precisa lembrar onde está o primeiro nó, a <strong>head</strong>. A ordem fica nas setas, não no lugar da memória.</p>
+  </div>
+  <p>O Python não tem linked list pronta (a <code>list</code> é um array, como o Design FAQ deixa claro). Então escrevemos uma, pequena:</p>
+<pre><code><span class="k">class</span> Node:
+    <span class="k">def</span> __init__(self, valor, prox=None):
+        self.valor = valor
+        self.prox = prox          <span class="c"># referência para o próximo Node, ou None</span>
+
+<span class="k">class</span> LinkedList:
+    <span class="k">def</span> __init__(self, valores=()):
+        self.head = None
+        <span class="k">for</span> v <span class="k">in</span> reversed(valores):
+            self.inserir_inicio(v)
+
+    <span class="k">def</span> inserir_inicio(self, valor):
+        self.head = Node(valor, self.head)
+
+    <span class="k">def</span> __iter__(self):
+        atual = self.head
+        <span class="k">while</span> atual <span class="k">is not</span> None:
+            <span class="k">yield</span> atual.valor
+            atual = atual.prox
+
+    <span class="k">def</span> __repr__(self):
+        <span class="k">return</span> <span class="o">" -&gt; "</span>.join(self) + <span class="o">" -&gt; None"</span>
+
+espera = LinkedList([<span class="o">"Ana"</span>, <span class="o">"Bruno"</span>, <span class="o">"Carla"</span>, <span class="o">"Davi"</span>])
+print(espera)   <span class="c"># Ana -&gt; Bruno -&gt; Carla -&gt; Davi -&gt; None</span></code></pre>
+</section>
+
+<!-- 5 HOW IT SOLVES -->
+<section>
+  <div class="sh" style="--c:var(--green)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>Como resolve</div>
+  <h2>A reserva vira duas setas novas</h2>
+<figure aria-label="inserir_inicio: novo nó Zeca aponta para Ana e head passa a apontar para Zeca; ninguém se move">
+<svg viewBox="0 0 740 150" role="img"><defs><marker id="mP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker></defs><text x="10" y="16" font-size="12" fill="#4A5D72">antes</text><rect x="10" y="24" width="50" height="38" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="35" y="48" text-anchor="middle" font-size="12" class="m" fill="#4A5D72">head</text><line x1="60" y1="43" x2="87" y2="43" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mP)"/><rect x="90" y="24" width="96" height="38" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><line x1="158" y1="24" x2="158" y2="62" stroke="#CBD3DB"/><text x="124" y="48" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Ana</text><circle cx="172" cy="43" r="3" fill="#3767A8"/><line x1="172" y1="43" x2="209" y2="43" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mP)"/><rect x="212" y="24" width="96" height="38" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><line x1="280" y1="24" x2="280" y2="62" stroke="#CBD3DB"/><text x="246" y="48" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Bruno</text><circle cx="294" cy="43" r="3" fill="#3767A8"/><line x1="294" y1="43" x2="331" y2="43" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mP)"/><rect x="334" y="24" width="96" height="38" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><line x1="402" y1="24" x2="402" y2="62" stroke="#CBD3DB"/><text x="368" y="48" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Carla</text><circle cx="416" cy="43" r="3" fill="#3767A8"/><line x1="416" y1="43" x2="453" y2="43" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mP)"/><rect x="456" y="24" width="96" height="38" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><line x1="524" y1="24" x2="524" y2="62" stroke="#CBD3DB"/><text x="490" y="48" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Davi</text><circle cx="538" cy="43" r="3" fill="#3767A8"/><text x="574" y="48" font-size="12" class="m" fill="#677A8E">None</text><line x1="538" y1="43" x2="570" y2="43" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mP)"/><text x="10" y="96" font-size="12" fill="#4A5D72">depois: inserir_inicio("Zeca")</text><rect x="10" y="104" width="50" height="38" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="35" y="128" text-anchor="middle" font-size="12" class="m" fill="#4A5D72">head</text><line x1="60" y1="123" x2="87" y2="123" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mP)"/><rect x="90" y="104" width="96" height="38" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><line x1="158" y1="104" x2="158" y2="142" stroke="#C9A96E"/><text x="124" y="128" text-anchor="middle" font-size="13" class="m" fill="#5B4630">Zeca</text><circle cx="172" cy="123" r="3" fill="#3767A8"/><line x1="172" y1="123" x2="209" y2="123" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mP)"/><rect x="212" y="104" width="96" height="38" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><line x1="280" y1="104" x2="280" y2="142" stroke="#CBD3DB"/><text x="246" y="128" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Ana</text><circle cx="294" cy="123" r="3" fill="#3767A8"/><line x1="294" y1="123" x2="331" y2="123" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mP)"/><rect x="334" y="104" width="96" height="38" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><line x1="402" y1="104" x2="402" y2="142" stroke="#CBD3DB"/><text x="368" y="128" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Bruno</text><circle cx="416" cy="123" r="3" fill="#3767A8"/><line x1="416" y1="123" x2="453" y2="123" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mP)"/><rect x="456" y="104" width="96" height="38" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><line x1="524" y1="104" x2="524" y2="142" stroke="#CBD3DB"/><text x="490" y="128" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Carla</text><circle cx="538" cy="123" r="3" fill="#3767A8"/><line x1="538" y1="123" x2="575" y2="123" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mP)"/><rect x="578" y="104" width="96" height="38" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><line x1="646" y1="104" x2="646" y2="142" stroke="#CBD3DB"/><text x="612" y="128" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Davi</text><circle cx="660" cy="123" r="3" fill="#3767A8"/><text x="696" y="128" font-size="12" class="m" fill="#677A8E">None</text><line x1="660" y1="123" x2="692" y2="123" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mP)"/></svg>
+</figure>
+  <ul class="fix">
+    <li><strong>Tira o “todo mundo muda de casa”.</strong> <code>inserir_inicio("Zeca")</code> cria um nó, faz ele apontar para Ana e move a head para ele. Ana, Bruno, Carla e Davi não saem do lugar. Medi: <span class="num">0,28 µs</span> com 100 mil nós e <span class="num">0,38 µs</span> com 1 milhão. Custo <span class="num">O(1)</span>, como diz o Open Data Structures para o <code>push</code>.</li>
+    <li><strong>Vale para qualquer ponto da fila.</strong> Se você já tem a referência de um nó, inserir ou remover ao lado dele também é <span class="num">O(1)</span>, não importa onde ele esteja.</li>
+  </ul>
+  <p>O preço: sem casas numeradas, não dá para pular para a posição i. É preciso andar nó por nó desde a head. Medi o acesso ao item do meio:</p>
+  <table>
+    <tr><th>Tamanho</th><th class="r">list[n // 2]</th><th class="r">andar até o meio da linked list</th></tr>
+    <tr><td class="num">100 000</td><td class="r num">~0,08 µs</td><td class="r num">1,23 ms</td></tr>
+    <tr><td class="num">1 000 000</td><td class="r num">~0,13 µs</td><td class="r num">14,58 ms</td></tr>
+  </table>
+  <p>Linked list não é “uma list melhor”. É outra troca: inserir e remover baratos onde você já está, ao custo de achar as coisas devagar.</p>
+</section>
+
+<!-- OPERATIONS -->
+<section>
+  <div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></span>Operações</div>
+  <h2>As operações, nó por nó</h2>
+  <p>Cada exemplo começa de <code>espera = LinkedList(["Ana", "Bruno", "Carla", "Davi"])</code>. Os métodos abaixo entram na classe <code>LinkedList</code> acima. n é o número de nós.</p>
+
+  <h3 class="op">Inserir um nó</h3>
+<pre><code><span class="k">def</span> inserir_depois(self, no, valor):
+    no.prox = Node(valor, no.prox)
+
+espera.inserir_inicio(<span class="o">"Zeca"</span>)
+<span class="c"># Zeca -&gt; Ana -&gt; Bruno -&gt; Carla -&gt; Davi -&gt; None</span>
+bruno = espera.encontrar(<span class="o">"Bruno"</span>)
+espera.inserir_depois(bruno, <span class="o">"Bia"</span>)
+<span class="c"># Zeca -&gt; Ana -&gt; Bruno -&gt; Bia -&gt; Carla -&gt; Davi -&gt; None</span></code></pre>
+<figure aria-label="inserir_depois: Bia passa a apontar para Carla e Bruno passa a apontar para Bia">
+<svg viewBox="0 0 740 150" role="img"><defs><marker id="mI" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker></defs><text x="10" y="16" font-size="12" fill="#4A5D72">antes</text><rect x="10" y="24" width="50" height="38" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="35" y="48" text-anchor="middle" font-size="12" class="m" fill="#4A5D72">head</text><line x1="60" y1="43" x2="87" y2="43" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mI)"/><rect x="90" y="24" width="96" height="38" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><line x1="158" y1="24" x2="158" y2="62" stroke="#CBD3DB"/><text x="124" y="48" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Ana</text><circle cx="172" cy="43" r="3" fill="#3767A8"/><line x1="172" y1="43" x2="209" y2="43" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mI)"/><rect x="212" y="24" width="96" height="38" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><line x1="280" y1="24" x2="280" y2="62" stroke="#CBD3DB"/><text x="246" y="48" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Bruno</text><circle cx="294" cy="43" r="3" fill="#3767A8"/><line x1="294" y1="43" x2="331" y2="43" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mI)"/><rect x="334" y="24" width="96" height="38" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><line x1="402" y1="24" x2="402" y2="62" stroke="#CBD3DB"/><text x="368" y="48" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Carla</text><circle cx="416" cy="43" r="3" fill="#3767A8"/><line x1="416" y1="43" x2="453" y2="43" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mI)"/><rect x="456" y="24" width="96" height="38" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><line x1="524" y1="24" x2="524" y2="62" stroke="#CBD3DB"/><text x="490" y="48" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Davi</text><circle cx="538" cy="43" r="3" fill="#3767A8"/><text x="574" y="48" font-size="12" class="m" fill="#677A8E">None</text><line x1="538" y1="43" x2="570" y2="43" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mI)"/><text x="10" y="96" font-size="12" fill="#4A5D72">depois: inserir_depois(bruno, "Bia")</text><rect x="10" y="104" width="50" height="38" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="35" y="128" text-anchor="middle" font-size="12" class="m" fill="#4A5D72">head</text><line x1="60" y1="123" x2="87" y2="123" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mI)"/><rect x="90" y="104" width="96" height="38" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><line x1="158" y1="104" x2="158" y2="142" stroke="#CBD3DB"/><text x="124" y="128" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Ana</text><circle cx="172" cy="123" r="3" fill="#3767A8"/><line x1="172" y1="123" x2="209" y2="123" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mI)"/><rect x="212" y="104" width="96" height="38" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><line x1="280" y1="104" x2="280" y2="142" stroke="#CBD3DB"/><text x="246" y="128" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Bruno</text><circle cx="294" cy="123" r="3" fill="#3767A8"/><line x1="294" y1="123" x2="331" y2="123" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mI)"/><rect x="334" y="104" width="96" height="38" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><line x1="402" y1="104" x2="402" y2="142" stroke="#C9A96E"/><text x="368" y="128" text-anchor="middle" font-size="13" class="m" fill="#5B4630">Bia</text><circle cx="416" cy="123" r="3" fill="#3767A8"/><line x1="416" y1="123" x2="453" y2="123" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mI)"/><rect x="456" y="104" width="96" height="38" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><line x1="524" y1="104" x2="524" y2="142" stroke="#CBD3DB"/><text x="490" y="128" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Carla</text><circle cx="538" cy="123" r="3" fill="#3767A8"/><line x1="538" y1="123" x2="575" y2="123" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mI)"/><rect x="578" y="104" width="96" height="38" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><line x1="646" y1="104" x2="646" y2="142" stroke="#CBD3DB"/><text x="612" y="128" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Davi</text><circle cx="660" cy="123" r="3" fill="#3767A8"/><text x="696" y="128" font-size="12" class="m" fill="#677A8E">None</text><line x1="660" y1="123" x2="692" y2="123" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mI)"/></svg>
+</figure>
+  <p class="cost">Custo: no início <b>O(1)</b> · depois de um nó que você já tem <b>O(1)</b> · no fim <b>O(n)</b> nesta classe, porque é preciso andar até o último. (O SLList do Open Data Structures guarda também uma referência <code>tail</code> para o último nó, e aí inserir no fim vira O(1).)</p>
+
+  <h3 class="op">Remover um nó</h3>
+<pre><code><span class="k">def</span> remover(self, valor):
+    anterior, atual = None, self.head
+    <span class="k">while</span> atual <span class="k">is not</span> None <span class="k">and</span> atual.valor != valor:
+        anterior, atual = atual, atual.prox
+    <span class="k">if</span> atual <span class="k">is</span> None:
+        <span class="k">raise</span> ValueError(f<span class="o">"{valor!r} não está na lista"</span>)
+    <span class="k">if</span> anterior <span class="k">is</span> None:        <span class="c"># era a head</span>
+        self.head = atual.prox
+    <span class="k">else</span>:
+        anterior.prox = atual.prox  <span class="c"># pula o nó</span>
+
+espera.remover(<span class="o">"Carla"</span>)   <span class="c"># Ana -&gt; Bruno -&gt; Davi -&gt; None</span>
+espera.remover(<span class="o">"Ana"</span>)     <span class="c"># Bruno -&gt; Davi -&gt; None</span>
+espera.remover(<span class="o">"Xuxa"</span>)    <span class="c"># </span><span class="e">ValueError</span><span class="c">: 'Xuxa' não está na lista</span></code></pre>
+<figure aria-label="remover Carla: a seta de Bruno passa por cima de Carla e aponta direto para Davi">
+<svg viewBox="0 0 740 110" role="img"><defs><marker id="mR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker></defs><rect x="10" y="34" width="50" height="38" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="35" y="58" text-anchor="middle" font-size="12" class="m" fill="#4A5D72">head</text><line x1="60" y1="53" x2="87" y2="53" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mR)"/><rect x="90" y="34" width="96" height="38" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><line x1="158" y1="34" x2="158" y2="72" stroke="#CBD3DB"/><text x="124" y="58" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Ana</text><circle cx="172" cy="53" r="3" fill="#3767A8"/><line x1="172" y1="53" x2="209" y2="53" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mR)"/><rect x="212" y="34" width="96" height="38" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><line x1="280" y1="34" x2="280" y2="72" stroke="#CBD3DB"/><text x="246" y="58" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Bruno</text><circle cx="294" cy="53" r="3" fill="#3767A8"/><rect x="334" y="34" width="96" height="38" rx="4" fill="#FBE6E3" stroke="#B83A31" stroke-width="1"/><line x1="402" y1="34" x2="402" y2="72" stroke="#B83A31"/><text x="368" y="58" text-anchor="middle" font-size="13" class="m" fill="#B83A31">Carla</text><circle cx="416" cy="53" r="3" fill="#3767A8"/><line x1="416" y1="53" x2="453" y2="53" stroke="#CBD3DB" stroke-width="1.5" marker-end="url(#mR)"/><rect x="456" y="34" width="96" height="38" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><line x1="524" y1="34" x2="524" y2="72" stroke="#CBD3DB"/><text x="490" y="58" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Davi</text><circle cx="538" cy="53" r="3" fill="#3767A8"/><text x="574" y="58" font-size="12" class="m" fill="#677A8E">None</text><line x1="538" y1="53" x2="570" y2="53" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mR)"/><path d="M294 53 L294 20 L476 20 L476 31" fill="none" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mR)"/><text x="10" y="100" font-size="12" fill="#4A5D72">remover("Carla"): Bruno.prox pula Carla e aponta para Davi</text></svg>
+</figure>
+  <p class="cost">Custo: remover a head <b>O(1)</b> · remover por valor <b>O(n)</b> para achar o nó (e o anterior), mais <b>O(1)</b> para religar. Quem estava depois de Carla não se move.</p>
+
+  <h3 class="op">Atualizar um nó</h3>
+<pre><code>espera.encontrar(<span class="o">"Bruno"</span>).valor = <span class="o">"Beto"</span>
+<span class="c"># Ana -&gt; Beto -&gt; Carla -&gt; Davi -&gt; None</span></code></pre>
+  <p class="cost">Custo: <b>O(1)</b> se você já tem o nó; <b>O(n)</b> para achá-lo antes. No array, atualizar pela posição era O(1) direto.</p>
+
+  <h3 class="op">Encontrar um nó</h3>
+<pre><code><span class="k">def</span> encontrar(self, valor):
+    atual = self.head
+    <span class="k">while</span> atual <span class="k">is not</span> None:
+        <span class="k">if</span> atual.valor == valor:
+            <span class="k">return</span> atual       <span class="c"># devolve o Node, não só o valor</span>
+        atual = atual.prox
+    <span class="k">return</span> None
+
+no = espera.encontrar(<span class="o">"Carla"</span>)
+no.valor, no.prox.valor       <span class="c"># ('Carla', 'Davi')</span>
+espera.encontrar(<span class="o">"Xuxa"</span>)       <span class="c"># None</span></code></pre>
+  <p class="cost">Custo: <b>O(n)</b>. Não há atalho: o Open Data Structures descreve que é preciso andar pela lista um elemento por vez até chegar ao i-ésimo.</p>
+
+  <h3 class="op">Percorrer</h3>
+<pre><code><span class="k">for</span> nome <span class="k">in</span> espera:     <span class="c"># usa o __iter__: segue .prox até None</span>
+    print(nome)
+<span class="c"># Ana</span>
+<span class="c"># Bruno</span>
+<span class="c"># Carla</span>
+<span class="c"># Davi</span></code></pre>
+  <p class="cost">Custo: <b>O(n)</b>, uma visita por nó.</p>
+
+  <h3 class="op">Inverter a linked list</h3>
+<pre><code><span class="k">def</span> inverter(self):
+    anterior, atual = None, self.head
+    <span class="k">while</span> atual <span class="k">is not</span> None:
+        prox = atual.prox        <span class="c"># 1. guarda o resto da lista</span>
+        atual.prox = anterior    <span class="c"># 2. vira a seta para trás</span>
+        anterior, atual = atual, prox   <span class="c"># 3. anda um passo</span>
+    self.head = anterior
+
+espera.inverter()
+<span class="c"># Davi -&gt; Carla -&gt; Bruno -&gt; Ana -&gt; None</span></code></pre>
+<figure aria-label="inverter: head aponta para Davi, Davi para Carla, Carla para Bruno, Bruno para Ana, Ana para None">
+<svg viewBox="0 0 740 150" role="img"><defs><marker id="mV" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker></defs><text x="10" y="16" font-size="12" fill="#4A5D72">antes</text><rect x="10" y="24" width="50" height="38" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="35" y="48" text-anchor="middle" font-size="12" class="m" fill="#4A5D72">head</text><line x1="60" y1="43" x2="87" y2="43" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mV)"/><rect x="90" y="24" width="96" height="38" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><line x1="158" y1="24" x2="158" y2="62" stroke="#CBD3DB"/><text x="124" y="48" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Ana</text><circle cx="172" cy="43" r="3" fill="#3767A8"/><line x1="172" y1="43" x2="209" y2="43" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mV)"/><rect x="212" y="24" width="96" height="38" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><line x1="280" y1="24" x2="280" y2="62" stroke="#CBD3DB"/><text x="246" y="48" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Bruno</text><circle cx="294" cy="43" r="3" fill="#3767A8"/><line x1="294" y1="43" x2="331" y2="43" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mV)"/><rect x="334" y="24" width="96" height="38" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><line x1="402" y1="24" x2="402" y2="62" stroke="#CBD3DB"/><text x="368" y="48" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Carla</text><circle cx="416" cy="43" r="3" fill="#3767A8"/><line x1="416" y1="43" x2="453" y2="43" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mV)"/><rect x="456" y="24" width="96" height="38" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><line x1="524" y1="24" x2="524" y2="62" stroke="#CBD3DB"/><text x="490" y="48" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Davi</text><circle cx="538" cy="43" r="3" fill="#3767A8"/><text x="574" y="48" font-size="12" class="m" fill="#677A8E">None</text><line x1="538" y1="43" x2="570" y2="43" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mV)"/><text x="10" y="96" font-size="12" fill="#4A5D72">depois: inverter() (os mesmos 4 nós, setas viradas)</text><rect x="10" y="104" width="50" height="38" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="35" y="128" text-anchor="middle" font-size="12" class="m" fill="#4A5D72">head</text><line x1="60" y1="123" x2="87" y2="123" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mV)"/><rect x="90" y="104" width="96" height="38" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><line x1="158" y1="104" x2="158" y2="142" stroke="#CBD3DB"/><text x="124" y="128" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Davi</text><circle cx="172" cy="123" r="3" fill="#3767A8"/><line x1="172" y1="123" x2="209" y2="123" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mV)"/><rect x="212" y="104" width="96" height="38" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><line x1="280" y1="104" x2="280" y2="142" stroke="#CBD3DB"/><text x="246" y="128" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Carla</text><circle cx="294" cy="123" r="3" fill="#3767A8"/><line x1="294" y1="123" x2="331" y2="123" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mV)"/><rect x="334" y="104" width="96" height="38" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><line x1="402" y1="104" x2="402" y2="142" stroke="#CBD3DB"/><text x="368" y="128" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Bruno</text><circle cx="416" cy="123" r="3" fill="#3767A8"/><line x1="416" y1="123" x2="453" y2="123" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mV)"/><rect x="456" y="104" width="96" height="38" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><line x1="524" y1="104" x2="524" y2="142" stroke="#CBD3DB"/><text x="490" y="128" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Ana</text><circle cx="538" cy="123" r="3" fill="#3767A8"/><text x="574" y="128" font-size="12" class="m" fill="#677A8E">None</text><line x1="538" y1="123" x2="570" y2="123" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mV)"/></svg>
+</figure>
+  <p class="cost">Custo: <b>O(n)</b> de tempo, uma passada; memória extra <b>O(1)</b>, só as três variáveis. Nenhum nó novo é criado.</p>
+
+  <h3 class="op">Trocar dois nós (swap religando)</h3>
+  <p>Trocar só os <code>valor</code> seria mais fácil, mas aqui a ideia é mover os <em>nós</em>: quem guardava uma referência para o nó de Bruno continua com o mesmo objeto, só que agora em outra posição.</p>
+<pre><code><span class="k">def</span> trocar(self, a, b):
+    <span class="k">if</span> a == b:
+        <span class="k">return</span>
+    ant_a, no_a = None, self.head
+    <span class="k">while</span> no_a <span class="k">is not</span> None <span class="k">and</span> no_a.valor != a:
+        ant_a, no_a = no_a, no_a.prox
+    ant_b, no_b = None, self.head
+    <span class="k">while</span> no_b <span class="k">is not</span> None <span class="k">and</span> no_b.valor != b:
+        ant_b, no_b = no_b, no_b.prox
+    <span class="k">if</span> no_a <span class="k">is</span> None <span class="k">or</span> no_b <span class="k">is</span> None:
+        <span class="k">return</span>
+    <span class="c"># 1. quem apontava para a passa a apontar para b, e vice-versa</span>
+    <span class="k">if</span> ant_a <span class="k">is</span> None: self.head = no_b
+    <span class="k">else</span>: ant_a.prox = no_b
+    <span class="k">if</span> ant_b <span class="k">is</span> None: self.head = no_a
+    <span class="k">else</span>: ant_b.prox = no_a
+    <span class="c"># 2. troca os "próximos" dos dois nós</span>
+    no_a.prox, no_b.prox = no_b.prox, no_a.prox
+
+bruno = espera.encontrar(<span class="o">"Bruno"</span>)
+espera.trocar(<span class="o">"Bruno"</span>, <span class="o">"Davi"</span>)
+<span class="c"># Ana -&gt; Davi -&gt; Carla -&gt; Bruno -&gt; None</span>
+bruno <span class="k">is</span> espera.encontrar(<span class="o">"Bruno"</span>)   <span class="c"># True → o mesmo objeto, em outro lugar</span></code></pre>
+<figure aria-label="trocar Bruno e Davi: Ana aponta para Davi, Davi para Carla, Carla para Bruno, Bruno para None">
+<svg viewBox="0 0 740 150" role="img"><defs><marker id="mS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker></defs><text x="10" y="16" font-size="12" fill="#4A5D72">antes</text><rect x="10" y="24" width="50" height="38" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="35" y="48" text-anchor="middle" font-size="12" class="m" fill="#4A5D72">head</text><line x1="60" y1="43" x2="87" y2="43" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mS)"/><rect x="90" y="24" width="96" height="38" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><line x1="158" y1="24" x2="158" y2="62" stroke="#CBD3DB"/><text x="124" y="48" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Ana</text><circle cx="172" cy="43" r="3" fill="#3767A8"/><line x1="172" y1="43" x2="209" y2="43" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mS)"/><rect x="212" y="24" width="96" height="38" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><line x1="280" y1="24" x2="280" y2="62" stroke="#C9A96E"/><text x="246" y="48" text-anchor="middle" font-size="13" class="m" fill="#5B4630">Bruno</text><circle cx="294" cy="43" r="3" fill="#3767A8"/><line x1="294" y1="43" x2="331" y2="43" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mS)"/><rect x="334" y="24" width="96" height="38" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><line x1="402" y1="24" x2="402" y2="62" stroke="#CBD3DB"/><text x="368" y="48" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Carla</text><circle cx="416" cy="43" r="3" fill="#3767A8"/><line x1="416" y1="43" x2="453" y2="43" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mS)"/><rect x="456" y="24" width="96" height="38" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><line x1="524" y1="24" x2="524" y2="62" stroke="#C9A96E"/><text x="490" y="48" text-anchor="middle" font-size="13" class="m" fill="#5B4630">Davi</text><circle cx="538" cy="43" r="3" fill="#3767A8"/><text x="574" y="48" font-size="12" class="m" fill="#677A8E">None</text><line x1="538" y1="43" x2="570" y2="43" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mS)"/><text x="10" y="96" font-size="12" fill="#4A5D72">depois: trocar("Bruno", "Davi") (4 setas refeitas)</text><rect x="10" y="104" width="50" height="38" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="35" y="128" text-anchor="middle" font-size="12" class="m" fill="#4A5D72">head</text><line x1="60" y1="123" x2="87" y2="123" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mS)"/><rect x="90" y="104" width="96" height="38" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><line x1="158" y1="104" x2="158" y2="142" stroke="#CBD3DB"/><text x="124" y="128" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Ana</text><circle cx="172" cy="123" r="3" fill="#3767A8"/><line x1="172" y1="123" x2="209" y2="123" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mS)"/><rect x="212" y="104" width="96" height="38" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><line x1="280" y1="104" x2="280" y2="142" stroke="#C9A96E"/><text x="246" y="128" text-anchor="middle" font-size="13" class="m" fill="#5B4630">Davi</text><circle cx="294" cy="123" r="3" fill="#3767A8"/><line x1="294" y1="123" x2="331" y2="123" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mS)"/><rect x="334" y="104" width="96" height="38" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1"/><line x1="402" y1="104" x2="402" y2="142" stroke="#CBD3DB"/><text x="368" y="128" text-anchor="middle" font-size="13" class="m" fill="#1B2632">Carla</text><circle cx="416" cy="123" r="3" fill="#3767A8"/><line x1="416" y1="123" x2="453" y2="123" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mS)"/><rect x="456" y="104" width="96" height="38" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><line x1="524" y1="104" x2="524" y2="142" stroke="#C9A96E"/><text x="490" y="128" text-anchor="middle" font-size="13" class="m" fill="#5B4630">Bruno</text><circle cx="538" cy="123" r="3" fill="#3767A8"/><text x="574" y="128" font-size="12" class="m" fill="#677A8E">None</text><line x1="538" y1="123" x2="570" y2="123" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mS)"/></svg>
+</figure>
+  <p>Testei os 12 pares possíveis de nomes, incluindo vizinhos (<code>trocar("Ana", "Bruno")</code> → <code>Bruno -&gt; Ana -&gt; Carla -&gt; Davi</code>) e a head: todos batem com a troca equivalente numa <code>list</code>.</p>
+  <p class="cost">Custo: <b>O(n)</b> para achar os dois nós e seus anteriores, <b>O(1)</b> para religar (4 referências).</p>
+</section>
+
+<!-- TERMS -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</div>
+  <dl class="terms">
+    <dt>linked list</dt><dd>Sequência de nós em que cada nó aponta para o próximo; a ordem está nas referências, não na posição da memória. <span class="avoid">Evite: chamar a <code>list</code> do Python de lista encadeada.</span></dd>
+    <dt>nó (Node)</dt><dd>Objeto que guarda um valor e a referência <code>prox</code> para o nó seguinte.</dd>
+    <dt>head</dt><dd>Referência para o primeiro nó. Perder a head é perder a lista inteira.</dd>
+    <dt>tail</dt><dd>Referência opcional para o último nó, que torna inserir no fim O(1).</dd>
+    <dt>prox / next</dt><dd>Campo do nó que aponta para o seguinte; <code>None</code> no último. <span class="avoid">Evite: “ponteiro” solto, sem dizer de quem para quem.</span></dd>
+    <dt>singly linked</dt><dd>Cada nó conhece só o seguinte, não o anterior. Por isso remover exige achar o nó anterior.</dd>
+    <dt>religar</dt><dd>Mudar para onde as referências <code>prox</code> apontam, sem mover nem copiar nós.</dd>
+    <dt>acesso por índice</dt><dd>Ir direto ao i-ésimo item. O(1) no array, O(n) na linked list.</dd>
+  </dl>
+</section>
+
+<!-- CHECK -->
+<section>
+  <div class="sh" style="--c:var(--teal)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg></span>Verifique</div>
+
+  <div class="q">
+    <p>1. Um editor de texto mostra a linha número 5000 de um arquivo toda vez que o usuário rola a tela. As linhas estão numa linked list. Qual o problema?</p>
+    <button data-ok="0">Nenhum: linked list é sempre mais rápida</button>
+    <button data-ok="1">Cada acesso anda 5000 nós desde a head: O(n), enquanto no array seria O(1)</button>
+    <button data-ok="0">A linked list não consegue guardar 5000 linhas</button>
+    <p class="why">Sem casas numeradas, chegar ao i-ésimo exige seguir <code>prox</code> i vezes. Acesso por posição é o ponto forte do array.</p>
+  </div>
+
+  <div class="q">
+    <p>2. Um player de música tem a referência do nó da faixa tocando agora e quer encaixar uma faixa logo depois dela. Quanto custa, numa playlist de 1 milhão de faixas?</p>
+    <button data-ok="1">O(1): cria o nó e religa duas setas</button>
+    <button data-ok="0">O(n): precisa deslocar as faixas seguintes</button>
+    <button data-ok="0">O(log n)</button>
+    <p class="why">É o <code>inserir_depois(no, valor)</code>: com o nó em mãos, nada se desloca. O caro na linked list é <em>achar</em> o nó, e aqui ele já foi achado.</p>
+  </div>
+
+  <div class="q">
+    <p>3. No método <code>inverter</code>, o que acontece se você apagar a linha <code>prox = atual.prox</code> e usar <code>atual = atual.prox</code> no fim do laço?</p>
+    <button data-ok="0">Funciona igual</button>
+    <button data-ok="1">Depois de virar a seta, atual.prox já aponta para trás; o laço perde o resto da lista</button>
+    <button data-ok="0">Dá erro de sintaxe</button>
+    <p class="why">A linha 2 sobrescreve <code>atual.prox</code>. Sem ter guardado o próximo antes, não há mais caminho para os nós seguintes.</p>
+  </div>
+
+  <div class="q">
+    <p>4. Você precisa de uma sequência onde o mais comum é remover e inserir na frente, e quase nunca acessar pelo meio. O que escolher?</p>
+    <button data-ok="0">list, porque indexar é O(1)</button>
+    <button data-ok="1">Uma estrutura encadeada, porque mexer na head é O(1)</button>
+    <button data-ok="0">Tanto faz, os custos são iguais</button>
+    <p class="why"><code>list.insert(0)</code>/<code>pop(0)</code> são O(n). Mexer na head da linked list é O(1). Na próxima aula você vê que o Python já traz <code>collections.deque</code> para esse caso.</p>
+  </div>
+</section>
+
+<!-- SOURCES -->
+<section>
+  <div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</div>
+  <ol class="src">
+    <li><a href="https://opendatastructures.org/ods-python/3_1_SLList_Singly_Linked_Li.html">Open Data Structures (Python), 3.1 SLList: A Singly-Linked List</a>, Pat Morin. <span class="next">leia a seguir</span><br>Definição de nó, <code>next</code>, <code>head</code>, <code>tail</code>; <code>push</code>/<code>pop</code>/<code>add</code>/<code>remove</code> em O(1).</li>
+    <li><a href="https://opendatastructures.org/ods-python/3_Linked_Lists.html">Open Data Structures, cap. 3: Linked Lists</a> (introdução).<br>A troca: perde-se o acesso por índice em tempo constante, ganha-se inserir/remover em O(1) ao lado de qualquer nó já conhecido.</li>
+    <li><a href="https://docs.python.org/3/builtins/time-complexity.html">Time complexity of operations on built-in types</a> e <a href="https://docs.python.org/3/faq/design.html#how-are-lists-implemented-in-cpython">Design FAQ: How are lists implemented</a>, documentação oficial.<br><code>list.insert(k, x)</code> em O(n − k); a <code>list</code> é array, não lista encadeada. Código e tempos desta aula rodados no CPython 3.11.9 (Windows, 64 bits).</li>
+  </ol>
+</section>
+
+<section>
+  <a class="practice" href="../../exercicios.html#02-linked-list"><span>Pratique</span>7 exercícios de Linked list →</a>
+  <a class="nextl" href="../03-stack-queue/lesson.html"><span>Próxima aula</span>03 · Stack e Queue →</a>
+</section>
+
+</main>
+<script>
+document.querySelectorAll('.q').forEach(function(q){
+  q.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click',function(){
+      q.querySelectorAll('button').forEach(function(x){x.classList.remove('right','wrong')});
+      b.classList.add(b.dataset.ok==='1'?'right':'wrong');
+      if(b.dataset.ok!=='1'){var r=q.querySelector('button[data-ok="1"]');r.classList.add('right');}
+      q.classList.add('done');
+    });
+  });
+});
+</script>
+</body>
+</html>

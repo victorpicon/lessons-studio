@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Union-Find</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light;
+    --bg:#FFFFFF; --subtle:#F5F7F9;
+    --ink:#1B2632; --body:#263444; --muted:#4A5D72; --faint:#677A8E;
+    --line:#E3E8ED; --line2:#CBD3DB;
+    --sand-bg:#FCFAF7; --sand-bd:#E6D5C1; --sand-ink:#5B4630;
+    --terms:#5A4BD1; --terms-bg:#ECEAFB;
+    --ok:#2F8A5B; --ok-bg:#E3F3EA; --bad:#B83A31; --bad-bg:#FBE6E3;
+    --focus:#3767A8;
+    --blue:#3767A8; --amber:#B87A12; --purple:#5A4BD1; --green:#2F8A5B; --teal:#0E7C86; --sand:#8A6A3F;
+    --sans:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --head:"Oxanium","Onest",system-ui,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--body)}
+  body{font:16px/1.65 var(--sans)}
+  main{max-width:760px;margin:0 auto;padding:48px 16px 80px}
+  h1{font-size:clamp(24px,3.4vw,30px);font-weight:700;letter-spacing:-0.03em;color:var(--ink);margin:0 0 8px;text-wrap:balance;line-height:1.2}
+  .promise{color:var(--muted);font-size:17px;margin:0 0 20px}
+  h2{font-size:20px;font-weight:600;letter-spacing:-0.03em;color:var(--ink);margin:6px 0 10px;text-wrap:balance;line-height:1.3}
+  h3.sub{font-size:16px;font-weight:600;color:var(--ink);margin:22px 0 8px}
+  section{border-top:1px solid var(--line);padding:32px 0 8px}
+  .sh{display:flex;align-items:center;gap:10px;font:600 12px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--c)}
+  .sh .ic{width:26px;height:26px;border-radius:4px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent)}
+  .sh .ic svg{width:16px;height:16px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  p{margin:0 0 14px}
+  code{font-family:var(--mono);font-size:.9em;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink)}
+  pre{background:#0F161E;color:#D9DFE5;border-radius:4px;padding:14px 16px;overflow-x:auto;font:13.5px/1.6 var(--mono);margin:0 0 16px}
+  pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+  pre .c{color:#7F8EA0} pre .e{color:#F2A49C} pre .k{color:#9CC3F5} pre .o{color:#A9DDBF}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  figure{margin:8px 0 20px;border:1px solid var(--line);border-radius:4px;padding:14px;background:var(--bg)}
+  figure svg{display:block;width:100%;height:auto}
+  svg text{font-family:var(--sans)}
+  svg .m{font-family:var(--mono)}
+  .key{background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:16px 18px;margin:6px 0 20px}
+  .key h3{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--sand-ink)}
+  .key p{margin:0;color:var(--sand-ink)}
+  ul.fix{padding-left:20px;margin:0 0 16px} ul.fix li{margin-bottom:8px}
+  .tw{overflow-x:auto;margin:0 0 16px}
+  .tw table{margin:0}
+  table{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:15px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  th{font-weight:500;color:var(--muted);font-size:13px}
+  td.r{text-align:right}
+  td.hl{background:var(--sand-bg);color:var(--sand-ink)}
+  dl.terms{margin:0}
+  dl.terms dt{color:var(--terms);font-weight:600;font-family:var(--mono);font-size:14.5px;margin-top:14px}
+  dl.terms dd{margin:2px 0 0}
+  dl.terms .avoid{color:var(--faint);font-size:14px}
+  .q{border:1px solid var(--line);border-radius:4px;padding:16px;margin:0 0 14px}
+  .q > p{font-weight:500;color:var(--ink)}
+  .q button{display:block;width:100%;text-align:left;font:inherit;color:var(--body);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:10px 12px;margin:0 0 8px;cursor:pointer}
+  .q button:hover{background:var(--subtle)}
+  .q button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  .q button.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+  .q button.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+  .q .why{display:none;margin:6px 0 0;color:var(--muted);font-size:15px}
+  .q.done .why{display:block}
+  ol.src{padding-left:20px} ol.src li{margin-bottom:10px}
+  .next{display:inline-block;font-size:12px;font-weight:500;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:0 6px;margin-left:6px}
+  a{color:var(--blue)}
+  .back{display:inline-block;font-size:14px;margin:0 0 20px;text-decoration:none}
+  .back:hover{text-decoration:underline}
+  .prereq{background:#F5F7F9;border:1px solid #E3E8ED;border-radius:4px;padding:12px 14px;margin:0 0 24px}
+  .prereq .lbl{font:600 12px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px}
+  .prereq ul{list-style:none;margin:0;padding:0;font-size:15px}
+  .prereq li{margin:3px 0}
+  .prereq li span{color:var(--muted)}
+  .nextlesson{display:block;border:1px solid var(--line2);border-radius:4px;padding:14px 16px;text-decoration:none;color:var(--ink)}
+  .nextlesson:hover{background:var(--subtle)}
+  .nextlesson small{display:block;font:600 12px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:6px}
+  .nextlesson b{font-weight:500;color:var(--blue)}
+  @media print{
+    .q .why{display:block}
+    main{padding-top:0}
+    section{break-inside:avoid-page}
+  }
+</style>
+<link rel="stylesheet" href="../../assets/neo-pastel.css">
+</head>
+<body>
+<main>
+
+<a class="back" href="../../index.html">← Índice da série</a>
+
+<h1>Union-Find (Disjoint Set Union): quem está no mesmo grupo, em tempo quase constante</h1>
+<p class="promise">Como responder “esses dois computadores estão na mesma rede?” milhares de vezes, enquanto cabos novos chegam, sem refazer uma busca no grafo a cada pergunta.</p>
+
+<div class="prereq">
+  <p class="lbl">Pré-requisitos</p>
+  <ul>
+    <li><a href="../01-array/lesson.html">01 · Arrays</a> <span>— a estrutura inteira é uma lista <code>pai</code> indexada pelo número do nó.</span></li>
+    <li><a href="../05-graph/lesson.html">05 · Grafos</a> <span>— o que é um componente conectado.</span></li>
+    <li><a href="../14-recursion/lesson.html">14 · Recursão</a> <span>— o <code>find</code> recursivo que achata o caminho na volta.</span></li>
+  </ul>
+</div>
+
+<!-- MAP -->
+<figure aria-label="Mapa: cabos entram como union, perguntas como find, e o Union-Find responde sim ou não">
+<svg viewBox="0 0 720 190" role="img">
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="as" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="10" y="20" width="150" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="85" y="50" text-anchor="middle" font-size="14" fill="#1B2632">Cabo novo (a, b)</text>
+  <rect x="10" y="120" width="150" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="85" y="150" text-anchor="middle" font-size="14" fill="#1B2632">Pergunta (a, b)?</text>
+  <rect x="250" y="60" width="190" height="70" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/>
+  <text x="345" y="90" text-anchor="middle" font-size="15" fill="#5B4630" font-weight="600">Union-Find</text>
+  <text x="345" y="112" text-anchor="middle" font-size="13" fill="#5B4630" class="m">pai[ ] · tamanho[ ]</text>
+  <rect x="530" y="70" width="180" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="620" y="100" text-anchor="middle" font-size="14" fill="#1B2632">Mesma rede: sim / não</text>
+  <path d="M160 45 L205 45 L205 80 L247 80" fill="none" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+  <text x="208" y="38" font-size="12" class="m" fill="#4A5D72">union</text>
+  <path d="M160 145 L205 145 L205 110 L247 110" fill="none" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+  <text x="208" y="162" font-size="12" class="m" fill="#4A5D72">find</text>
+  <line x1="440" y1="95" x2="527" y2="95" stroke="#C9A96E" stroke-width="1.5" marker-end="url(#as)"/>
+</svg>
+</figure>
+
+<!-- 1 SCENARIO -->
+<section>
+  <div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>Cenário</div>
+  <h2>Um técnico liga cabos e o suporte pergunta quem se enxerga</h2>
+  <p>Um escritório tem 8 computadores, numerados de 0 a 7. Um técnico vai ligando cabos, um por vez. Entre um cabo e outro, o suporte pergunta: “o computador A já está na mesma rede que o B?”.</p>
+<figure aria-label="Oito computadores e seis cabos formando duas redes separadas">
+<svg viewBox="0 0 720 200" role="img">
+  <g stroke="#3767A8" stroke-width="2">
+    <line x1="110" y1="50" x2="180" y2="50"/><line x1="110" y1="150" x2="180" y2="150"/><line x1="230" y1="70" x2="230" y2="130"/>
+    <line x1="490" y1="50" x2="560" y2="50"/><line x1="490" y1="150" x2="560" y2="150"/><line x1="610" y1="70" x2="610" y2="130"/>
+  </g>
+  <g font-size="14" text-anchor="middle" fill="#1B2632">
+    <rect x="10" y="30" width="100" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="60" y="55">PC 0</text>
+    <rect x="180" y="30" width="100" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="230" y="55">PC 1</text>
+    <rect x="10" y="130" width="100" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="60" y="155">PC 2</text>
+    <rect x="180" y="130" width="100" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="230" y="155">PC 3</text>
+    <rect x="390" y="30" width="100" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="440" y="55">PC 4</text>
+    <rect x="560" y="30" width="100" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="610" y="55">PC 5</text>
+    <rect x="390" y="130" width="100" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="440" y="155">PC 6</text>
+    <rect x="560" y="130" width="100" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="610" y="155">PC 7</text>
+  </g>
+</svg>
+</figure>
+<pre><code>cabos = [(0, 1), (2, 3), (1, 3), (4, 5), (6, 7), (5, 7)]
+<span class="c"># perguntas: 0 e 2 estão na mesma rede? 0 e 4?</span></code></pre>
+  <p>No desenho a resposta é óbvia: 0 e 2 sim (via 1 e 3), 0 e 4 não. O programa precisa chegar a isso sozinho, e rápido, porque o prédio real tem milhares de máquinas e as perguntas não param.</p>
+</section>
+
+<!-- 2 WHAT BREAKS -->
+<section>
+  <div class="sh" style="--c:var(--bad)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>O que quebra</div>
+  <h2>Uma BFS por pergunta refaz o mesmo trabalho toda vez</h2>
+  <p>A ideia natural é montar o grafo e rodar uma BFS a partir de A até achar B (ou esgotar a rede):</p>
+<pre><code><span class="k">def</span> mesma_rede_bfs(viz, a, b):
+    vistos, fila = {a}, deque([a])
+    <span class="k">while</span> fila:
+        u = fila.popleft()
+        <span class="k">if</span> u == b:
+            <span class="k">return True</span>
+        <span class="k">for</span> v <span class="k">in</span> viz[u]:
+            <span class="k">if</span> v <span class="k">not in</span> vistos:
+                vistos.add(v); fila.append(v)
+    <span class="k">return False</span>
+
+mesma_rede_bfs(viz, 0, 2)   <span class="c"># True, visitou 4 nós</span>
+mesma_rede_bfs(viz, 0, 4)   <span class="c"># False, visitou 4 nós (a rede inteira de 0)</span></code></pre>
+  <p>Com 8 computadores, tudo bem. Medindo com 20 000 computadores, 39 999 cabos e só 200 perguntas:</p>
+  <table>
+    <tr><th>Abordagem</th><th class="r">Nós visitados</th><th class="r">Tempo</th></tr>
+    <tr><td>BFS a cada pergunta</td><td class="r num">2 101 779</td><td class="r num">2,19 s</td></tr>
+    <tr><td>Union-Find (39 999 unions + 200 perguntas)</td><td class="r num">—</td><td class="r num hl">0,017 s</td></tr>
+  </table>
+  <p>Mais de 100 vezes mais lento, e piora com cada pergunta extra.</p>
+</section>
+
+<!-- 3 WHY -->
+<section>
+  <div class="sh" style="--c:var(--amber)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</div>
+  <h2>A BFS descobre o grupo inteiro e joga a resposta fora</h2>
+  <p>Para dizer “0 e 4 não estão juntos”, a BFS percorre toda a rede de 0. Na pergunta seguinte, percorre de novo. Ela responde a pergunta, mas não <em>guarda</em> o que descobriu: quem pertence a qual grupo.</p>
+  <p>Só que a pergunta nem precisa do caminho. Ela só quer saber se A e B estão no mesmo <em>grupo</em>. Se cada grupo tivesse um “chefe”, bastaria comparar o chefe de A com o chefe de B. E ligar um cabo entre dois grupos seria só eleger um chefe para os dois.</p>
+</section>
+
+<!-- 4 NAME -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg></span>O nome</div>
+  <h2>Isso é Union-Find, também chamado Disjoint Set Union (DSU)</h2>
+  <div class="key">
+    <h3>Ideia central</h3>
+    <p>Um <strong>Union-Find</strong> mantém uma coleção de conjuntos disjuntos (cada elemento em exatamente um). Cada conjunto é uma árvore guardada num array <code>pai</code>; a raiz é o <strong>representante</strong>. <code>find(x)</code> sobe de pai em pai até a raiz; <code>union(a, b)</code> pendura a raiz de um na raiz do outro. Dois elementos estão no mesmo grupo se e só se têm a mesma raiz.</p>
+  </div>
+  <p>No começo, cada computador é a própria raiz: <code>pai = [0, 1, 2, 3, 4, 5, 6, 7]</code>.</p>
+
+  <h3 class="sub">A versão crua ainda quebra: correntes</h3>
+  <p>Se o <code>union</code> pendurar sempre a raiz de <code>a</code> na de <code>b</code>, sem critério, os cabos <code>(0,1), (1,2), (2,3), …</code> formam uma corrente:</p>
+<figure aria-label="Corrente degenerada: 0 aponta para 1, que aponta para 2, até 999">
+<svg viewBox="0 0 720 70" role="img">
+  <defs><marker id="ab3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#B83A31"/></marker></defs>
+  <g font-size="14" class="m" text-anchor="middle">
+    <circle cx="40" cy="35" r="20" fill="#F5F7F9" stroke="#CBD3DB"/><text x="40" y="40" fill="#1B2632">0</text>
+    <circle cx="150" cy="35" r="20" fill="#F5F7F9" stroke="#CBD3DB"/><text x="150" y="40" fill="#1B2632">1</text>
+    <circle cx="260" cy="35" r="20" fill="#F5F7F9" stroke="#CBD3DB"/><text x="260" y="40" fill="#1B2632">2</text>
+    <circle cx="370" cy="35" r="20" fill="#F5F7F9" stroke="#CBD3DB"/><text x="370" y="40" fill="#1B2632">3</text>
+    <text x="490" y="40" fill="#677A8E">…</text>
+    <circle cx="660" cy="35" r="26" fill="#FCFAF7" stroke="#C9A96E"/><text x="660" y="40" fill="#5B4630">999</text>
+  </g>
+  <g stroke="#B83A31" stroke-width="1.5">
+    <line x1="60" y1="35" x2="127" y2="35" marker-end="url(#ab3)"/>
+    <line x1="170" y1="35" x2="237" y2="35" marker-end="url(#ab3)"/>
+    <line x1="280" y1="35" x2="347" y2="35" marker-end="url(#ab3)"/>
+    <line x1="390" y1="35" x2="470" y2="35"/>
+    <line x1="510" y1="35" x2="631" y2="35" marker-end="url(#ab3)"/>
+  </g>
+</svg>
+</figure>
+  <p>Medido com 1 000 computadores: <code>find(0)</code> dá <span class="num">999</span> passos. A árvore virou uma lista, e cada pergunta volta a custar <span class="num">O(n)</span>. As duas melhorias a seguir existem para impedir isso.</p>
+</section>
+
+<!-- 5 HOW IT SOLVES -->
+<section>
+  <div class="sh" style="--c:var(--green)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>Como resolve</div>
+  <h2>União por tamanho + compressão de caminho</h2>
+<pre><code><span class="k">class</span> UnionFind:
+    <span class="k">def</span> __init__(self, n):
+        self.pai = list(range(n))      <span class="c"># cada um é seu próprio chefe</span>
+        self.tamanho = [1] * n
+        self.grupos = n
+
+    <span class="k">def</span> find(self, x):
+        <span class="k">if</span> self.pai[x] != x:
+            self.pai[x] = self.find(self.pai[x])   <span class="c"># compressão de caminho</span>
+        <span class="k">return</span> self.pai[x]
+
+    <span class="k">def</span> union(self, a, b):
+        ra, rb = self.find(a), self.find(b)
+        <span class="k">if</span> ra == rb:
+            <span class="k">return False</span>                   <span class="c"># já estavam na mesma rede</span>
+        <span class="k">if</span> self.tamanho[ra] &lt; self.tamanho[rb]:
+            ra, rb = rb, ra                <span class="c"># ra é a árvore maior</span>
+        self.pai[rb] = ra                  <span class="c"># menor pendura na maior</span>
+        self.tamanho[ra] += self.tamanho[rb]
+        self.grupos -= 1
+        <span class="k">return True</span>
+
+    <span class="k">def</span> connected(self, a, b):
+        <span class="k">return</span> self.find(a) == self.find(b)</code></pre>
+
+  <h3 class="sub">Passo a passo com os 6 cabos</h3>
+  <p>Em destaque, a posição de <code>pai</code> que mudou.</p>
+  <div class="tw"><table>
+    <tr><th>Operação</th><th class="r">p0</th><th class="r">p1</th><th class="r">p2</th><th class="r">p3</th><th class="r">p4</th><th class="r">p5</th><th class="r">p6</th><th class="r">p7</th><th class="r">Grupos</th></tr>
+    <tr><td>início</td><td class="r num">0</td><td class="r num">1</td><td class="r num">2</td><td class="r num">3</td><td class="r num">4</td><td class="r num">5</td><td class="r num">6</td><td class="r num">7</td><td class="r num">8</td></tr>
+    <tr><td class="num">union(0,1)</td><td class="r num">0</td><td class="r num hl">0</td><td class="r num">2</td><td class="r num">3</td><td class="r num">4</td><td class="r num">5</td><td class="r num">6</td><td class="r num">7</td><td class="r num">7</td></tr>
+    <tr><td class="num">union(2,3)</td><td class="r num">0</td><td class="r num">0</td><td class="r num">2</td><td class="r num hl">2</td><td class="r num">4</td><td class="r num">5</td><td class="r num">6</td><td class="r num">7</td><td class="r num">6</td></tr>
+    <tr><td class="num">union(1,3)</td><td class="r num">0</td><td class="r num">0</td><td class="r num hl">0</td><td class="r num">2</td><td class="r num">4</td><td class="r num">5</td><td class="r num">6</td><td class="r num">7</td><td class="r num">5</td></tr>
+    <tr><td class="num">union(4,5)</td><td class="r num">0</td><td class="r num">0</td><td class="r num">0</td><td class="r num">2</td><td class="r num">4</td><td class="r num hl">4</td><td class="r num">6</td><td class="r num">7</td><td class="r num">4</td></tr>
+    <tr><td class="num">union(6,7)</td><td class="r num">0</td><td class="r num">0</td><td class="r num">0</td><td class="r num">2</td><td class="r num">4</td><td class="r num">4</td><td class="r num">6</td><td class="r num hl">6</td><td class="r num">3</td></tr>
+    <tr><td class="num">union(5,7)</td><td class="r num">0</td><td class="r num">0</td><td class="r num">0</td><td class="r num">2</td><td class="r num">4</td><td class="r num">4</td><td class="r num hl">4</td><td class="r num">6</td><td class="r num">2</td></tr>
+  </table></div>
+  <p>No <code>union(1,3)</code>: a raiz de 1 é 0 (tamanho 2), a de 3 é 2 (tamanho 2). Empate, então 2 pendura em 0. Agora as perguntas:</p>
+<pre><code>uf.connected(0, 2)   <span class="c"># True   (find(0)=0, find(2)=0)</span>
+uf.connected(0, 4)   <span class="c"># False  (find(0)=0, find(4)=4)</span>
+uf.union(1, 2)       <span class="c"># False  → cabo redundante, já estavam juntos</span></code></pre>
+  <p>Chega um cabo entre 3 e 4. <code>find(3)</code> sobe 3 → 2 → 0 e, na volta da recursão, faz 3 apontar direto para 0. As duas árvores têm tamanho 4; a de raiz 4 pendura em 0. Depois, um <code>find(6)</code> sobe 6 → 4 → 0 e também achata 6:</p>
+<figure aria-label="Antes: duas árvores de raiz 0 e 4. Depois de union(3,4) e find(6): uma árvore de raiz 0, com 3 e 6 apontando direto para a raiz">
+<svg viewBox="0 0 720 230" role="img">
+  <defs>
+    <marker id="ab4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="as4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <text x="165" y="224" text-anchor="middle" font-size="13" fill="#4A5D72">depois dos 6 cabos</text>
+  <text x="545" y="224" text-anchor="middle" font-size="13" fill="#4A5D72">depois de union(3,4) e find(6)</text>
+  <line x1="355" y1="20" x2="355" y2="210" stroke="#E3E8ED"/>
+<line x1="48.9" y1="104.4" x2="69.6" y2="68.2" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab4)"/>
+<line x1="111.1" y1="104.4" x2="90.4" y2="68.2" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab4)"/>
+<line x1="120.0" y1="172.0" x2="120.0" y2="141.0" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab4)"/>
+<line x1="218.9" y1="104.4" x2="239.6" y2="68.2" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab4)"/>
+<line x1="281.1" y1="104.4" x2="260.4" y2="68.2" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab4)"/>
+<line x1="290.0" y1="172.0" x2="290.0" y2="141.0" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab4)"/>
+<circle cx="80" cy="50" r="18" fill="#FCFAF7" stroke="#C9A96E"/><text x="80" y="55" text-anchor="middle" font-size="14" class="m" fill="#5B4630">0</text>
+<circle cx="40" cy="120" r="18" fill="#F5F7F9" stroke="#CBD3DB"/><text x="40" y="125" text-anchor="middle" font-size="14" class="m" fill="#1B2632">1</text>
+<circle cx="120" cy="120" r="18" fill="#F5F7F9" stroke="#CBD3DB"/><text x="120" y="125" text-anchor="middle" font-size="14" class="m" fill="#1B2632">2</text>
+<circle cx="120" cy="190" r="18" fill="#F5F7F9" stroke="#CBD3DB"/><text x="120" y="195" text-anchor="middle" font-size="14" class="m" fill="#1B2632">3</text>
+<circle cx="250" cy="50" r="18" fill="#FCFAF7" stroke="#C9A96E"/><text x="250" y="55" text-anchor="middle" font-size="14" class="m" fill="#5B4630">4</text>
+<circle cx="210" cy="120" r="18" fill="#F5F7F9" stroke="#CBD3DB"/><text x="210" y="125" text-anchor="middle" font-size="14" class="m" fill="#1B2632">5</text>
+<circle cx="290" cy="120" r="18" fill="#F5F7F9" stroke="#CBD3DB"/><text x="290" y="125" text-anchor="middle" font-size="14" class="m" fill="#1B2632">6</text>
+<circle cx="290" cy="190" r="18" fill="#F5F7F9" stroke="#CBD3DB"/><text x="290" y="195" text-anchor="middle" font-size="14" class="m" fill="#1B2632">7</text>
+<line x1="421.1" y1="112.0" x2="526.2" y2="59.4" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab4)"/>
+<line x1="487.7" y1="107.3" x2="530.2" y2="64.8" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab4)"/>
+<line x1="545.0" y1="102.0" x2="545.0" y2="71.0" stroke="#C9A96E" stroke-width="1.5" marker-end="url(#as4)"/>
+<line x1="602.3" y1="107.3" x2="559.8" y2="64.8" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab4)"/>
+<line x1="668.9" y1="112.0" x2="563.8" y2="59.4" stroke="#C9A96E" stroke-width="1.5" marker-end="url(#as4)"/>
+<line x1="615.0" y1="172.0" x2="615.0" y2="141.0" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab4)"/>
+<line x1="685.0" y1="172.0" x2="685.0" y2="141.0" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab4)"/>
+<circle cx="545" cy="50" r="18" fill="#FCFAF7" stroke="#C9A96E"/><text x="545" y="55" text-anchor="middle" font-size="14" class="m" fill="#5B4630">0</text>
+<circle cx="405" cy="120" r="18" fill="#F5F7F9" stroke="#CBD3DB"/><text x="405" y="125" text-anchor="middle" font-size="14" class="m" fill="#1B2632">1</text>
+<circle cx="475" cy="120" r="18" fill="#F5F7F9" stroke="#CBD3DB"/><text x="475" y="125" text-anchor="middle" font-size="14" class="m" fill="#1B2632">2</text>
+<circle cx="545" cy="120" r="18" fill="#F5F7F9" stroke="#CBD3DB"/><text x="545" y="125" text-anchor="middle" font-size="14" class="m" fill="#1B2632">3</text>
+<circle cx="615" cy="120" r="18" fill="#F5F7F9" stroke="#CBD3DB"/><text x="615" y="125" text-anchor="middle" font-size="14" class="m" fill="#1B2632">4</text>
+<circle cx="685" cy="120" r="18" fill="#F5F7F9" stroke="#CBD3DB"/><text x="685" y="125" text-anchor="middle" font-size="14" class="m" fill="#1B2632">6</text>
+<circle cx="615" cy="190" r="18" fill="#F5F7F9" stroke="#CBD3DB"/><text x="615" y="195" text-anchor="middle" font-size="14" class="m" fill="#1B2632">5</text>
+<circle cx="685" cy="190" r="18" fill="#F5F7F9" stroke="#CBD3DB"/><text x="685" y="195" text-anchor="middle" font-size="14" class="m" fill="#1B2632">7</text>
+</svg>
+</figure>
+<pre><code>uf.union(3, 4); uf.pai   <span class="c"># [0, 0, 0, 0, 0, 4, 4, 6]   grupos = 1</span>
+uf.find(6);     uf.pai   <span class="c"># [0, 0, 0, 0, 0, 4, 0, 6]</span></code></pre>
+  <ul class="fix">
+    <li><strong>União por tamanho tira as correntes.</strong> A árvore menor sempre pendura na maior, então a profundidade de qualquer nó fica no máximo em <span class="num">lg n</span>. Refazendo os cabos <code>(0,1), (1,2), …</code> com essa regra, a profundidade máxima medida foi <span class="num">1</span>, tanto para 1 000 quanto para 1 000 000 de computadores.</li>
+    <li><strong>Compressão de caminho tira as subidas repetidas.</strong> Cada <code>find</code> faz todo nó do caminho apontar direto para a raiz; a próxima pergunta sobre eles custa um passo.</li>
+    <li><strong>Juntas, custo quase constante.</strong> As duas técnicas combinadas dão custo amortizado <span class="num">O(α(n))</span> por operação, onde α é a inversa da função de Ackermann, que não passa de 4 para qualquer <span class="num">n</span> realista (prova de Tarjan, 1975).</li>
+    <li><strong>A recursão não estoura.</strong> O limite padrão do Python é <span class="num">1000</span> chamadas (<code>sys.getrecursionlimit()</code>). Com união por tamanho a árvore tem profundidade até <span class="num">lg n</span> (uns 20 para um milhão), então o <code>find</code> recursivo é seguro. Sem ela, testamos a corrente de 1 000 nós: o <code>find(0)</code> recursivo estourou com <code>RecursionError: maximum recursion depth exceeded</code>.</li>
+  </ul>
+  <p>O Union-Find responde “estão juntos?”, mas não “qual o caminho entre eles?”: para isso, volte à BFS. E ele só junta, não separa: remover um cabo não tem operação barata.</p>
+
+  <h3 class="sub">Quando usar</h3>
+  <ul class="fix">
+    <li>Conectividade que muda com o tempo: arestas chegando e perguntas “mesmo grupo?” no meio.</li>
+    <li>Contar componentes (<code>grupos</code>) ou agrupar itens equivalentes: amigos de amigos, contas duplicadas, pixels vizinhos de mesma cor.</li>
+    <li>Detectar se uma aresta nova fecha um ciclo num grafo não direcionado: <code>union</code> devolve <code>False</code>. É o coração do algoritmo de Kruskal para árvore geradora mínima.</li>
+  </ul>
+</section>
+
+<!-- TERMS -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</div>
+  <dl class="terms">
+    <dt>Union-Find / DSU</dt><dd>Estrutura que mantém conjuntos disjuntos e oferece <code>find</code> (quem é o representante) e <code>union</code> (juntar dois conjuntos). <span class="avoid">Evite: “union-set”, que mistura os nomes.</span></dd>
+    <dt>conjuntos disjuntos</dt><dd>Conjuntos sem elemento em comum: cada computador está em exatamente uma rede.</dd>
+    <dt>representante</dt><dd>A raiz da árvore de um conjunto; dois elementos estão juntos se têm o mesmo. <span class="avoid">Evite: “líder”, que soa como algo escolhido por mérito.</span></dd>
+    <dt>componente conectado</dt><dd>Grupo máximo de nós em que todos se alcançam por arestas. Cada conjunto do Union-Find é um.</dd>
+    <dt>união por tamanho</dt><dd>Regra do <code>union</code>: a raiz da árvore com menos elementos passa a apontar para a da maior. Variante: união por rank (altura estimada).</dd>
+    <dt>compressão de caminho</dt><dd>Durante o <code>find</code>, fazer cada nó visitado apontar direto para a raiz. <span class="avoid">Evite: “otimização do find”, que é vago.</span></dd>
+    <dt>custo amortizado</dt><dd>Custo médio por operação numa sequência longa, mesmo que uma operação isolada custe mais.</dd>
+    <dt>α(n)</dt><dd>Inversa da função de Ackermann; cresce tão devagar que é ≤ 4 na prática.</dd>
+  </dl>
+</section>
+
+<!-- CHECK -->
+<section>
+  <div class="sh" style="--c:var(--teal)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg></span>Verifique</div>
+
+  <div class="q">
+    <p>1. Uma rede social recebe pedidos de amizade o dia todo e quer mostrar “vocês têm amigos em comum na mesma rede?” na hora. Qual estrutura?</p>
+    <button data-ok="0">Uma BFS a partir do usuário a cada visualização</button>
+    <button data-ok="1">Union-Find: cada amizade é um union, cada pergunta é comparar dois find</button>
+    <button data-ok="0">Ordenação topológica das amizades</button>
+    <p class="why">É o mesmo padrão dos cabos: ligações chegando aos poucos e perguntas “mesmo grupo?” no meio. A BFS refaria a busca toda vez.</p>
+  </div>
+
+  <div class="q">
+    <p>2. Com <code>pai = [0, 0, 0, 2, 4, 4, 4, 6]</code>, quantas redes existem e quem é o representante do 3?</p>
+    <button data-ok="1">2 redes; o representante do 3 é 0 (3 → 2 → 0)</button>
+    <button data-ok="0">2 redes; o representante do 3 é 2</button>
+    <button data-ok="0">3 redes, porque 3 aponta para 2</button>
+    <p class="why">Raízes são as posições em que <code>pai[x] == x</code>: 0 e 4. O 3 aponta para 2, mas 2 não é raiz; subindo mais um, chega em 0.</p>
+  </div>
+
+  <div class="q">
+    <p>3. O técnico liga um cabo entre 5 e 7, que já estavam na mesma rede. O que <code>union(5, 7)</code> faz?</p>
+    <button data-ok="0">Cria um segundo representante para a rede</button>
+    <button data-ok="1">Devolve <code>False</code> e não muda nada: os dois já têm a mesma raiz</button>
+    <button data-ok="0">Diminui <code>grupos</code> em 1</button>
+    <p class="why">Foi o que aconteceu com <code>union(1, 2)</code> no exemplo. Num grafo não direcionado, esse <code>False</code> significa que o cabo fecharia um ciclo.</p>
+  </div>
+
+  <div class="q">
+    <p>4. Um colega tira a linha <code>if self.tamanho[ra] &lt; self.tamanho[rb]</code> e mantém só a compressão de caminho. O que muda?</p>
+    <button data-ok="0">Nada, a compressão sozinha já garante α(n)</button>
+    <button data-ok="0">O resultado passa a ficar errado</button>
+    <button data-ok="1">Continua correto, mas as árvores podem formar correntes antes de serem achatadas; o custo deixa de ser O(α(n))</button>
+    <p class="why">A resposta continua certa: só muda a forma das árvores. Mas o bound O(α(n)) vem das duas técnicas juntas; com só compressão, o custo amortizado é O(log n). E um <code>find</code> recursivo numa corrente longa pode bater no limite de recursão.</p>
+  </div>
+</section>
+
+<!-- SOURCES -->
+<section>
+  <div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</div>
+  <ol class="src">
+    <li><a href="https://cp-algorithms.com/data_structures/disjoint_set_union.html">Disjoint Set Union</a>, cp-algorithms. <span class="next">leia a seguir</span><br><code>make_set</code>/<code>find_set</code>/<code>union_sets</code>, correntes de O(n) na versão crua, compressão de caminho (O(log n) sozinha), união por tamanho/rank, O(α(n)) combinadas (Tarjan, 1975), aplicações como componentes e Kruskal.</li>
+    <li><a href="https://algs4.cs.princeton.edu/15uf/">Case Study: Union-Find</a>, Sedgewick &amp; Wayne, <em>Algorithms</em>, 4ª ed.<br>Problema de conectividade dinâmica, quick-find, quick-union, weighted quick-union com profundidade ≤ lg n, compressão de caminho.</li>
+  </ol>
+  <p>Todos os códigos foram executados no CPython 3.11.9. Os tempos da tabela são de uma máquina Windows e variam de computador para computador; a proporção é o que importa.</p>
+</section>
+
+<section>
+  <a class="nextlesson" href="../../index.html"><small>Fim da série</small><b>← Voltar ao índice</b> rever as 23 aulas</a>
+</section>
+
+</main>
+<script>
+document.querySelectorAll('.q').forEach(function(q){
+  q.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click',function(){
+      q.querySelectorAll('button').forEach(function(x){x.classList.remove('right','wrong')});
+      b.classList.add(b.dataset.ok==='1'?'right':'wrong');
+      if(b.dataset.ok!=='1'){var r=q.querySelector('button[data-ok="1"]');r.classList.add('right');}
+      q.classList.add('done');
+    });
+  });
+});
+</script>
+</body>
+</html>

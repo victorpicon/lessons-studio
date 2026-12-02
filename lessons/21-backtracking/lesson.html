@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backtracking</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light;
+    --bg:#FFFFFF; --subtle:#F5F7F9;
+    --ink:#1B2632; --body:#263444; --muted:#4A5D72; --faint:#677A8E;
+    --line:#E3E8ED; --line2:#CBD3DB;
+    --sand-bg:#FCFAF7; --sand-bd:#E6D5C1; --sand-ink:#5B4630;
+    --terms:#5A4BD1; --terms-bg:#ECEAFB;
+    --ok:#2F8A5B; --ok-bg:#E3F3EA; --bad:#B83A31; --bad-bg:#FBE6E3;
+    --focus:#3767A8;
+    --blue:#3767A8; --amber:#B87A12; --purple:#5A4BD1; --green:#2F8A5B; --teal:#0E7C86; --sand:#8A6A3F;
+    --sans:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --head:"Oxanium","Onest",system-ui,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--body)}
+  body{font:16px/1.65 var(--sans)}
+  main{max-width:760px;margin:0 auto;padding:48px 16px 80px}
+  h1{font-size:clamp(24px,3.4vw,30px);font-weight:700;letter-spacing:-0.03em;color:var(--ink);margin:0 0 8px;text-wrap:balance;line-height:1.2}
+  .promise{color:var(--muted);font-size:17px;margin:0 0 20px}
+  h2{font-size:20px;font-weight:600;letter-spacing:-0.03em;color:var(--ink);margin:6px 0 10px;text-wrap:balance;line-height:1.3}
+  h3.sub{font-size:16px;font-weight:600;color:var(--ink);margin:22px 0 8px}
+  section{border-top:1px solid var(--line);padding:32px 0 8px}
+  .sh{display:flex;align-items:center;gap:10px;font:600 12px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--c)}
+  .sh .ic{width:26px;height:26px;border-radius:4px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent)}
+  .sh .ic svg{width:16px;height:16px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  p{margin:0 0 14px}
+  code{font-family:var(--mono);font-size:.9em;background:var(--subtle);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink)}
+  pre{background:#0F161E;color:#D9DFE5;border-radius:4px;padding:14px 16px;overflow-x:auto;font:13.5px/1.6 var(--mono);margin:0 0 16px}
+  pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+  pre .c{color:#7F8EA0} pre .e{color:#F2A49C} pre .k{color:#9CC3F5} pre .o{color:#A9DDBF}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  figure{margin:8px 0 20px;border:1px solid var(--line);border-radius:4px;padding:14px;background:var(--bg)}
+  figure svg{display:block;width:100%;height:auto}
+  svg text{font-family:var(--sans)}
+  svg .m{font-family:var(--mono)}
+  .key{background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:16px 18px;margin:6px 0 20px}
+  .key h3{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--sand-ink)}
+  .key p{margin:0;color:var(--sand-ink)}
+  ul.fix{padding-left:20px;margin:0 0 16px} ul.fix li{margin-bottom:8px}
+  table{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:15px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  th{font-weight:500;color:var(--muted);font-size:13px}
+  td.r{text-align:right}
+  .tw{overflow-x:auto}
+  dl.terms{margin:0}
+  dl.terms dt{color:var(--terms);font-weight:600;font-family:var(--mono);font-size:14.5px;margin-top:14px}
+  dl.terms dd{margin:2px 0 0}
+  dl.terms .avoid{color:var(--faint);font-size:14px}
+  .q{border:1px solid var(--line);border-radius:4px;padding:16px;margin:0 0 14px}
+  .q > p{font-weight:500;color:var(--ink)}
+  .q button{display:block;width:100%;text-align:left;font:inherit;color:var(--body);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:10px 12px;margin:0 0 8px;cursor:pointer}
+  .q button:hover{background:var(--subtle)}
+  .q button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  .q button.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+  .q button.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+  .q .why{display:none;margin:6px 0 0;color:var(--muted);font-size:15px}
+  .q.done .why{display:block}
+  ol.src{padding-left:20px} ol.src li{margin-bottom:10px}
+  .next{display:inline-block;font-size:12px;font-weight:500;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-bd);border-radius:4px;padding:0 6px;margin-left:6px}
+  a{color:var(--blue)}
+  .back{display:inline-block;font-size:13.5px;color:var(--muted);text-decoration:none;margin:0 0 18px}
+  .back:hover{color:var(--blue)}
+  .pre{background:#F5F7F9;border:1px solid #E3E8ED;border-radius:4px;padding:12px 14px;margin:0 0 24px;font-size:14.5px}
+  .pre .lbl{display:block;font:600 11px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px}
+  .pre ul{list-style:none;margin:0;padding:0}
+  .pre li{margin:0 0 4px} .pre li:last-child{margin:0}
+  .pre li span{color:var(--muted)}
+  .nextlesson{display:block;border:1px solid var(--line2);border-radius:4px;padding:14px 16px;text-decoration:none;color:var(--ink);margin:8px 0 0}
+  .nextlesson:hover{background:var(--subtle)}
+  .nextlesson .lbl{display:block;font:600 11px/1 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 6px}
+  .nextlesson strong{font-weight:600}
+  @media print{
+    .q .why{display:block}
+    main{padding-top:0}
+    section{break-inside:avoid-page}
+  }
+</style>
+<link rel="stylesheet" href="../../assets/neo-pastel.css">
+</head>
+<body>
+<main>
+<a class="back" href="../../index.html">← Índice da série</a>
+
+<h1>Backtracking: escolher, explorar e desfazer</h1>
+<p class="promise">Como pôr 8 rainhas num tabuleiro testando 15 720 casas em vez de 16,7 milhões de tabuleiros, abandonando cada caminho no instante em que ele já não tem saída.</p>
+
+<div class="pre">
+  <span class="lbl">Pré-requisitos</span>
+  <ul>
+    <li><a href="../14-recursion/lesson.html">14 · Recursão</a> <span>— caso base e a pilha de chamadas que guarda onde você estava</span></li>
+    <li><a href="../16-dfs/lesson.html">16 · DFS</a> <span>— ir fundo num caminho e voltar quando ele acaba</span></li>
+    <li><a href="../01-array/lesson.html">01 · Array</a> <span>— <code>append</code>/<code>pop</code> no fim e cópia com <code>[:]</code></span></li>
+  </ul>
+</div>
+
+<!-- MAP -->
+<figure aria-label="Mapa: do problema de escolhas às soluções, com o backtracking podando a árvore">
+<svg viewBox="0 0 720 120" role="img">
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="as" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#B83A31"/></marker>
+  </defs>
+  <rect x="10" y="35" width="120" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="70" y="56" text-anchor="middle" font-size="14" fill="#1B2632">Problema</text>
+  <text x="70" y="74" text-anchor="middle" font-size="12" fill="#4A5D72">8 rainhas</text>
+  <line x1="130" y1="60" x2="167" y2="60" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+  <rect x="170" y="35" width="130" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="235" y="56" text-anchor="middle" font-size="14" fill="#1B2632">Árvore de</text>
+  <text x="235" y="74" text-anchor="middle" font-size="14" fill="#1B2632">escolhas</text>
+  <line x1="300" y1="60" x2="337" y2="60" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+  <rect x="340" y="35" width="190" height="50" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/>
+  <text x="435" y="56" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600">Backtracking</text>
+  <text x="435" y="74" text-anchor="middle" font-size="12" fill="#5B4630">DFS + poda + desfazer</text>
+  <line x1="530" y1="60" x2="567" y2="60" stroke="#C9A96E" stroke-width="1.5" marker-end="url(#as)"/>
+  <rect x="570" y="35" width="140" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="640" y="65" text-anchor="middle" font-size="14" fill="#1B2632">92 soluções</text>
+  <path d="M435 85 L435 108 L560 108" fill="none" stroke="#B83A31" stroke-width="1.5" marker-end="url(#ar)"/>
+  <text x="568" y="112" font-size="12" fill="#B83A31">ramos sem saída descartados</text>
+</svg>
+</figure>
+
+<!-- 1 SCENARIO -->
+<section>
+  <div class="sh" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></span>Cenário</div>
+  <h2>Oito rainhas num tabuleiro, nenhuma atacando outra</h2>
+  <p>No xadrez, a rainha ataca a linha, a coluna e as duas diagonais. O quebra-cabeça das <strong>8 rainhas</strong> pede para colocar 8 delas num tabuleiro 8×8 sem que nenhuma ataque outra. A versão geral, <em>n rainhas</em>, usa um tabuleiro n×n. Com <span class="num">n = 4</span> já dá para ver o jogo: existem exatamente 2 soluções.</p>
+<figure aria-label="Tabuleiro 4 por 4 com a solução 1, 3, 0, 2">
+<svg viewBox="0 0 720 170" role="img">
+  <g class="m" font-size="12" fill="#677A8E" text-anchor="middle">
+    <text x="275" y="14">col 0</text><text x="315" y="14">1</text><text x="355" y="14">2</text><text x="395" y="14">3</text>
+  </g>
+  <g class="m" font-size="12" fill="#677A8E" text-anchor="end">
+    <text x="248" y="44">linha 0</text><text x="248" y="84">1</text><text x="248" y="124">2</text><text x="248" y="164">3</text>
+  </g>
+  <g stroke="#CBD3DB">
+    <rect x="255" y="20" width="40" height="40" fill="#FFFFFF"/><rect x="295" y="20" width="40" height="40" fill="#F5F7F9"/><rect x="335" y="20" width="40" height="40" fill="#FFFFFF"/><rect x="375" y="20" width="40" height="40" fill="#F5F7F9"/>
+    <rect x="255" y="60" width="40" height="40" fill="#F5F7F9"/><rect x="295" y="60" width="40" height="40" fill="#FFFFFF"/><rect x="335" y="60" width="40" height="40" fill="#F5F7F9"/><rect x="375" y="60" width="40" height="40" fill="#FFFFFF"/>
+    <rect x="255" y="100" width="40" height="40" fill="#FFFFFF"/><rect x="295" y="100" width="40" height="40" fill="#F5F7F9"/><rect x="335" y="100" width="40" height="40" fill="#FFFFFF"/><rect x="375" y="100" width="40" height="40" fill="#F5F7F9"/>
+    <rect x="255" y="140" width="40" height="40" fill="#F5F7F9"/><rect x="295" y="140" width="40" height="40" fill="#FFFFFF"/><rect x="335" y="140" width="40" height="40" fill="#F5F7F9"/><rect x="375" y="140" width="40" height="40" fill="#FFFFFF"/>
+  </g>
+  <g fill="#FCFAF7" stroke="#C9A96E" stroke-width="2">
+    <circle cx="315" cy="40" r="13"/><circle cx="395" cy="80" r="13"/><circle cx="275" cy="120" r="13"/><circle cx="355" cy="160" r="13"/>
+  </g>
+  <g font-size="13" font-weight="600" fill="#5B4630" text-anchor="middle">
+    <text x="315" y="45">R</text><text x="395" y="85">R</text><text x="275" y="125">R</text><text x="355" y="165">R</text>
+  </g>
+  <text x="440" y="90" font-size="13" fill="#263444" class="m">rainhas = [1, 3, 0, 2]</text>
+  <text x="440" y="110" font-size="12" fill="#677A8E">rainhas[linha] = coluna</text>
+</svg>
+</figure>
+  <p>Como cada linha precisa de exatamente uma rainha, uma resposta é uma lista <code>rainhas</code> em que <code>rainhas[linha]</code> diz a coluna. O mesmo tipo de problema aparece em gerar todas as permutações, todos os subconjuntos, montar horários sem conflito, resolver sudoku.</p>
+</section>
+
+<!-- 2 WHAT BREAKS -->
+<section>
+  <div class="sh" style="--c:var(--bad)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>O que quebra</div>
+  <h2>Gerar todos os tabuleiros e testar cada um</h2>
+  <p>A solução ingênua: gerar toda lista possível de colunas (uma rainha por linha) e testar cada tabuleiro completo.</p>
+<pre><code><span class="k">import</span> itertools
+
+<span class="k">def</span> valido(rainhas):
+    <span class="k">for</span> a <span class="k">in</span> range(len(rainhas)):
+        <span class="k">for</span> b <span class="k">in</span> range(a + 1, len(rainhas)):
+            <span class="k">if</span> rainhas[a] == rainhas[b] <span class="k">or</span> abs(rainhas[a] - rainhas[b]) == b - a:
+                <span class="k">return</span> False        <span class="c"># mesma coluna ou mesma diagonal</span>
+    <span class="k">return</span> True
+
+<span class="k">def</span> forca_bruta(n):
+    <span class="k">return</span> sum(valido(t) <span class="k">for</span> t <span class="k">in</span> itertools.product(range(n), repeat=n))</code></pre>
+  <p>Medido no CPython 3.11.9:</p>
+  <div class="tw"><table>
+    <tr><th>n</th><th class="r">Tabuleiros testados (nⁿ)</th><th class="r">Soluções</th><th class="r">Tempo</th></tr>
+    <tr><td class="num">4</td><td class="r num">256</td><td class="r num">2</td><td class="r num">0,00 s</td></tr>
+    <tr><td class="num">6</td><td class="r num">46 656</td><td class="r num">4</td><td class="r num">0,03 s</td></tr>
+    <tr><td class="num">8</td><td class="r num">16 777 216</td><td class="r num">92</td><td class="r num">11,35 s</td></tr>
+    <tr><td class="num">10</td><td class="r num">10 000 000 000</td><td class="r num">—</td><td class="r num">~1,9 h (estimado)</td></tr>
+    <tr><td class="num">12</td><td class="r num">8 916 100 448 256</td><td class="r num">—</td><td class="r num">~70 dias (estimado)</td></tr>
+  </table></div>
+  <p>Para achar 92 soluções, o programa montou e testou quase 17 milhões de tabuleiros. Os de n = 10 e 12 são extrapolados pelo tempo por tabuleiro de n = 8; não rodei.</p>
+</section>
+
+<!-- 3 WHY -->
+<section>
+  <div class="sh" style="--c:var(--amber)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</div>
+  <h2>O erro já existe na segunda rainha, mas só é visto na oitava</h2>
+  <p>Pegue o começo <code>[0, 0, …]</code>: as rainhas das linhas 0 e 1 estão na mesma coluna. Nada que venha depois conserta isso. Mesmo assim a força bruta gera e testa todas as <span class="num">8⁶ = 262 144</span> formas de completar esse começo, uma por uma.</p>
+  <p>O defeito é que o teste só roda no tabuleiro <em>completo</em>. Um conflito descoberto cedo poderia eliminar de uma vez todos os tabuleiros que começam daquele jeito, mas a força bruta não tem um "começo" para eliminar: ela só enxerga listas prontas.</p>
+  <p>A saída é construir a resposta uma rainha por vez e checar a cada passo. Se a rainha nova já é atacada, desiste daquele começo inteiro e tenta a próxima coluna.</p>
+</section>
+
+<!-- 4 NAME -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg></span>O nome</div>
+  <h2>Isso é <em>backtracking</em></h2>
+  <div class="key">
+    <h3>Ideia central</h3>
+    <p>Backtracking constrói a solução aos poucos (um <strong>candidato parcial</strong>) e abandona esse candidato assim que percebe que ele não pode virar uma solução válida. As escolhas formam uma árvore; o algoritmo a percorre em profundidade (DFS) e corta, a <strong>poda</strong>, todo ramo que um teste mostra ser sem saída.</p>
+  </div>
+  <p>O termo "backtrack" foi cunhado por D. H. Lehmer nos anos 1950. A descrição clássica usa duas perguntas sobre cada candidato parcial: <code>reject</code> (já dá para descartar?) e <code>accept</code> (já é uma solução completa?). No caso das rainhas, o candidato parcial é "k rainhas nas k primeiras linhas".</p>
+  <p>O esqueleto é sempre o mesmo, três passos em volta da chamada recursiva:</p>
+<pre><code><span class="k">def</span> explorar(estado):
+    <span class="k">if</span> completo(estado):      <span class="c"># accept</span>
+        guardar(estado); <span class="k">return</span>
+    <span class="k">for</span> opcao <span class="k">in</span> opcoes(estado):
+        <span class="k">if</span> invalida(opcao): <span class="k">continue</span>   <span class="c"># reject: poda</span>
+        escolher(opcao)
+        explorar(estado)
+        desfazer(opcao)        <span class="c"># o "back" de backtracking</span></code></pre>
+</section>
+
+<!-- 5 HOW IT SOLVES -->
+<section>
+  <div class="sh" style="--c:var(--green)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>Como resolve</div>
+  <h2>Rodando na mão com 4 rainhas</h2>
+  <p>Cada caixa é um candidato parcial: as colunas escolhidas até ali, linha por linha. A partir de cada caixa, o algoritmo tenta as colunas 0 a 3 na linha seguinte e só desce para as que <em>não</em> são atacadas. Vermelho: ramo sem saída, o algoritmo volta. Areia: solução.</p>
+<figure aria-label="Árvore de busca do backtracking para 4 rainhas">
+<svg viewBox="0 0 720 290" role="img">
+  <g fill="none" stroke="#3767A8" stroke-width="1.3">
+    <line x1="360" y1="38" x2="105" y2="70"/><line x1="360" y1="38" x2="280" y2="70"/><line x1="360" y1="38" x2="440" y2="70"/><line x1="360" y1="38" x2="615" y2="70"/>
+    <line x1="105" y1="98" x2="60" y2="130"/><line x1="105" y1="98" x2="150" y2="130"/>
+    <line x1="280" y1="98" x2="280" y2="130"/>
+    <line x1="440" y1="98" x2="440" y2="130"/>
+    <line x1="615" y1="98" x2="570" y2="130"/><line x1="615" y1="98" x2="660" y2="130"/>
+    <line x1="150" y1="158" x2="150" y2="190"/><line x1="280" y1="158" x2="280" y2="190"/><line x1="440" y1="158" x2="440" y2="190"/><line x1="570" y1="158" x2="570" y2="190"/>
+    <line x1="280" y1="218" x2="280" y2="250"/><line x1="440" y1="218" x2="440" y2="250"/>
+  </g>
+  <g font-size="13" class="m" text-anchor="middle">
+    <rect x="320" y="10" width="80" height="28" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="360" y="29" fill="#1B2632">[ ]</text>
+    <rect x="70" y="70" width="70" height="28" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="105" y="89" fill="#1B2632">0</text>
+    <rect x="245" y="70" width="70" height="28" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="280" y="89" fill="#1B2632">1</text>
+    <rect x="405" y="70" width="70" height="28" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="440" y="89" fill="#1B2632">2</text>
+    <rect x="580" y="70" width="70" height="28" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="615" y="89" fill="#1B2632">3</text>
+    <rect x="25" y="130" width="70" height="28" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="60" y="149" fill="#B83A31">0,2</text>
+    <rect x="115" y="130" width="70" height="28" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="150" y="149" fill="#1B2632">0,3</text>
+    <rect x="245" y="130" width="70" height="28" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="280" y="149" fill="#1B2632">1,3</text>
+    <rect x="405" y="130" width="70" height="28" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="440" y="149" fill="#1B2632">2,0</text>
+    <rect x="535" y="130" width="70" height="28" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="570" y="149" fill="#1B2632">3,0</text>
+    <rect x="625" y="130" width="70" height="28" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="660" y="149" fill="#B83A31">3,1</text>
+    <rect x="110" y="190" width="80" height="28" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="150" y="209" fill="#B83A31">0,3,1</text>
+    <rect x="240" y="190" width="80" height="28" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="280" y="209" fill="#1B2632">1,3,0</text>
+    <rect x="400" y="190" width="80" height="28" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="440" y="209" fill="#1B2632">2,0,3</text>
+    <rect x="530" y="190" width="80" height="28" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="570" y="209" fill="#B83A31">3,0,2</text>
+    <rect x="235" y="250" width="90" height="28" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><text x="280" y="269" fill="#5B4630" font-weight="500">1,3,0,2</text>
+    <rect x="395" y="250" width="90" height="28" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="2"/><text x="440" y="269" fill="#5B4630" font-weight="500">2,0,3,1</text>
+  </g>
+  <g font-size="12" fill="#677A8E">
+    <text x="10" y="89">linha 0</text><text x="10" y="209">linha 2</text><text x="620" y="269">linha 3</text>
+  </g>
+</svg>
+</figure>
+  <p>Seguindo o ramo da esquerda passo a passo (saída real do programa com um <code>print</code> por tentativa):</p>
+<pre><code>linha 0 col 0: coloca -> [0]
+  linha 1 col 0: atacada, poda           <span class="c"># mesma coluna</span>
+  linha 1 col 1: atacada, poda           <span class="c"># diagonal</span>
+  linha 1 col 2: coloca -> [0, 2]
+    linha 2 col 0..3: todas atacadas     <span class="c"># beco sem saída: volta</span>
+  linha 1 col 3: coloca -> [0, 3]
+    linha 2 col 0: atacada, poda
+    linha 2 col 1: coloca -> [0, 3, 1]
+      linha 3 col 0..3: todas atacadas   <span class="c"># volta duas vezes</span>
+linha 0 col 1: coloca -> [1]
+  ...
+        SOLUCAO [1, 3, 0, 2]</code></pre>
+  <p>A árvore inteira tem só <span class="num">16</span> rainhas colocadas, contra os 256 tabuleiros completos da força bruta.</p>
+
+  <h3 class="sub">O código final</h3>
+<pre><code><span class="k">def</span> n_rainhas(n):
+    solucoes = []
+    rainhas = []                       <span class="c"># rainhas[linha] = coluna</span>
+    cols, diag1, diag2 = set(), set(), set()
+
+    <span class="k">def</span> colocar(linha):
+        <span class="k">if</span> linha == n:                 <span class="c"># accept: n rainhas sem ataque</span>
+            solucoes.append(rainhas[:])  <span class="c"># guarda uma CÓPIA</span>
+            <span class="k">return</span>
+        <span class="k">for</span> c <span class="k">in</span> range(n):
+            <span class="k">if</span> c <span class="k">in</span> cols <span class="k">or</span> (linha - c) <span class="k">in</span> diag1 <span class="k">or</span> (linha + c) <span class="k">in</span> diag2:
+                <span class="k">continue</span>               <span class="c"># reject: casa atacada, poda</span>
+            rainhas.append(c)          <span class="c"># escolher</span>
+            cols.add(c); diag1.add(linha - c); diag2.add(linha + c)
+            colocar(linha + 1)         <span class="c"># explorar</span>
+            rainhas.pop()              <span class="c"># desfazer</span>
+            cols.remove(c); diag1.remove(linha - c); diag2.remove(linha + c)
+
+    colocar(0)
+    <span class="k">return</span> solucoes
+
+print(n_rainhas(4))   <span class="c"># [[1, 3, 0, 2], [2, 0, 3, 1]]</span></code></pre>
+  <p>Duas casas estão na mesma diagonal "\" quando <code>linha - col</code> é igual, e na mesma diagonal "/" quando <code>linha + col</code> é igual. Guardar essas somas em conjuntos faz o teste de ataque custar O(1) em vez de comparar com todas as rainhas.</p>
+  <ul class="fix">
+    <li><strong>A poda tira os tabuleiros que nasceram errados.</strong> O começo <code>[0, 0]</code> nunca chega a existir: o <code>continue</code> elimina, num teste, as 262 144 completações dele.</li>
+    <li><strong>O desfazer tira a necessidade de copiar o estado.</strong> Uma só lista <code>rainhas</code> e três conjuntos servem para a árvore inteira: o <code>pop</code>/<code>remove</code> devolve tudo ao estado de antes da escolha, e o laço tenta a próxima coluna.</li>
+    <li><strong>A recursão guarda o caminho de volta.</strong> Quando uma linha esgota as colunas, a função retorna e a pilha de chamadas leva de volta exatamente à linha anterior, como no DFS.</li>
+  </ul>
+  <div class="tw"><table>
+    <tr><th>n</th><th class="r">Casas testadas / rainhas colocadas</th><th class="r">Força bruta testaria</th><th class="r">Tempo</th></tr>
+    <tr><td class="num">8</td><td class="r num">15 720 / 2 056</td><td class="r num">16 777 216 tabuleiros</td><td class="r num">0,002 s</td></tr>
+    <tr><td class="num">10</td><td class="r num">— / 35 538</td><td class="r num">10<sup>10</sup></td><td class="r num">0,048 s</td></tr>
+    <tr><td class="num">12</td><td class="r num">— / 856 188</td><td class="r num">8,9 × 10<sup>12</sup></td><td class="r num">1,29 s</td></tr>
+  </table></div>
+  <p>O número <span class="num">15 720</span> para n = 8 bate com o que a Wikipedia cita para a versão em Python do algoritmo de Niklaus Wirth. As 92 soluções também batem.</p>
+
+  <h3 class="sub">O mesmo esqueleto em outros problemas</h3>
+<pre><code><span class="k">def</span> permutacoes(itens):
+    res, atual, usado = [], [], [False] * len(itens)
+    <span class="k">def</span> explorar():
+        <span class="k">if</span> len(atual) == len(itens):
+            res.append(atual[:]); <span class="k">return</span>
+        <span class="k">for</span> i, x <span class="k">in</span> enumerate(itens):
+            <span class="k">if</span> usado[i]: <span class="k">continue</span>           <span class="c"># poda: já está na permutação</span>
+            usado[i] = True; atual.append(x)    <span class="c"># escolher</span>
+            explorar()                          <span class="c"># explorar</span>
+            atual.pop(); usado[i] = False       <span class="c"># desfazer</span>
+    explorar()
+    <span class="k">return</span> res
+
+print(permutacoes([1, 2, 3]))
+<span class="c"># [[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]]</span></code></pre>
+  <p>Cuidado com o <code>atual[:]</code>. Sem a cópia, todas as respostas guardadas são a <em>mesma</em> lista, que o <code>pop</code> esvazia no fim: num teste de subconjuntos sem a cópia, o resultado foi <code>[[], [], [], []]</code>.</p>
+
+  <h3 class="sub">Custo</h3>
+  <p>A poda não muda a natureza do problema: o número de soluções pode ser exponencial (8 itens têm 40 320 permutações, e todas precisam ser escritas), e o pior caso continua exponencial. O que ela faz é não gastar tempo em ramos que um teste barato já condena. A memória extra é a profundidade da recursão mais o estado atual: para as rainhas, O(n).</p>
+
+  <h3 class="sub">Quando usar</h3>
+  <ul class="fix">
+    <li>O problema pede <strong>todas</strong> as soluções (ou qualquer uma) e cada solução é uma sequência de escolhas: permutações, subconjuntos, combinações que somam um alvo.</li>
+    <li>Existem <strong>restrições</strong> que dá para checar num candidato parcial: rainhas, sudoku, palavras numa grade.</li>
+    <li>Se o problema só pede a <strong>contagem</strong> ou o <strong>melhor</strong> valor e os mesmos subproblemas se repetem, olhe para programação dinâmica, a próxima aula.</li>
+  </ul>
+</section>
+
+<!-- TERMS -->
+<section>
+  <div class="sh" style="--c:var(--purple)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</div>
+  <dl class="terms">
+    <dt>backtracking</dt><dd>Busca que constrói a solução aos poucos e abandona um candidato parcial assim que ele não pode mais levar a uma solução válida. <span class="avoid">Evite: “força bruta”, que testa só candidatos completos.</span></dd>
+    <dt>candidato parcial</dt><dd>Solução em construção, com parte das escolhas feitas, como k rainhas nas k primeiras linhas.</dd>
+    <dt>árvore de busca</dt><dd>Árvore em que cada nó é um candidato parcial e cada filho acrescenta uma escolha.</dd>
+    <dt>poda</dt><dd>Descartar um nó da árvore de busca, e com ele todos os seus descendentes, por um teste que mostra que ele não tem saída. <span class="avoid">Evite: “otimização”, que é vago.</span></dd>
+    <dt>reject / accept</dt><dd>Os dois testes sobre um candidato parcial: “já dá para descartar?” e “já é uma solução completa?”.</dd>
+    <dt>desfazer</dt><dd>Reverter a última escolha (<code>pop</code>, <code>remove</code>) para o estado compartilhado voltar ao que era antes dela.</dd>
+    <dt>força bruta</dt><dd>Gerar todos os candidatos completos e testar cada um.</dd>
+  </dl>
+</section>
+
+<!-- CHECK -->
+<section>
+  <div class="sh" style="--c:var(--teal)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg></span>Verifique</div>
+
+  <div class="q">
+    <p>1. Você quer todos os subconjuntos de <code>[3, 5, 8, 9]</code> que somam 13, só com números positivos. O que dá para podar?</p>
+    <button data-ok="0">Nada, precisa gerar os 16 subconjuntos e somar cada um</button>
+    <button data-ok="1">Qualquer subconjunto parcial cuja soma já passou de 13</button>
+    <button data-ok="0">Subconjuntos com número par de elementos</button>
+    <p class="why">Com números positivos, a soma só cresce. Se o parcial já passou de 13, nenhuma continuação conserta: é um <code>reject</code> válido.</p>
+  </div>
+
+  <div class="q">
+    <p>2. No <code>n_rainhas</code>, alguém apaga as linhas do “desfazer” (<code>rainhas.pop()</code> e os <code>remove</code>). O que acontece?</p>
+    <button data-ok="0">Fica mais rápido e dá o mesmo resultado</button>
+    <button data-ok="1">As escolhas de ramos já abandonados continuam marcadas, e casas livres passam a parecer atacadas</button>
+    <button data-ok="0">Dá RecursionError</button>
+    <p class="why">O estado é compartilhado pela árvore inteira. Sem desfazer, ao voltar para a linha anterior os conjuntos ainda contêm colunas e diagonais de rainhas que não estão mais no tabuleiro.</p>
+  </div>
+
+  <div class="q">
+    <p>3. Você troca <code>solucoes.append(rainhas[:])</code> por <code>solucoes.append(rainhas)</code>. O que <code>n_rainhas(4)</code> devolve?</p>
+    <button data-ok="0"><code>[[1, 3, 0, 2], [2, 0, 3, 1]]</code></button>
+    <button data-ok="1"><code>[[], []]</code></button>
+    <button data-ok="0"><code>[[2, 0, 3, 1], [2, 0, 3, 1]]</code></button>
+    <p class="why">As duas entradas são a mesma lista <code>rainhas</code>, e no fim da busca todos os <code>pop</code> já a esvaziaram. Por isso a cópia.</p>
+  </div>
+
+  <div class="q">
+    <p>4. Qual é a diferença entre a DFS da aula 16 e o backtracking?</p>
+    <button data-ok="0">Backtracking usa fila; DFS usa pilha</button>
+    <button data-ok="1">Backtracking é uma DFS numa árvore de escolhas que ele vai construindo, com poda e desfazer</button>
+    <button data-ok="0">Nenhuma, são só nomes diferentes para a mesma busca em grafo</button>
+    <p class="why">A ordem de visita é a mesma (fundo primeiro). A árvore não existe pronta: cada nó é criado por uma escolha e destruído pelo desfazer, e a poda impede que ramos inúteis sejam criados.</p>
+  </div>
+</section>
+
+<!-- SOURCES -->
+<section>
+  <div class="sh" style="--c:var(--sand)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</div>
+  <ol class="src">
+    <li><a href="https://en.wikipedia.org/wiki/Backtracking">Backtracking</a>, Wikipedia. <span class="next">leia a seguir</span><br>Definição (abandonar candidato parcial), árvore de busca em profundidade, <code>reject</code>/<code>accept</code>, D. H. Lehmer, mais rápido que enumerar tudo.</li>
+    <li><a href="https://en.wikipedia.org/wiki/Eight_queens_puzzle">Eight queens puzzle</a>, Wikipedia.<br>92 soluções, 2 para n = 4, 16 777 216 (8⁸) combinações de uma rainha por coluna, 15 720 casas examinadas pela versão em Python do algoritmo de Wirth. Os tempos e contagens desta aula foram medidos no CPython 3.11.9 (Windows, 64 bits).</li>
+  </ol>
+  <a class="nextlesson" href="../22-dynamic-programming/lesson.html"><span class="lbl">Próxima aula</span><strong>22 · Programação dinâmica</strong> — quando os mesmos subproblemas se repetem, calcular cada um uma vez só</a>
+</section>
+
+</main>
+<script>
+document.querySelectorAll('.q').forEach(function(q){
+  q.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click',function(){
+      q.querySelectorAll('button').forEach(function(x){x.classList.remove('right','wrong')});
+      b.classList.add(b.dataset.ok==='1'?'right':'wrong');
+      if(b.dataset.ok!=='1'){var r=q.querySelector('button[data-ok="1"]');r.classList.add('right');}
+      q.classList.add('done');
+    });
+  });
+});
+</script>
+</body>
+</html>
